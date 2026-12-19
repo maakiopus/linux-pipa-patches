@@ -70,7 +70,7 @@ index 24b050a5e038..7c77b6a49227 100644
  		DRM_ERROR("Failed to perform a mode set, rc=%d\n", rc);
  		return;
 diff --git a/drivers/gpu/drm/msm/dp/dp_display.h b/drivers/gpu/drm/msm/dp/dp_display.h
-index ef99ec4f47bd..c5392d63bc1d 100644
+index d7d7c1705752..466af017f89a 100644
 --- a/drivers/gpu/drm/msm/dp/dp_display.h
 +++ b/drivers/gpu/drm/msm/dp/dp_display.h
 @@ -58,7 +58,8 @@ void msm_dp_display_atomic_post_disable_helper(struct msm_dp *msm_dp_display,

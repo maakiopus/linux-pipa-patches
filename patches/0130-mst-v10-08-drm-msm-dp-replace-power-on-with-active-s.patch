@@ -5,13 +5,13 @@ Subject: [PATCH 130/203] mst-v10:
  08-drm-msm-dp-replace-power-on-with-active-stream-mask.patch
 
 ---
- drivers/gpu/drm/msm/dp/dp_audio.c   |  2 +-
+ drivers/gpu/drm/msm/dp/dp_audio.c   |  8 ++--
  drivers/gpu/drm/msm/dp/dp_display.c | 63 +++++++++++++----------------
  drivers/gpu/drm/msm/dp/dp_display.h |  2 +-
- 3 files changed, 31 insertions(+), 36 deletions(-)
+ 3 files changed, 34 insertions(+), 39 deletions(-)
 
 diff --git a/drivers/gpu/drm/msm/dp/dp_audio.c b/drivers/gpu/drm/msm/dp/dp_audio.c
-index 8ee7af3d007d..52f4db83da2c 100644
+index 8ee7af3d007d..4bc0082b1623 100644
 --- a/drivers/gpu/drm/msm/dp/dp_audio.c
 +++ b/drivers/gpu/drm/msm/dp/dp_audio.c
 @@ -314,7 +314,7 @@ int msm_dp_audio_prepare(struct drm_bridge *bridge,
@@ -23,6 +23,26 @@ index 8ee7af3d007d..52f4db83da2c 100644
  		goto end;
  
  	audio = msm_dp_audio_get_data(msm_dp_display);
+@@ -349,7 +349,7 @@ int msm_dp_audio_startup(struct drm_bridge *bridge,
+ 
+ 	for (waited_us = 0; waited_us < MSM_DP_AUDIO_STARTUP_TIMEOUT_US;
+ 	     waited_us += MSM_DP_AUDIO_STARTUP_POLL_US) {
+-		if (msm_dp_display->power_on &&
++		if (msm_dp_display->active_stream_mask &&
+ 		    msm_dp_display_is_plugged(msm_dp_display) &&
+ 		    msm_dp_audio_eld_ready(connector))
+ 			return 0;
+@@ -363,8 +363,8 @@ int msm_dp_audio_startup(struct drm_bridge *bridge,
+ 	sad_count = drm_eld_sad_count(connector->eld);
+ 	mutex_unlock(&connector->eld_mutex);
+ 
+-	DRM_ERROR("audio startup timed out: power_on=%d plugged=%d eld_ver=0x%x sad_count=%d\n",
+-		  msm_dp_display->power_on,
++	DRM_ERROR("audio startup timed out: active_stream_mask=%u plugged=%d eld_ver=0x%x sad_count=%d\n",
++		  msm_dp_display->active_stream_mask,
+ 		  msm_dp_display_is_plugged(msm_dp_display),
+ 		  eld_ver, sad_count);
+ 
 diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
 index 5f531e70d7ee..dd3b18096ffc 100644
 --- a/drivers/gpu/drm/msm/dp/dp_display.c

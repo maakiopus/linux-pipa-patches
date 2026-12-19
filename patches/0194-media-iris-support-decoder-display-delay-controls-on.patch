@@ -19,11 +19,39 @@ Link: https://github.com/OnePlusOSS/android_kernel_oneplus_sm8250/blob/cad09e061
 
 Note: Rebased onto v7.4-rc6 + pipa stack with context fuzz (source: divyam234/dotfiles hosts/lemonades kernel patches, 0051-media-iris-support-decoder-display-delay-controls-on-HFI-gen1.patch).
 ---
+ drivers/media/platform/qcom/iris/iris_ctrls.c |  8 ++++++++
  .../media/platform/qcom/iris/iris_hfi_gen1.c  | 17 +++++++++++++++++
  .../qcom/iris/iris_hfi_gen1_command.c         | 19 +++++++++++++++++++
  .../qcom/iris/iris_hfi_gen1_defines.h         |  4 ++++
- 3 files changed, 40 insertions(+)
+ .../platform/qcom/iris/iris_platform_common.h |  2 ++
+ 5 files changed, 50 insertions(+)
 
+diff --git a/drivers/media/platform/qcom/iris/iris_ctrls.c b/drivers/media/platform/qcom/iris/iris_ctrls.c
+index d6a5515e888f..6c854563679b 100644
+--- a/drivers/media/platform/qcom/iris/iris_ctrls.c
++++ b/drivers/media/platform/qcom/iris/iris_ctrls.c
+@@ -161,6 +161,10 @@ static enum platform_inst_fw_cap_type iris_get_cap_id(u32 id)
+ 		return LAYER4_BITRATE_HEVC;
+ 	case V4L2_CID_MPEG_VIDEO_HEVC_HIER_CODING_L5_BR:
+ 		return LAYER5_BITRATE_HEVC;
++	case V4L2_CID_MPEG_VIDEO_DEC_DISPLAY_DELAY_ENABLE:
++		return DISPLAY_DELAY_ENABLE;
++	case V4L2_CID_MPEG_VIDEO_DEC_DISPLAY_DELAY:
++		return DISPLAY_DELAY;
+ 	case V4L2_CID_MPEG_VIDEO_FORCE_KEY_FRAME:
+ 		return REQUEST_SYNC_FRAME;
+ 	case V4L2_CID_MPEG_VIDEO_MULTI_SLICE_MODE:
+@@ -318,6 +322,10 @@ static u32 iris_get_v4l2_id(enum platform_inst_fw_cap_type cap_id)
+ 		return V4L2_CID_MPEG_VIDEO_HEVC_HIER_CODING_L4_BR;
+ 	case LAYER5_BITRATE_HEVC:
+ 		return V4L2_CID_MPEG_VIDEO_HEVC_HIER_CODING_L5_BR;
++	case DISPLAY_DELAY_ENABLE:
++		return V4L2_CID_MPEG_VIDEO_DEC_DISPLAY_DELAY_ENABLE;
++	case DISPLAY_DELAY:
++		return V4L2_CID_MPEG_VIDEO_DEC_DISPLAY_DELAY;
+ 	case REQUEST_SYNC_FRAME:
+ 		return V4L2_CID_MPEG_VIDEO_FORCE_KEY_FRAME;
+ 	case SLICE_MODE:
 diff --git a/drivers/media/platform/qcom/iris/iris_hfi_gen1.c b/drivers/media/platform/qcom/iris/iris_hfi_gen1.c
 index 7f7672673f6c..7e48fa7d2f89 100644
 --- a/drivers/media/platform/qcom/iris/iris_hfi_gen1.c
@@ -117,4 +145,17 @@ index 0d2a1fb79a8d..fc9c133efed8 100644
 +#define HFI_PROPERTY_PARAM_VDEC_OUTPUT_ORDER		0x1203005
  #define HFI_PROPERTY_PARAM_VDEC_DPB_COUNTS		0x120300e
  #define HFI_PROPERTY_CONFIG_VDEC_ENTROPY		0x1204004
+ 
+diff --git a/drivers/media/platform/qcom/iris/iris_platform_common.h b/drivers/media/platform/qcom/iris/iris_platform_common.h
+index 4b549249467e..6548f498d082 100644
+--- a/drivers/media/platform/qcom/iris/iris_platform_common.h
++++ b/drivers/media/platform/qcom/iris/iris_platform_common.h
+@@ -214,6 +214,8 @@ enum platform_inst_fw_cap_type {
+ 	SLICE_MODE,
+ 	SLICE_MAX_BYTES,
+ 	SLICE_MAX_MB,
++	DISPLAY_DELAY_ENABLE,
++	DISPLAY_DELAY,
+ 	INST_FW_CAP_MAX,
+ };
  

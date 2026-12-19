@@ -70,20 +70,6 @@ There are 203 patches, exported in application order from the maintained
    - DSI/DPU fixes (`0040`–`0046`, `0049`, `0064`)
    - `0061` IOMMU IOVA alignment workaround and `0056` dispcc PLL1 retuning fix
 
-### Not included
-
-These are Lemonades source-series numbers:
-
-- `dp-mst-prep/01`–`10`: already present in upstream v7.4.
-- `0032-usb-typec-fsa4480-retain-USB2-routing-in-four-lane-D.patch`:
-  already upstream (commit `89aaaa26f698`, `usb: typec: mux: fsa4480: Keep
-  the USB 2.0 switch on in DP-only modes`).
-- `0016`, `0050`, `0058`, `0059`, `0060`: HFI Gen2-only Iris patches; pipa
-  uses the SM8250 HFI Gen1 firmware path.
-- `0030`, `0057`: Lemonades/OnePlus 9R board DTS patches.
-- `0031`: standalone MP2650 charger (Lemonades hardware).
-- `0063`: bq28z610 bypass status + Lemonades DTS (Lemonades hardware).
-
 The pipa stack also carries rmuxnet's kernel-tree `build.sh` helper (patch
 `0089` in this export) unchanged from the source branch.
 

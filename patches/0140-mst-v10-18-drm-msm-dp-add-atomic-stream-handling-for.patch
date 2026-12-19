@@ -7,11 +7,11 @@ Subject: [PATCH 140/203] mst-v10:
 ---
  drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c |  11 +
  drivers/gpu/drm/msm/dp/dp_display.c         |  34 +--
- drivers/gpu/drm/msm/dp/dp_display.h         |   7 +-
+ drivers/gpu/drm/msm/dp/dp_display.h         |   6 +-
  drivers/gpu/drm/msm/dp/dp_mst_drm.c         | 217 +++++++++++++++++++-
  drivers/gpu/drm/msm/dp/dp_mst_drm.h         |   3 +-
  drivers/gpu/drm/msm/msm_drv.h               |  20 ++
- 6 files changed, 273 insertions(+), 19 deletions(-)
+ 6 files changed, 272 insertions(+), 19 deletions(-)
 
 diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
 index 802cb62fc010..edf30d7d3d16 100644
@@ -107,7 +107,7 @@ index 8496586fceb5..7f285acb5e54 100644
  
  void msm_dp_display_atomic_enable(struct msm_dp *msm_dp_display,
 diff --git a/drivers/gpu/drm/msm/dp/dp_display.h b/drivers/gpu/drm/msm/dp/dp_display.h
-index d558a05f4429..ef99ec4f47bd 100644
+index d558a05f4429..d7d7c1705752 100644
 --- a/drivers/gpu/drm/msm/dp/dp_display.h
 +++ b/drivers/gpu/drm/msm/dp/dp_display.h
 @@ -47,9 +47,9 @@ void msm_dp_display_atomic_enable(struct msm_dp *dp_display,
@@ -123,12 +123,6 @@ index d558a05f4429..ef99ec4f47bd 100644
  void msm_dp_display_disable_helper(struct msm_dp *msm_dp_display,
  				   struct msm_dp_panel *msm_dp_panel,
  				   const struct msm_dp_mst_slot_info *slots);
-@@ -67,4 +67,5 @@ int msm_dp_mst_register(struct msm_dp *msm_dp_display, unsigned int max_streams)
- void msm_dp_mst_unregister(struct msm_dp *msm_dp_display);
- struct msm_dp_panel *msm_dp_display_get_panel(struct msm_dp *msm_dp_display,
- 					      enum msm_dp_stream_id stream_id);
-+bool msm_dp_display_is_plugged(struct msm_dp *msm_dp_display);
- #endif /* _DP_DISPLAY_H_ */
 diff --git a/drivers/gpu/drm/msm/dp/dp_mst_drm.c b/drivers/gpu/drm/msm/dp/dp_mst_drm.c
 index 41ac73c38d20..94ab0ce4a16b 100644
 --- a/drivers/gpu/drm/msm/dp/dp_mst_drm.c
