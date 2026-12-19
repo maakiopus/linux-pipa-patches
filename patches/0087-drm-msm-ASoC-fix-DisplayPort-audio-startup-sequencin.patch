@@ -1,0 +1,262 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmuxnet <armandas.kvietkus@proton.me>
+Date: Wed, 1 Jul 2026 19:37:08 +0200
+Subject: [PATCH 087/203] drm/msm+ASoC: fix DisplayPort audio startup
+ sequencing
+
+---
+ .../boot/dts/qcom/sm8250-xiaomi-pipa.dts      | 16 +++++
+ .../gpu/drm/display/drm_hdmi_audio_helper.c   |  2 +-
+ drivers/gpu/drm/msm/dp/dp_audio.c             | 63 +++++++++++++++++++
+ drivers/gpu/drm/msm/dp/dp_audio.h             |  3 +-
+ drivers/gpu/drm/msm/dp/dp_drm.c               |  1 +
+ sound/soc/qcom/qdsp6/q6afe.c                  | 50 +++++++++++++++
+ 6 files changed, 133 insertions(+), 2 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+index 72622d836e71..124ec3b434c1 100644
+--- a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
++++ b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+@@ -1074,6 +1074,22 @@ cpu {
+ 		};
+ 	};
+ 
++	displayport-rx-dai-link {
++		link-name = "DisplayPort Playback";
++
++		cpu {
++			sound-dai = <&q6afedai DISPLAY_PORT_RX>;
++		};
++
++		platform {
++			sound-dai = <&q6routing>;
++		};
++
++		codec {
++			sound-dai = <&mdss_dp>;
++		};
++	};
++
+ 	speaker-dai-link {
+ 		link-name = "Tertiary TDM Playback";
+ 		no-pcm;
+diff --git a/drivers/gpu/drm/display/drm_hdmi_audio_helper.c b/drivers/gpu/drm/display/drm_hdmi_audio_helper.c
+index 7d78b02c1446..588e5ee464ef 100644
+--- a/drivers/gpu/drm/display/drm_hdmi_audio_helper.c
++++ b/drivers/gpu/drm/display/drm_hdmi_audio_helper.c
+@@ -130,7 +130,7 @@ EXPORT_SYMBOL(drm_connector_hdmi_audio_plugged_notify);
+ 
+ static const struct hdmi_codec_ops drm_connector_hdmi_audio_ops = {
+ 	.audio_startup = drm_connector_hdmi_audio_startup,
+-	.prepare = drm_connector_hdmi_audio_prepare,
++	.hw_params = drm_connector_hdmi_audio_prepare,
+ 	.audio_shutdown = drm_connector_hdmi_audio_shutdown,
+ 	.mute_stream = drm_connector_hdmi_audio_mute_stream,
+ 	.get_eld = drm_connector_hdmi_audio_get_eld,
+diff --git a/drivers/gpu/drm/msm/dp/dp_audio.c b/drivers/gpu/drm/msm/dp/dp_audio.c
+index 8960f015612d..9ca7c4c58bf7 100644
+--- a/drivers/gpu/drm/msm/dp/dp_audio.c
++++ b/drivers/gpu/drm/msm/dp/dp_audio.c
+@@ -6,8 +6,10 @@
+ 
+ #define pr_fmt(fmt)	"[drm-dp] %s: " fmt, __func__
+ 
++#include <linux/delay.h>
+ #include <linux/platform_device.h>
+ 
++#include <drm/drm_eld.h>
+ #include <drm/display/drm_dp_helper.h>
+ #include <drm/drm_edid.h>
+ 
+@@ -28,6 +30,34 @@ struct msm_dp_audio_private {
+ 	struct msm_dp_audio msm_dp_audio;
+ };
+ 
++#define MSM_DP_AUDIO_STARTUP_TIMEOUT_US	500000
++#define MSM_DP_AUDIO_STARTUP_POLL_US	20000
++
++static bool msm_dp_audio_eld_ready(struct drm_connector *connector)
++{
++	const u8 *eld = connector->eld;
++	u8 ver;
++	bool ready = false;
++
++	mutex_lock(&connector->eld_mutex);
++
++	ver = eld[DRM_ELD_VER] & DRM_ELD_VER_MASK;
++	if (ver != DRM_ELD_VER_CEA861D && ver != DRM_ELD_VER_CANNED)
++		goto out;
++
++	if (drm_eld_size(eld) < DRM_ELD_HEADER_BLOCK_SIZE)
++		goto out;
++
++	if (!drm_eld_sad_count(eld))
++		goto out;
++
++	ready = drm_eld_get_conn_type(eld) == DRM_ELD_CONN_TYPE_DP;
++out:
++	mutex_unlock(&connector->eld_mutex);
++
++	return ready;
++}
++
+ static inline u32 msm_dp_read_link(struct msm_dp_audio_private *audio, u32 offset)
+ {
+ 	return readl_relaxed(audio->link_base + offset);
+@@ -306,6 +336,39 @@ int msm_dp_audio_prepare(struct drm_bridge *bridge,
+ 	return rc;
+ }
+ 
++int msm_dp_audio_startup(struct drm_bridge *bridge,
++			 struct drm_connector *connector)
++{
++	struct msm_dp *msm_dp_display = to_dp_bridge(bridge)->msm_dp_display;
++	unsigned int waited_us;
++	u8 eld_ver;
++	int sad_count;
++
++	if (!connector)
++		return -EINVAL;
++
++	for (waited_us = 0; waited_us < MSM_DP_AUDIO_STARTUP_TIMEOUT_US;
++	     waited_us += MSM_DP_AUDIO_STARTUP_POLL_US) {
++		if (msm_dp_display->power_on && msm_dp_display->link_ready &&
++		    msm_dp_audio_eld_ready(connector))
++			return 0;
++
++		usleep_range(MSM_DP_AUDIO_STARTUP_POLL_US,
++			     MSM_DP_AUDIO_STARTUP_POLL_US + 5000);
++	}
++
++	mutex_lock(&connector->eld_mutex);
++	eld_ver = connector->eld[DRM_ELD_VER] & DRM_ELD_VER_MASK;
++	sad_count = drm_eld_sad_count(connector->eld);
++	mutex_unlock(&connector->eld_mutex);
++
++	DRM_ERROR("audio startup timed out: power_on=%d link_ready=%d eld_ver=0x%x sad_count=%d\n",
++		  msm_dp_display->power_on, msm_dp_display->link_ready,
++		  eld_ver, sad_count);
++
++	return -ETIMEDOUT;
++}
++
+ void msm_dp_audio_shutdown(struct drm_bridge *bridge,
+ 			   struct drm_connector *connecter)
+ {
+diff --git a/drivers/gpu/drm/msm/dp/dp_audio.h b/drivers/gpu/drm/msm/dp/dp_audio.h
+index ce2342856adb..3aa00f71651a 100644
+--- a/drivers/gpu/drm/msm/dp/dp_audio.h
++++ b/drivers/gpu/drm/msm/dp/dp_audio.h
+@@ -49,9 +49,10 @@ int msm_dp_audio_prepare(struct drm_bridge *bridge,
+ 			 struct drm_connector *connector,
+ 			 struct hdmi_codec_daifmt *daifmt,
+ 			 struct hdmi_codec_params *params);
++int msm_dp_audio_startup(struct drm_bridge *bridge,
++			 struct drm_connector *connector);
+ void msm_dp_audio_shutdown(struct drm_bridge *bridge,
+ 			   struct drm_connector *connector);
+ 
+ #endif /* _DP_AUDIO_H_ */
+ 
+-
+diff --git a/drivers/gpu/drm/msm/dp/dp_drm.c b/drivers/gpu/drm/msm/dp/dp_drm.c
+index c1e4147bfef1..866cfa7e1a3a 100644
+--- a/drivers/gpu/drm/msm/dp/dp_drm.c
++++ b/drivers/gpu/drm/msm/dp/dp_drm.c
+@@ -111,6 +111,7 @@ static const struct drm_bridge_funcs msm_dp_bridge_ops = {
+ 	.hpd_notify   = msm_dp_bridge_hpd_notify,
+ 	.debugfs_init = msm_dp_bridge_debugfs_init,
+ 
++	.dp_audio_startup = msm_dp_audio_startup,
+ 	.dp_audio_prepare = msm_dp_audio_prepare,
+ 	.dp_audio_shutdown = msm_dp_audio_shutdown,
+ };
+diff --git a/sound/soc/qcom/qdsp6/q6afe.c b/sound/soc/qcom/qdsp6/q6afe.c
+index 4f7b706c77b5..0b2b75ba0aa5 100644
+--- a/sound/soc/qcom/qdsp6/q6afe.c
++++ b/sound/soc/qcom/qdsp6/q6afe.c
+@@ -31,6 +31,8 @@
+ #define AFE_SVC_CMD_SET_PARAM		0x000100f3
+ #define AFE_PORT_CMDRSP_GET_PARAM_V2	0x00010106
+ #define AFE_PARAM_ID_HDMI_CONFIG	0x00010210
++#define AFE_PARAM_ID_HDMI_DP_MST_VID_IDX_CFG	0x000102B5
++#define AFE_PARAM_ID_HDMI_DPTX_IDX_CFG	0x000102B6
+ #define AFE_MODULE_AUDIO_DEV_INTERFACE	0x0001020C
+ #define AFE_MODULE_TDM			0x0001028A
+ 
+@@ -79,6 +81,7 @@
+ 
+ /* Port IDs */
+ #define AFE_API_VERSION_HDMI_CONFIG	0x1
++#define AFE_API_VERSION_DISPLAY_STREAM_INDEX	0x1
+ #define AFE_PORT_ID_MULTICHAN_HDMI_RX	0x100E
+ #define AFE_PORT_ID_HDMI_OVER_DP_RX	0x6020
+ 
+@@ -410,6 +413,16 @@ struct afe_port_cmd_device_stop {
+ /* Reserved for 32-bit alignment. This field must be set to 0.*/
+ } __packed;
+ 
++struct afe_display_stream_idx {
++	u32 minor_version;
++	u32 stream_idx;
++} __packed;
++
++struct afe_display_ctl_idx {
++	u32 minor_version;
++	u32 ctl_idx;
++} __packed;
++
+ struct afe_port_param_data_v2 {
+ 	u32 module_id;
+ 	u32 param_id;
+@@ -1703,6 +1716,33 @@ void q6afe_cdc_dma_port_prepare(struct q6afe_port *port,
+ 		dma_cfg->active_channels_mask = (1 << cfg->num_channels) - 1;
+ }
+ EXPORT_SYMBOL_GPL(q6afe_cdc_dma_port_prepare);
++
++static int q6afe_dp_port_set_display_stream(struct q6afe_port *port,
++					    u32 stream_idx, u32 ctl_idx)
++{
++	struct afe_display_stream_idx stream_cfg = {
++		.minor_version = AFE_API_VERSION_DISPLAY_STREAM_INDEX,
++		.stream_idx = stream_idx,
++	};
++	struct afe_display_ctl_idx ctl_cfg = {
++		.minor_version = AFE_API_VERSION_DISPLAY_STREAM_INDEX,
++		.ctl_idx = ctl_idx,
++	};
++	int ret;
++
++	ret = q6afe_port_set_param_v2(port, &stream_cfg,
++				      AFE_PARAM_ID_HDMI_DP_MST_VID_IDX_CFG,
++				      AFE_MODULE_AUDIO_DEV_INTERFACE,
++				      sizeof(stream_cfg));
++	if (ret)
++		return ret;
++
++	return q6afe_port_set_param_v2(port, &ctl_cfg,
++				       AFE_PARAM_ID_HDMI_DPTX_IDX_CFG,
++				       AFE_MODULE_AUDIO_DEV_INTERFACE,
++				       sizeof(ctl_cfg));
++}
++
+ /**
+  * q6afe_port_start() - Start a afe port
+  *
+@@ -1719,6 +1759,16 @@ int q6afe_port_start(struct q6afe_port *port)
+ 	struct apr_pkt *pkt;
+ 	int pkt_size;
+ 
++	if (port_id == AFE_PORT_ID_HDMI_OVER_DP_RX) {
++		ret = q6afe_dp_port_set_display_stream(port, 0, 0);
++		if (ret) {
++			dev_err(afe->dev,
++				"AFE DP stream setup for port 0x%x failed %d\n",
++				port_id, ret);
++			return ret;
++		}
++	}
++
+ 	ret  = q6afe_port_set_param_v2(port, &port->port_cfg, param_id,
+ 				       AFE_MODULE_AUDIO_DEV_INTERFACE,
+ 				       sizeof(port->port_cfg));

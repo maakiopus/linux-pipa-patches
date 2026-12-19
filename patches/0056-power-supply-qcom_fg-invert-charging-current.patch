@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Casey Connolly <casey.connolly@linaro.org>
+Date: Fri, 20 Jun 2025 14:38:01 +0200
+Subject: [PATCH 056/203] power: supply: qcom_fg: invert charging current
+
+battery current should be negative for charging batteries, inevrt it so
+it's correct. Fixes upower charging status reporting.
+
+Signed-off-by: Casey Connolly <casey.connolly@linaro.org>
+(cherry picked from commit 67e169d84f2e9b8a32b023d02022a783b00cf370)
+---
+ drivers/power/supply/qcom_fg.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/drivers/power/supply/qcom_fg.c b/drivers/power/supply/qcom_fg.c
+index 6bfffa97107e..6423b0798ae3 100644
+--- a/drivers/power/supply/qcom_fg.c
++++ b/drivers/power/supply/qcom_fg.c
+@@ -718,6 +718,12 @@ static int qcom_fg_gen3_get_current(struct qcom_fg_chip *chip, int *val)
+ 	temp = (s16)(readval[1] << 8 | readval[0]);
+ 	*val = div_s64((s64)temp * 488281, 1000);
+ 
++	/*
++	 * PSY API expects charging batteries to report a positive current, which is inverted
++	 * to what the PMIC reports.
++	 */
++	*val = -*val;
++
+ 	return 0;
+ }
+ 

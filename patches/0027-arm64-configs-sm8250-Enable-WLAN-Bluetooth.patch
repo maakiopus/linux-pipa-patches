@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Arseniy Velikanov <me@adomerle.pw>
+Date: Sun, 15 Dec 2024 08:03:28 +0400
+Subject: [PATCH 027/203] arm64: configs: sm8250: Enable WLAN & Bluetooth
+
+Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
+(cherry picked from commit e830343c373866ea6c64b78340e6c55ca5745679)
+---
+ arch/arm64/configs/sm8250.config | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/arch/arm64/configs/sm8250.config b/arch/arm64/configs/sm8250.config
+index 79246a882669..068c38abddaf 100644
+--- a/arch/arm64/configs/sm8250.config
++++ b/arch/arm64/configs/sm8250.config
+@@ -95,6 +95,10 @@ CONFIG_PSTORE_PMSG=y
+ CONFIG_PSTORE_RAM=y
+ CONFIG_PSTORE_COMPRESS=y
+ 
++# Bluetooth && WLAN
++CONFIG_BT_HCIUART=m
++CONFIG_BT_HCIUART_QCA=m
++
+ # USB
+ CONFIG_TYPEC=y
+ CONFIG_TYPEC_TCPM=y

@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Arseniy Velikanov <me@adomerle.pw>
+Date: Fri, 27 Dec 2024 00:29:48 +0400
+Subject: [PATCH 020/203] nt36xxx: get display_maker only on 1st prepare
+
+Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
+(cherry picked from commit 13aa59843ea106e22d59932a4b470134d68d55c9)
+---
+ drivers/input/touchscreen/nt36523/nt36xxx.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/input/touchscreen/nt36523/nt36xxx.c b/drivers/input/touchscreen/nt36523/nt36xxx.c
+index 6186951ee496..a29f41e4fff1 100644
+--- a/drivers/input/touchscreen/nt36523/nt36xxx.c
++++ b/drivers/input/touchscreen/nt36523/nt36xxx.c
+@@ -1858,8 +1858,9 @@ static int panel_prepared(struct drm_panel_follower *follower)
+ 
+ 		struct nt36532 *nt36532_panel = container_of(panel, struct nt36532, panel);
+ 		NVT_LOG("got display maker: 0x%02x\n", nt36532_panel->display_maker);
++		ts->display_maker = nt36532_panel->display_maker;
+ 
+-		if (nt36532_panel->display_maker == 0x36) {
++		if (ts->display_maker == 0x36) {
+ 			ts->fw_name = ts->fw_name_tianma;
+ 		} else {
+ 			ts->fw_name = ts->fw_name_csot;

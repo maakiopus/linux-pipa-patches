@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: domin746826 <ominek.pl91@gmail.com>
+Date: Mon, 14 Jul 2025 14:39:42 +0200
+Subject: [PATCH 057/203] ASoC: codecs: lpass-va-macro: Add retry loop for
+ enabling VA macro clock
+
+The first attempts to enable may fail on some devices
+
+(cherry picked from commit c6f6e9612017b76fbb9abf0a1043e65af25aae6e)
+---
+ sound/soc/codecs/lpass-va-macro.c | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/sound/soc/codecs/lpass-va-macro.c b/sound/soc/codecs/lpass-va-macro.c
+index 61b24a1e4dde..61a50e3c1d45 100644
+--- a/sound/soc/codecs/lpass-va-macro.c
++++ b/sound/soc/codecs/lpass-va-macro.c
+@@ -4,6 +4,7 @@
+ #include <linux/bitfield.h>
+ #include <linux/clk.h>
+ #include <linux/clk-provider.h>
++#include <linux/delay.h>
+ #include <linux/init.h>
+ #include <linux/io.h>
+ #include <linux/module.h>
+@@ -1548,6 +1549,7 @@ static int va_macro_probe(struct platform_device *pdev)
+ 	struct va_macro *va;
+ 	void __iomem *base;
+ 	u32 sample_rate = 0;
++	int macro_clk_enable_retries = 20;
+ 	int ret;
+ 	int rpm_ret;
+ 
+@@ -1621,6 +1623,18 @@ static int va_macro_probe(struct platform_device *pdev)
+ 			goto err;
+ 	}
+ 
++	while (macro_clk_enable_retries--) {
++		ret = clk_prepare_enable(va->macro);
++		if (!ret)
++			break;
++		msleep(100);
++	}
++	if (ret) {
++		dev_err(dev, "Failed to enable va macro clock\n");
++		goto err;
++	}
++	clk_disable_unprepare(va->macro);
++
+ 	ret = devm_pm_clk_create(dev);
+ 	if (ret)
+ 		goto err;

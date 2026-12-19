@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Arseniy Velikanov <me@adomerle.pw>
+Date: Sun, 15 Dec 2024 06:35:04 +0400
+Subject: [PATCH 024/203] arm64: configs: sm8250: Enable typec
+
+Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
+(cherry picked from commit 41aea776445a76b086c9e82ce3ec4ca9819a0885)
+---
+ arch/arm64/configs/sm8250.config | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/arch/arm64/configs/sm8250.config b/arch/arm64/configs/sm8250.config
+index f0b034717bd8..79246a882669 100644
+--- a/arch/arm64/configs/sm8250.config
++++ b/arch/arm64/configs/sm8250.config
+@@ -97,8 +97,11 @@ CONFIG_PSTORE_COMPRESS=y
+ 
+ # USB
+ CONFIG_TYPEC=y
++CONFIG_TYPEC_TCPM=y
++CONFIG_TYPEC_TCPCI=y
+ CONFIG_TYPEC_MUX_FSA4480=y
+ CONFIG_TYPEC_UCSI=y
++CONFIG_TYPEC_QCOM_PMIC=y
+ CONFIG_QCOM_PMIC_GLINK=y
+ CONFIG_UCSI_PMIC_GLINK=y
+ CONFIG_USB_CONFIGFS=y

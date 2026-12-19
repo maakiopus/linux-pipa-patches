@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: test <test@local>
+Date: Thu, 17 Dec 2026 19:58:07 +0530
+Subject: [PATCH 142/203] mst-v10:
+ 20-drm-bridge-connector-avoid-detect-based-HPD-notifica.patch
+
+Note: Rebased onto v7.4-rc6 + pipa stack with context fuzz (source: divyam234/dotfiles hosts/lemonades kernel patches, mst-v10/20-drm-bridge-connector-avoid-detect-based-HPD-notifica.patch).
+---
+ drivers/gpu/drm/display/drm_bridge_connector.c | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/gpu/drm/display/drm_bridge_connector.c b/drivers/gpu/drm/display/drm_bridge_connector.c
+index 1d4502126bff..dbe874d26911 100644
+--- a/drivers/gpu/drm/display/drm_bridge_connector.c
++++ b/drivers/gpu/drm/display/drm_bridge_connector.c
+@@ -315,7 +315,10 @@ static int drm_bridge_connector_detect_ctx(struct drm_connector *connector,
+ 				return ret;
+ 		}
+ 
+-		drm_bridge_connector_hpd_notify(connector, status, DRM_CONNECTOR_NO_EXTRA_STATUS);
++		if (connector->connector_type != DRM_MODE_CONNECTOR_DisplayPort ||
++		    !bridge_connector->bridge_hpd)
++			drm_bridge_connector_hpd_notify(connector, status,
++							DRM_CONNECTOR_NO_EXTRA_STATUS);
+ 	} else {
+ 		switch (connector->connector_type) {
+ 		case DRM_MODE_CONNECTOR_DPI:

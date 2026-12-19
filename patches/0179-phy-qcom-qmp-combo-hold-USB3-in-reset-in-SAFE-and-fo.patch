@@ -1,0 +1,80 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Roman Kuraev <naoru.desu@gmail.com>
+Date: Mon, 9 Nov 2026 22:50:44 +0000
+Subject: [PATCH 179/203] phy: qcom-qmp-combo: hold USB3 in reset in SAFE and
+ four-lane DP modes
+
+Keep SAFE mode in reset and preserve USB consumer references across
+mux changes. Skip USB3 power-on and power-off while DP owns all four
+lanes; the common clocks still serve USB2.
+
+A transient PHY startup timeout still occurs in successful attachment
+tests.
+
+Signed-off-by: Roman Kuraev <naoru.desu@gmail.com>
+
+Note: Rebased onto v7.4-rc6 + pipa stack; adapted to upstream's qmp_combo_reconfigure_phy() and USB4 mode handling while keeping the SAFE/four-lane DP behavior (source: divyam234/dotfiles hosts/lemonades kernel patches, 0035-phy-qcom-qmp-combo-hold-USB3-in-reset-in-SAFE-and-fo.patch).
+---
+ drivers/phy/qualcomm/phy-qcom-qmp-combo.c | 21 ++++++++++++++++++++-
+ 1 file changed, 20 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
+index d899aac307b9..0eafb33b8c63 100644
+--- a/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
++++ b/drivers/phy/qualcomm/phy-qcom-qmp-combo.c
+@@ -88,6 +88,7 @@ enum qmpphy_mode {
+ 	QMPPHY_MODE_USB3DP = 0,
+ 	QMPPHY_MODE_DP_ONLY,
+ 	QMPPHY_MODE_USB3_ONLY,
++	QMPPHY_MODE_SAFE,
+ 	/* USB4 QMPPHY mode refers to both USB4 and TBT3 */
+ 	QMPPHY_MODE_USB4,
+ };
+@@ -4177,6 +4178,11 @@ static int qmp_combo_com_init(struct qmp_combo *qmp, bool force)
+ 	writel(val, com + QPHY_V3_DP_COM_TYPEC_CTRL);
+ 
+ 	switch (qmp->qmpphy_mode) {
++	case QMPPHY_MODE_SAFE:
++		/* Keep both high-speed PCS blocks in reset during negotiation. */
++		writel(0, com + QPHY_V3_DP_COM_PHY_MODE_CTRL);
++		break;
++
+ 	case QMPPHY_MODE_USB3DP:
+ 		writel(USB3_MODE | DP_MODE, com + QPHY_V3_DP_COM_PHY_MODE_CTRL);
+ 
+@@ -4351,6 +4357,11 @@ static int qmp_combo_usb_power_on(struct phy *phy)
+ 	unsigned int val;
+ 	int ret;
+ 
++	/* Four-lane DP holds USB3 in reset; common clocks still serve USB2. */
++	if (qmp->qmpphy_mode == QMPPHY_MODE_DP_ONLY ||
++	    qmp->qmpphy_mode == QMPPHY_MODE_SAFE)
++		return 0;
++
+ 	if (qmp->qmpphy_mode == QMPPHY_MODE_USB4) {
+ 		pcs = qmp->usb4_pcs;
+ 		serdes = qmp->usb4_serdes;
+@@ -4423,6 +4434,10 @@ static int qmp_combo_usb_power_off(struct phy *phy)
+ 	const struct qmp_phy_cfg *cfg = qmp->cfg;
+ 	void __iomem *pcs = qmp->pcs;
+ 
++	if (qmp->qmpphy_mode == QMPPHY_MODE_DP_ONLY ||
++	    qmp->qmpphy_mode == QMPPHY_MODE_SAFE)
++		return 0;
++
+ 	if (qmp->usb4_init_count)
+ 		pcs = qmp->usb4_pcs;
+ 
+@@ -5167,7 +5182,11 @@ static int qmp_combo_set_mux(struct qmp_combo *qmp, struct typec_mux_state *stat
+ 	if (svid == USB_TYPEC_TBT_SID || (!state->alt && state->mode == TYPEC_MODE_USB4))
+ 		return 0;
+ 
+-	if (svid == USB_TYPEC_DP_SID) {
++	if (state->mode == TYPEC_STATE_SAFE) {
++		new_mode = QMPPHY_MODE_SAFE;
++	} else if (state->mode == TYPEC_STATE_USB) {
++		new_mode = QMPPHY_MODE_USB3_ONLY;
++	} else if (svid == USB_TYPEC_DP_SID) {
+ 		switch (state->mode) {
+ 		/* DP Only */
+ 		case TYPEC_DP_STATE_C:

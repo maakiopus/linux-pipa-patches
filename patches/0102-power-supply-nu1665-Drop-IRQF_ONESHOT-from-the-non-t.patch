@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Armandas Kvietkus <armandas.kvietkus@proton.me>
+Date: Thu, 19 Nov 2026 19:17:45 +0100
+Subject: [PATCH 102/203] power: supply: nu1665: Drop IRQF_ONESHOT from the
+ non-threaded IRQ
+
+Signed-off-by: Armandas Kvietkus <armandas.kvietkus@proton.me>
+---
+ drivers/power/supply/nu1665.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/power/supply/nu1665.c b/drivers/power/supply/nu1665.c
+index f11b92492a18..c25152ec8fb6 100644
+--- a/drivers/power/supply/nu1665.c
++++ b/drivers/power/supply/nu1665.c
+@@ -1671,7 +1671,7 @@ static int nuvolta_rx1665_irq_request(struct nuvolta_1665_chg *chip)
+ 	}
+ 
+ 	ret = request_irq(chip->irq, nuvolta_1665_interrupt_handler,
+-			  (IRQF_TRIGGER_FALLING | IRQF_ONESHOT),
++			  IRQF_TRIGGER_FALLING,
+ 			  "nuvolta_1665_chg_stat_irq", chip);
+ 	if (ret) {
+ 		dev_err(chip->dev, "Failed irq = %d ret = %d\n", chip->irq, ret);

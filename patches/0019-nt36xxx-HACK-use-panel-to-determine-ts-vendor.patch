@@ -1,0 +1,170 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Arseniy Velikanov <me@adomerle.pw>
+Date: Fri, 27 Dec 2024 00:12:39 +0400
+Subject: [PATCH 019/203] nt36xxx: HACK: use panel to determine ts vendor
+
+Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
+(cherry picked from commit 7413bfd350480a6d1eabcab3857d4c3361f0f254)
+---
+ .../boot/dts/qcom/sm8250-xiaomi-pipa.dts      |  3 +-
+ .../drm/panel/panel-novatek-nt36532-pipa.c    | 29 +++++++++++++++++++
+ drivers/input/touchscreen/nt36523/nt36xxx.c   | 25 ++++++++++++++--
+ drivers/input/touchscreen/nt36523/nt36xxx.h   | 17 +++++++++++
+ 4 files changed, 70 insertions(+), 4 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+index 27f2dbbb4b8e..be73057bc1d3 100644
+--- a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
++++ b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+@@ -577,7 +577,8 @@ touchscreen@0 {
+ 
+ 		panel = <&panel>;
+ 
+-		firmware-name = "novatek/nt36532.bin";
++		firmware-name-csot = "novatek/nt36532_csot.bin";
++		firmware-name-tianma = "novatek/nt36532_tianma.bin";
+ 	};
+ };
+ 
+diff --git a/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c b/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c
+index 8291003e9d70..b675f6b01019 100644
+--- a/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c
++++ b/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c
+@@ -26,6 +26,7 @@ struct nt36532 {
+ 	struct drm_dsc_config dsc;
+ 	struct regulator_bulk_data supplies[3];
+ 	struct gpio_desc *reset_gpio;
++	u8 display_maker;
+ };
+ 
+ static inline struct nt36532 *
+@@ -54,6 +55,30 @@ static void nt36532_reset(struct nt36532 *ctx)
+ 	usleep_range(12000, 13000);
+ }
+ 
++
++static int nt36532_read_display_maker(struct nt36532 *ctx)
++{
++	struct mipi_dsi_device *dsi= ctx->dsi[0];
++	struct device *dev = &dsi->dev;
++	int ret;
++	u8 lockdown_info[8];
++	ctx->display_maker = 0x42;
++
++	mipi_dsi_dcs_write_seq(dsi, 0xff, 0x22);
++
++	ret = mipi_dsi_dcs_read(dsi, 0x0, &lockdown_info, 8);
++	if (ret < 0) {
++		dev_err(dev, "could not read lockdown info\n");
++		return ret;
++	}
++
++	ctx->display_maker = lockdown_info[1];
++	dev_info(dev, "Got display maker: 0x%02x\n", ctx->display_maker);
++
++	mipi_dsi_dcs_write_seq(dsi, 0xff, 0x10);
++	return 0;
++}
++
+ static int pipa_csot_init_sequence(struct nt36532 *ctx)
+ {
+ 	struct mipi_dsi_device *dsi= ctx->dsi[0];
+@@ -645,6 +670,10 @@ static int nt36532_prepare(struct drm_panel *panel)
+ 		return ret;
+ 	}
+ 
++	if (!ctx->display_maker) {
++		nt36532_read_display_maker(ctx);
++	}
++
+ 	drm_dsc_pps_payload_pack(&pps, &ctx->dsc);
+ 
+ 	ret = mipi_dsi_picture_parameter_set(dsi, &pps);
+diff --git a/drivers/input/touchscreen/nt36523/nt36xxx.c b/drivers/input/touchscreen/nt36523/nt36xxx.c
+index 25eea5dd28b3..6186951ee496 100644
+--- a/drivers/input/touchscreen/nt36523/nt36xxx.c
++++ b/drivers/input/touchscreen/nt36523/nt36xxx.c
+@@ -682,12 +682,18 @@ static int32_t nvt_parse_dt(struct device *dev)
+ 		NVT_LOG("SPI_RD_FAST_ADDR=0x%06X\n", SPI_RD_FAST_ADDR);
+ 	}
+ 
+-	ret = of_property_read_string(np, "firmware-name", &ts->fw_name);
++	ret = of_property_read_string(np, "firmware-name-csot", &ts->fw_name_csot);
+ 	if (ret) {
+-		NVT_LOG("Unable to get touchscreen firmware name\n");
+-		ts->fw_name = DEFAULT_BOOT_UPDATE_FIRMWARE_NAME;
++		NVT_LOG("Unable to get touchscreen csot firmware name\n");
++		ts->fw_name_csot = DEFAULT_BOOT_UPDATE_FIRMWARE_NAME;
+ 	}
+ 
++	ret = of_property_read_string(np, "firmware-name-tianma", &ts->fw_name_tianma);
++		if (ret) {
++			NVT_LOG("Unable to get touchscreen tianma firmware name\n");
++			ts->fw_name_tianma = DEFAULT_BOOT_UPDATE_FIRMWARE_NAME;
++		}
++
+ 	ret = of_property_read_u32(np, "spi-max-frequency", &ts->spi_max_freq);
+ 	if (ret) {
+ 		NVT_LOG("Unable to get spi freq\n");
+@@ -1847,6 +1853,19 @@ static int panel_prepared(struct drm_panel_follower *follower)
+ 
+ 	NVT_LOG("panel prepared\n");
+ 
++	if (!ts->display_maker) {
++		struct drm_panel *panel = follower->panel;
++
++		struct nt36532 *nt36532_panel = container_of(panel, struct nt36532, panel);
++		NVT_LOG("got display maker: 0x%02x\n", nt36532_panel->display_maker);
++
++		if (nt36532_panel->display_maker == 0x36) {
++			ts->fw_name = ts->fw_name_tianma;
++		} else {
++			ts->fw_name = ts->fw_name_csot;
++		}
++	}
++
+ 	if (!ts->event_wq) {
+ 		return 0;
+ 	}
+diff --git a/drivers/input/touchscreen/nt36523/nt36xxx.h b/drivers/input/touchscreen/nt36523/nt36xxx.h
+index 81e944319790..f9fa5d888041 100644
+--- a/drivers/input/touchscreen/nt36523/nt36xxx.h
++++ b/drivers/input/touchscreen/nt36523/nt36xxx.h
+@@ -27,6 +27,20 @@
+ 
+ #include <drm/drm_panel.h>
+ 
++/* PANEL HACK */
++#include <drm/display/drm_dsc.h>
++#include <linux/regulator/consumer.h>
++
++struct nt36532 {
++	struct drm_panel panel;
++	struct mipi_dsi_device *dsi[2];
++	const struct panel_desc *desc;
++	struct drm_dsc_config dsc;
++	struct regulator_bulk_data supplies[3];
++	struct gpio_desc *reset_gpio;
++	u8 display_maker;
++};
++
+ #include "nt36xxx_mem_map.h"
+ 
+ #define NVT_DEBUG 1
+@@ -134,6 +148,8 @@ struct nvt_ts_data {
+ 	bool panel_on;
+ 	uint32_t config_array_size;
+ 	struct nvt_config_info *config_array;
++	const char *fw_name_tianma;
++	const char *fw_name_csot;
+ 	const char *fw_name;
+ 	bool lkdown_readed;
+ 	uint8_t fw_ver;
+@@ -183,6 +199,7 @@ struct nvt_ts_data {
+ 	struct pinctrl *ts_pinctrl;
+ 	struct pinctrl_state *pinctrl_state_active;
+ 	struct pinctrl_state *pinctrl_state_suspend;
++	u8 display_maker;
+ };
+ 
+ typedef enum {

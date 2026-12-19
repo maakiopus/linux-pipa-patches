@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Arseniy Velikanov <me@adomerle.pw>
+Date: Thu, 26 Dec 2024 21:58:36 +0400
+Subject: [PATCH 018/203] arm64: dts: qcom: sm8250-xiaomi-pipa: Add panel
+ follower
+
+Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
+(cherry picked from commit 9696ba1dceaf5e546ace589d614cd2667904614b)
+---
+ arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+index c3c33b330fed..27f2dbbb4b8e 100644
+--- a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
++++ b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+@@ -575,9 +575,10 @@ touchscreen@0 {
+ 		novatek,pen-support;
+ 		novatek,wgp-stylus;
+ 
++		panel = <&panel>;
++
+ 		firmware-name = "novatek/nt36532.bin";
+ 	};
+-
+ };
+ 
+ &pcie0 {

@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: vipoll <vipollmail@gmail.com>
+Date: Thu, 27 Feb 2025 22:44:54 +0400
+Subject: [PATCH 051/203] HACK: arm64: dts: qcom: sm8250: disable qcrypto
+
+See https://gitlab.com/sdm845-mainline/linux/-/commit/546e76a803b7ab6e30a512ae9b43b56062066a09
+The qcrypto driver has regressed, any attempts to use it
+result in an instant hard-crash and the device either resets or goes to
+crashdump mode (depending on vendor configuration).
+
+Disable it until this is resolved.
+
+(cherry picked from commit 481f824027c129ba1bbe195306cedf40839ba1a5)
+---
+ arch/arm64/boot/dts/qcom/sm8250.dtsi | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8250.dtsi b/arch/arm64/boot/dts/qcom/sm8250.dtsi
+index f415da478c99..74a2d6371f93 100644
+--- a/arch/arm64/boot/dts/qcom/sm8250.dtsi
++++ b/arch/arm64/boot/dts/qcom/sm8250.dtsi
+@@ -2630,6 +2630,11 @@ crypto: crypto@1dfa000 {
+ 				 <&apps_smmu 0x596 0x0011>;
+ 			interconnects = <&aggre2_noc MASTER_CRYPTO_CORE_0 0 &mc_virt SLAVE_EBI_CH0 0>;
+ 			interconnect-names = "memory";
++
++			/* FIXME: disabled due to a regression causing
++			 * a trap to TZ and a hard reset if this device
++			 * is used. */
++			status = "disabled";
+ 		};
+ 
+ 		tcsr_mutex: hwlock@1f40000 {

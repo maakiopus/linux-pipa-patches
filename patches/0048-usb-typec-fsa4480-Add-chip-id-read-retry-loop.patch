@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Victor Paul <vipoll@mainlining.org>
+Date: Fri, 31 Jan 2025 02:12:25 +0400
+Subject: [PATCH 048/203] usb: typec: fsa4480: Add chip id read retry loop
+
+The first read attempt may fail on some devices (e.g. Xiaomi Pad 6)
+
+Signed-off-by: Victor Paul <vipoll@mainlining.org>
+(cherry picked from commit d7828b268d2bd20caf8287bd6b2343b1e57a84a2)
+---
+ drivers/usb/typec/mux/fsa4480.c | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/usb/typec/mux/fsa4480.c b/drivers/usb/typec/mux/fsa4480.c
+index c3c629212574..820bb97a0fcb 100644
+--- a/drivers/usb/typec/mux/fsa4480.c
++++ b/drivers/usb/typec/mux/fsa4480.c
+@@ -249,6 +249,7 @@ static int fsa4480_probe(struct i2c_client *client)
+ 	struct typec_switch_desc sw_desc = { };
+ 	struct typec_mux_desc mux_desc = { };
+ 	struct fsa4480 *fsa;
++	int retries = 5;
+ 	int val = 0;
+ 	int ret;
+ 
+@@ -271,7 +272,11 @@ static int fsa4480_probe(struct i2c_client *client)
+ 	if (ret && ret != -ENODEV)
+ 		return dev_err_probe(dev, ret, "Failed to get regulator\n");
+ 
+-	ret = regmap_read(fsa->regmap, FSA4480_DEVICE_ID, &val);
++	while (retries--) {
++		ret = regmap_read(fsa->regmap, FSA4480_DEVICE_ID, &val);
++		if (!ret)
++			break;
++	}
+ 	if (ret)
+ 		return dev_err_probe(dev, -ENODEV, "FSA4480 not found\n");
+ 

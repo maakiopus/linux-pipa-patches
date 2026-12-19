@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: vipoll <vipollmail@gmail.com>
+Date: Thu, 9 Oct 2025 13:27:44 +0400
+Subject: [PATCH 077/203] nanosic_803: remove unused constant
+
+(cherry picked from commit ea13fc871b5ea40d360b902fedf9796ea4e10124)
+---
+ drivers/input/keyboard/nanosic_803.c | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/drivers/input/keyboard/nanosic_803.c b/drivers/input/keyboard/nanosic_803.c
+index 15c6c69df8ec..275dd5982fbf 100644
+--- a/drivers/input/keyboard/nanosic_803.c
++++ b/drivers/input/keyboard/nanosic_803.c
+@@ -28,7 +28,6 @@
+ #define I2C_DATA_LENGTH_WRITE (66)
+ 
+ #define TOUCH_TIMEOUT_MS 75
+-#define INT_ADDR_MAX_BYTES 4
+ 
+ static char *command_name[] = {
+ 	[0x01] = "Get version ()",

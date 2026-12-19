@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Luka Panio <lukapanio@gmail.com>
+Date: Sat, 28 Dec 2024 22:16:35 +0100
+Subject: [PATCH 040/203] pm8150b: HACK: Treat all ports as DCP
+
+(cherry picked from commit c9734b496c415960e5c68fcfd8a35278127b312c)
+---
+ drivers/power/supply/qcom_pm8150b_charger.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/power/supply/qcom_pm8150b_charger.c b/drivers/power/supply/qcom_pm8150b_charger.c
+index d3590b4d7d5b..f6dc6c64aeb8 100644
+--- a/drivers/power/supply/qcom_pm8150b_charger.c
++++ b/drivers/power/supply/qcom_pm8150b_charger.c
+@@ -358,7 +358,8 @@ static int smb5_apsd_get_charger_type(struct smb5_chip *chip, int *val)
+ 	}
+ 	if (!(apsd_stat & APSD_DTC_STATUS_DONE_BIT)) {
+ 		dev_err(chip->dev, "Apsd not ready");
+-		return -EAGAIN;
++		*val = POWER_SUPPLY_USB_TYPE_DCP;
++		return 0;
+ 	}
+ 
+ 	rc = regmap_read(chip->regmap, chip->base + APSD_RESULT_STATUS, &stat);

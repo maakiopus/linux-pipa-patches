@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Arseniy Velikanov <me@adomerle.pw>
+Date: Sun, 15 Dec 2024 12:02:22 +0400
+Subject: [PATCH 013/203] arm64: configs: sm8250: Enable nt36532 touchscreen
+
+Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
+(cherry picked from commit 6759d18304612bbf992d3f22c73644eb7015ae82)
+---
+ arch/arm64/configs/sm8250.config | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/arch/arm64/configs/sm8250.config b/arch/arm64/configs/sm8250.config
+index 8abe3eee528d..f0b034717bd8 100644
+--- a/arch/arm64/configs/sm8250.config
++++ b/arch/arm64/configs/sm8250.config
+@@ -3,6 +3,7 @@ CONFIG_LOCALVERSION="-sm8250-adomerle"
+ # Xiaomi Pad 6 Panel
+ CONFIG_DRM_PANEL_NOVATEK_NT36532=m
+ CONFIG_BACKLIGHT_KTZ8866=y
++CONFIG_TOUCHSCREEN_NT36523_SPI=m
+ 
+ # SOC
+ CONFIG_NR_CPUS=8

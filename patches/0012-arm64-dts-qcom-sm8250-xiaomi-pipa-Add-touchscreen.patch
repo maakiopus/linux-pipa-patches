@@ -1,0 +1,56 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Arseniy Velikanov <me@adomerle.pw>
+Date: Sun, 15 Dec 2024 09:56:11 +0400
+Subject: [PATCH 012/203] arm64: dts: qcom: sm8250-xiaomi-pipa: Add touchscreen
+
+Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
+(cherry picked from commit fc7c92cf00e743a9396603bb5e212853a5bf659f)
+---
+ .../boot/dts/qcom/sm8250-xiaomi-pipa.dts      | 34 +++++++++++++++++++
+ 1 file changed, 34 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+index 587bc703f39e..c3c33b330fed 100644
+--- a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
++++ b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+@@ -546,6 +546,40 @@ backlight: backlight@11 {
+ 	};
+ };
+ 
++&qup_spi4_cs_gpio {
++	drive-strength = <6>;
++	bias-disable;
++};
++
++&qup_spi4_data_clk {
++	drive-strength = <6>;
++	bias-disable;
++};
++
++&spi4 {
++	status = "okay";
++	pinctrl-names = "default";
++	pinctrl-0 = <&qup_spi4_data_clk &qup_spi4_cs_gpio>;
++	cs-gpios = <&tlmm 11 GPIO_ACTIVE_LOW>;
++	touchscreen@0 {
++		compatible = "novatek,NVT-ts-spi";
++
++		reg = <0>; //Same as CS ID
++		status = "okay";
++
++		spi-max-frequency = <19200000>;	//4800000,9600000,15000000,19200000
++		//interrupts-extended = <&tlmm 39 0x2001>;
++		novatek,irq-gpio = <&tlmm 39 0x2001>;
++		novatek,swrst-n8-addr = <0x03F0FE>;
++
++		novatek,pen-support;
++		novatek,wgp-stylus;
++
++		firmware-name = "novatek/nt36532.bin";
++	};
++
++};
++
+ &pcie0 {
+ 	status = "okay";
+ };

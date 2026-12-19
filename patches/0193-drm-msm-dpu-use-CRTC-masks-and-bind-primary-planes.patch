@@ -1,0 +1,67 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: unknown <unknown@localhost>
+Date: Sat, 19 Dec 2026 18:10:37 +0530
+Subject: [PATCH 193/203] drm/msm/dpu: use CRTC masks and bind primary planes
+
+DPU plane initialization ignores its possible_crtcs argument and
+advertises a hard-coded mask of 0xff. On Lemonades this exposes every
+primary plane on every CRTC, including nonexistent CRTCs.
+
+Niri may preserve the fbcon primary plane on an existing CRTC while
+selecting a different compatible primary plane for its own surface.
+Both then remain visible, with the stale console covering the desktop.
+
+Pass the requested CRTC mask to the plane allocator. For primary planes,
+pass zero so DRM core assigns the mask of the CRTC that owns the plane
+at CRTC initialization. Keep overlay and cursor planes compatible with
+all available CRTCs. This changes logical plane routing only; virtual
+SSPP allocation remains dynamic.
+
+Note: Applied onto v7.4-rc6 + pipa stack (source: divyam234/dotfiles hosts/lemonades kernel patches, 0049-drm-msm-dpu-bind-primary-planes-to-crtcs.patch).
+---
+ drivers/gpu/drm/msm/disp/dpu1/dpu_kms.c   | 8 ++++++--
+ drivers/gpu/drm/msm/disp/dpu1/dpu_plane.c | 2 +-
+ 2 files changed, 7 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_kms.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_kms.c
+index 8123917f7bf8..1e77e88de059 100644
+--- a/drivers/gpu/drm/msm/disp/dpu1/dpu_kms.c
++++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_kms.c
+@@ -882,6 +882,7 @@ static int _dpu_kms_drm_obj_init(struct dpu_kms *dpu_kms)
+ 	/* Create the planes, keeping track of one primary/cursor per crtc */
+ 	for (i = 0; i < catalog->sspp_count; i++) {
+ 		enum drm_plane_type type;
++		unsigned long possible_crtcs;
+ 
+ 		if ((catalog->sspp[i].features & BIT(DPU_SSPP_CURSOR))
+ 			&& cursor_planes_idx < max_crtc_count)
+@@ -895,11 +896,14 @@ static int _dpu_kms_drm_obj_init(struct dpu_kms *dpu_kms)
+ 			  type, catalog->sspp[i].features,
+ 			  catalog->sspp[i].features & BIT(DPU_SSPP_CURSOR));
+ 
++		/* DRM core binds a primary plane with a zero mask to its CRTC. */
++		possible_crtcs = type == DRM_PLANE_TYPE_PRIMARY ? 0 :
++				 (1UL << max_crtc_count) - 1;
+ 		if (dpu_use_virtual_planes)
+-			plane = dpu_plane_init_virtual(dev, type, (1UL << max_crtc_count) - 1);
++			plane = dpu_plane_init_virtual(dev, type, possible_crtcs);
+ 		else
+ 			plane = dpu_plane_init(dev, catalog->sspp[i].id, type,
+-					       (1UL << max_crtc_count) - 1);
++					       possible_crtcs);
+ 		if (IS_ERR(plane)) {
+ 			DPU_ERROR("dpu_plane_init failed\n");
+ 			ret = PTR_ERR(plane);
+diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_plane.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_plane.c
+index 1a471cdf767b..6533f1f0511a 100644
+--- a/drivers/gpu/drm/msm/disp/dpu1/dpu_plane.c
++++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_plane.c
+@@ -1830,7 +1830,7 @@ static struct drm_plane *dpu_plane_init_common(struct drm_device *dev,
+ 	int ret;
+ 
+ 	pdpu = drmm_universal_plane_alloc(dev, struct dpu_plane, base,
+-				0xff, &dpu_plane_funcs,
++				possible_crtcs, &dpu_plane_funcs,
+ 				format_list, num_formats,
+ 				supported_format_modifiers, type, NULL);
+ 	if (IS_ERR(pdpu))

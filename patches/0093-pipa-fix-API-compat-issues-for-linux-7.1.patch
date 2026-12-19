@@ -1,0 +1,168 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmuxnet <armandas.kvietkus@proton.me>
+Date: Wed, 1 Jul 2026 19:39:11 +0200
+Subject: [PATCH 093/203] pipa: fix API compat issues for linux 7.1
+
+---
+ drivers/input/touchscreen/nt36523/nt36xxx.c | 23 ++++++++++++--
+ drivers/power/supply/bq25970_charger.c      |  1 -
+ drivers/power/supply/nu1665.c               | 33 +++++++++++++++++----
+ drivers/power/supply/qcom_fg.c              |  4 +--
+ 4 files changed, 49 insertions(+), 12 deletions(-)
+
+diff --git a/drivers/input/touchscreen/nt36523/nt36xxx.c b/drivers/input/touchscreen/nt36523/nt36xxx.c
+index bf529dd83fcd..2116412e5550 100644
+--- a/drivers/input/touchscreen/nt36523/nt36xxx.c
++++ b/drivers/input/touchscreen/nt36523/nt36xxx.c
+@@ -24,7 +24,8 @@
+ #include <linux/proc_fs.h>
+ #include <linux/input/mt.h>
+ #include <linux/debugfs.h>
+-#include <linux/of_gpio.h>
++#include <linux/gpio/consumer.h>
++#include <linux/gpio.h>
+ #include <linux/of_irq.h>
+ 
+ 
+@@ -653,10 +654,26 @@ static int32_t nvt_parse_dt(struct device *dev)
+ 	int32_t ret = 0;
+ 
+ #if NVT_TOUCH_SUPPORT_HW_RST
+-	ts->reset_gpio = of_get_named_gpio_flags(np, "novatek,reset-gpio", 0, &ts->reset_flags);
++	{
++		struct gpio_desc *rst_desc = gpiod_get_index(dev, "novatek,reset", 0, GPIOD_ASIS);
++		if (!IS_ERR(rst_desc)) {
++			ts->reset_gpio = desc_to_gpio(rst_desc);
++			gpiod_put(rst_desc);
++		} else {
++			ts->reset_gpio = -EINVAL;
++		}
++	}
+ 	NVT_LOG("novatek,reset-gpio=%d\n", ts->reset_gpio);
+ #endif
+-	ts->irq_gpio = of_get_named_gpio(np, "novatek,irq-gpio", 0);
++	{
++		struct gpio_desc *irq_desc = gpiod_get_index(dev, "novatek,irq", 0, GPIOD_ASIS);
++		if (!IS_ERR(irq_desc)) {
++			ts->irq_gpio = desc_to_gpio(irq_desc);
++			gpiod_put(irq_desc);
++		} else {
++			ts->irq_gpio = -EINVAL;
++		}
++	}
+ 	NVT_LOG("novatek,irq-gpio=%d\n", ts->irq_gpio);
+ 
+ 	ts->pen_support = of_property_read_bool(np, "novatek,pen-support");
+diff --git a/drivers/power/supply/bq25970_charger.c b/drivers/power/supply/bq25970_charger.c
+index 1595a97d442e..fd25923f22be 100644
+--- a/drivers/power/supply/bq25970_charger.c
++++ b/drivers/power/supply/bq25970_charger.c
+@@ -27,7 +27,6 @@
+ #include <linux/delay.h>
+ #include <linux/of.h>
+ #include <linux/of_device.h>
+-#include <linux/of_gpio.h>
+ #include <linux/err.h>
+ #include <linux/regulator/driver.h>
+ #include <linux/regulator/of_regulator.h>
+diff --git a/drivers/power/supply/nu1665.c b/drivers/power/supply/nu1665.c
+index a83472b91be2..f11b92492a18 100644
+--- a/drivers/power/supply/nu1665.c
++++ b/drivers/power/supply/nu1665.c
+@@ -21,7 +21,28 @@
+ #include <linux/slab.h>
+ #include <linux/delay.h>
+ #include <linux/sched.h>
+-#include <linux/of_gpio.h>
++#include <linux/gpio/consumer.h>
++#include <linux/gpio/driver.h>
++#include <linux/gpio.h>
++#include <linux/of.h>
++
++static int nu1665_of_get_gpio(struct device_node *np, const char *propname, int index)
++{
++	struct of_phandle_args args;
++	struct gpio_device *gdev;
++	int ret, gpio;
++
++	ret = of_parse_phandle_with_fixed_args(np, propname, 1, index, &args);
++	if (ret)
++		return ret;
++	gdev = gpio_device_find_by_fwnode(of_fwnode_handle(args.np));
++	of_node_put(args.np);
++	if (!gdev)
++		return -ENODEV;
++	gpio = gpio_device_get_base(gdev) + args.args[0];
++	gpio_device_put(gdev);
++	return gpio;
++}
+ #include <linux/platform_device.h>
+ #include <linux/regmap.h>
+ #include <linux/interrupt.h>
+@@ -1507,7 +1528,7 @@ static int nuvolta_1665_parse_dt(struct nuvolta_1665_chg *chip)
+ 		return -EINVAL;
+ 	}
+ 
+-	chip->tx_on_gpio = of_get_named_gpio(node, "reverse_chg_ovp_gpio", 0);
++	chip->tx_on_gpio = nu1665_of_get_gpio(node, "reverse_chg_ovp_gpio", 0);
+ 	dev_err(chip->dev, "[%s] print tx_on gpio %d\n", __func__, chip->tx_on_gpio);
+ 	if (!gpio_is_valid(chip->tx_on_gpio)) {
+ 		dev_err(chip->dev, "[%s] fail_tx_on gpio %d\n", __func__,
+@@ -1515,7 +1536,7 @@ static int nuvolta_1665_parse_dt(struct nuvolta_1665_chg *chip)
+ 		return -EINVAL;
+ 	}
+ 
+-	chip->irq_gpio = of_get_named_gpio(node, "rx_irq_gpio", 0);
++	chip->irq_gpio = nu1665_of_get_gpio(node, "rx_irq_gpio", 0);
+ 	dev_err(chip->dev, "[%s] print irq_gpio %d\n", __func__, chip->irq_gpio);
+ 	if (!gpio_is_valid(chip->irq_gpio)) {
+ 		dev_err(chip->dev, "[%s] fail_irq_gpio %d\n", __func__,
+@@ -1524,7 +1545,7 @@ static int nuvolta_1665_parse_dt(struct nuvolta_1665_chg *chip)
+ 	}
+ 
+ 	chip->reverse_boost_gpio =
+-		of_get_named_gpio(node, "reverse_boost_gpio", 0);
++		nu1665_of_get_gpio(node, "reverse_boost_gpio", 0);
+ 	dev_err(chip->dev, "[%s] print reverse_boost_gpio %d\n", __func__,
+ 		    chip->reverse_boost_gpio);
+ 	if (!gpio_is_valid(chip->reverse_boost_gpio)) {
+@@ -1533,7 +1554,7 @@ static int nuvolta_1665_parse_dt(struct nuvolta_1665_chg *chip)
+ 		return -EINVAL;
+ 	}
+ 
+-	chip->hall3_gpio = of_get_named_gpio(node, "hall,int3", 0);
++	chip->hall3_gpio = nu1665_of_get_gpio(node, "hall,int3", 0);
+ 	dev_err(chip->dev, "[%s] print chip->hall3_gpio %d\n", __func__,
+ 		    chip->hall3_gpio);
+ 	if ((!gpio_is_valid(chip->hall3_gpio))) {
+@@ -1542,7 +1563,7 @@ static int nuvolta_1665_parse_dt(struct nuvolta_1665_chg *chip)
+ 		return -EINVAL;
+ 	}
+ 
+-	chip->hall4_gpio = of_get_named_gpio(node, "hall,int4", 0);
++	chip->hall4_gpio = nu1665_of_get_gpio(node, "hall,int4", 0);
+ 	dev_err(chip->dev, "[%s] print chip->hall4_gpio %d\n", __func__,
+ 		    chip->hall4_gpio);
+ 	if ((!gpio_is_valid(chip->hall4_gpio))) {
+diff --git a/drivers/power/supply/qcom_fg.c b/drivers/power/supply/qcom_fg.c
+index 9d89ae3e2f14..b452b6f52a47 100644
+--- a/drivers/power/supply/qcom_fg.c
++++ b/drivers/power/supply/qcom_fg.c
+@@ -1085,7 +1085,7 @@ static int qcom_fg_clear_ima(struct qcom_fg_chip *chip,
+ 	return 0;
+ }
+ 
+-irqreturn_t qcom_fg_handle_soc_delta(int irq, void *data)
++static irqreturn_t qcom_fg_handle_soc_delta(int irq, void *data)
+ {
+ 	struct qcom_fg_chip *chip = data;
+ 
+@@ -1096,7 +1096,7 @@ irqreturn_t qcom_fg_handle_soc_delta(int irq, void *data)
+ 	return IRQ_HANDLED;
+ }
+ 
+-irqreturn_t qcom_fg_handle_mem_avail(int irq, void *data)
++static irqreturn_t qcom_fg_handle_mem_avail(int irq, void *data)
+ {
+ 	struct qcom_fg_chip *chip = data;
+ 

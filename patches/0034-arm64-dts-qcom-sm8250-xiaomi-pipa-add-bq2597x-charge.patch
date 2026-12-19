@@ -1,0 +1,80 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Luka Panio <lukapanio@gmail.com>
+Date: Thu, 26 Dec 2024 20:12:11 +0100
+Subject: [PATCH 034/203] arm64: dts: qcom: sm8250-xiaomi-pipa: add bq2597x
+ charger
+
+(cherry picked from commit 907732049c39e13c4b8ce8d61b8c9564eb6fd782)
+---
+ .../boot/dts/qcom/sm8250-xiaomi-pipa.dts      | 51 +++++++++++++++++++
+ 1 file changed, 51 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+index 0ce650edd321..e88e9b5f4bdc 100644
+--- a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
++++ b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+@@ -652,6 +652,48 @@ fsa4480_sbu_mux: endpoint {
+ 	};
+ };
+ 
++&i2c16 {
++	clock-frequency = <400000>;
++	status = "okay";
++	bq2597x-standalone@66 {
++		compatible = "ti,bq2597x-standalone";
++		reg = <0x66>;
++		interrupt-parent = <&tlmm>;
++		interrupts = <68 0x2002>;
++		pinctrl-names = "default";
++		pinctrl-0 = <&bq2597x_master_int_default>;
++		/*ti,bq2597x,bat-ovp-disable;*/
++		ti,bq2597x,bat-ovp-alarm-disable;
++		ti,bq2597x,bat-ocp-disable;
++		ti,bq2597x,bat-ocp-alarm-disable;
++		ti,bq2597x,bat-ucp-alarm-disable;
++		ti,bq2597x,bat-ucp-disable;
++		/*ti,bq2597x,bus-ovp-alarm-disable;
++		ti,bq2597x,bus-ocp-disable;
++		ti,bq2597x,bus-ocp-alarm-disable;*/
++		ti,bq2597x,bat-therm-disable;
++		ti,bq2597x,bus-therm-disable;
++		ti,bq2597x,die-therm-disable;
++		ti,bq2597x,bat-ovp-threshold = <4550>;
++		ti,bq2597x,bat-ovp-alarm-threshold = <4525>;
++		//ti,bq2597x,bat-ocp-threshold = <8000>;
++		//ti,bq2597x,bat-ocp-alarm-threshold = <7500>;
++		ti,bq2597x,bus-ovp-threshold = <12000>;
++		ti,bq2597x,bus-ovp-alarm-threshold = <11000>;
++		ti,bq2597x,bus-ocp-threshold = <3800>;
++		ti,bq2597x,bus-ocp-alarm-threshold = <3500>;
++
++		//ti,bq2597x,bat-ucp-alarm-threshold = <2000>;
++		ti,bq2597x,bat-therm-threshold = <0x15>;/*4.1%*/
++		ti,bq2597x,bus-therm-threshold = <0x15>;/*4.1%*/
++		ti,bq2597x,die-therm-threshold = <145>;
++		ti,bq2597x,ac-ovp-threshold = <14>;
++		//ti,bq2597x,sense-resistor-mohm = <2>;
++
++		sc8551,ac-ovp-threshold = <14>;
++	};
++};
++
+ &qup_spi4_cs_gpio {
+ 	drive-strength = <6>;
+ 	bias-disable;
+@@ -862,6 +904,15 @@ sde_te_active_sleep: sde_te_active-state {
+ 		drive-strength = <2>;
+ 		bias-pull-down;
+ 	};
++
++	bq2597x_master_int_default: bq2597x-master-int-default {
++		pins = "gpio68";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-pull-up;
++		input-enable;
++	};
++
+ };
+ 
+ &uart6 {

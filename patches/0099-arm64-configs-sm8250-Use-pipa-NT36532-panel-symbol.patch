@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Armandas Kvietkus <armandas.kvietkus@proton.me>
+Date: Thu, 19 Nov 2026 17:20:25 +0100
+Subject: [PATCH 099/203] arm64: configs: sm8250: Use pipa NT36532 panel symbol
+
+Signed-off-by: Armandas Kvietkus <armandas.kvietkus@proton.me>
+---
+ arch/arm64/configs/sm8250.config | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/arch/arm64/configs/sm8250.config b/arch/arm64/configs/sm8250.config
+index eeebb266adb6..8aed6db81959 100644
+--- a/arch/arm64/configs/sm8250.config
++++ b/arch/arm64/configs/sm8250.config
+@@ -1,7 +1,7 @@
+ CONFIG_LOCALVERSION="-sm8250-adomerle"
+ 
+ # Xiaomi Pad 6
+-CONFIG_DRM_PANEL_NOVATEK_NT36532=m
++CONFIG_DRM_PANEL_NOVATEK_NT36532_PIPA=m
+ CONFIG_TOUCHSCREEN_NT36523_SPI=m
+ CONFIG_BACKLIGHT_KTZ8866=y
+ CONFIG_VIDEO_HI846=m

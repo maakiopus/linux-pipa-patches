@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: vipoll <vipollmail@gmail.com>
+Date: Sat, 8 Feb 2025 19:39:56 +0400
+Subject: [PATCH 025/203] power: sequencing: qcom-wcn: add vddasd
+
+(cherry picked from commit 6e4d0ded84a93faedd94a8db7a5507de083d6548)
+---
+ drivers/power/sequencing/pwrseq-qcom-wcn.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/drivers/power/sequencing/pwrseq-qcom-wcn.c b/drivers/power/sequencing/pwrseq-qcom-wcn.c
+index e51b655add01..46fe28f572b0 100644
+--- a/drivers/power/sequencing/pwrseq-qcom-wcn.c
++++ b/drivers/power/sequencing/pwrseq-qcom-wcn.c
+@@ -339,6 +339,7 @@ static const struct pwrseq_target_data *pwrseq_qcom_wcn6855_targets[] = {
+ static const char *const pwrseq_qca6390_vregs[] = {
+ 	"vddio",
+ 	"vddaon",
++	"vddasd",
+ 	"vddpmu",
+ 	"vddrfa0p95",
+ 	"vddrfa1p3",

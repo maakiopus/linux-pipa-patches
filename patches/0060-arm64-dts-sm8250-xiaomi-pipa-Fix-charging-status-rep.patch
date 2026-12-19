@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Arseniy Velikanov <me@adomerle.pw>
+Date: Fri, 4 Jul 2025 15:17:47 +0400
+Subject: [PATCH 060/203] arm64: dts: sm8250-xiaomi-pipa: Fix charging status
+ reporting
+
+Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
+(cherry picked from commit 738a1cffd0967159a1a9670cd8e194a9999ecd0b)
+---
+ arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+index 9fab052ae7cd..744ac07da163 100644
+--- a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
++++ b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+@@ -1234,6 +1234,8 @@ &pon {
+ &pm8150b_fg {
+ 	status = "okay";
+ 	monitored-battery = <&battery>;
++
++	power-supplies = <&pm8150b_charger>;
+ };
+ 
+ &pm8150b_charger {

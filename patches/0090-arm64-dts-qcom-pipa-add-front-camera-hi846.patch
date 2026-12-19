@@ -1,0 +1,149 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rmuxnet <armandas.kvietkus@proton.me>
+Date: Wed, 1 Jul 2026 19:37:51 +0200
+Subject: [PATCH 090/203] arm64: dts: qcom: pipa: add front camera (hi846)
+
+---
+ .../boot/dts/qcom/sm8250-xiaomi-pipa.dts      | 94 ++++++++++++++++++-
+ 1 file changed, 93 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+index 124ec3b434c1..dfacd67d761b 100644
+--- a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
++++ b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+@@ -123,6 +123,21 @@ camera_wide_vana: camera-wide-vana-regulator {
+ 		vin-supply = <&vreg_bob>;
+ 	};
+ 
++	camera_front_vana: camera-front-vana-regulator {
++		compatible = "regulator-fixed";
++		regulator-name = "camera_front_vana";
++
++		regulator-min-microvolt = <2800000>;
++		regulator-max-microvolt = <2800000>;
++
++		regulator-enable-ramp-delay = <135>;
++
++		enable-active-high;
++		gpio = <&tlmm 84 GPIO_ACTIVE_HIGH>;
++
++		vin-supply = <&vreg_bob>;
++	};
++
+ 	gpio_keys: gpio-keys {
+ 		compatible = "gpio-keys";
+ 
+@@ -498,7 +513,12 @@ vreg_l1c_1p8: ldo1 {
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
+-		/* L2 is unused. */
++		vreg_l2c_1p2: ldo2 {
++			regulator-name = "vreg_l2c_1p2";
++			regulator-min-microvolt = <1200000>;
++			regulator-max-microvolt = <1304000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
+ 
+ 		vreg_l3c_1p2: ldo3 {
+ 			regulator-name = "vreg_l3c_1p2";
+@@ -595,6 +615,15 @@ csiphy1_ep: endpoint {
+ 				remote-endpoint = <&camera_ov13b10_ep>;
+ 			};
+ 		};
++
++		port@4 {
++			csiphy4_ep: endpoint {
++				clock-lanes = <7>;
++				data-lanes = <0 1>;
++				bus-type = <MEDIA_BUS_TYPE_CSI2_DPHY>;
++				remote-endpoint = <&camera_hi846_ep>;
++			};
++		};
+ 	};
+ };
+ 
+@@ -602,6 +631,10 @@ &cci0 {
+ 	status = "okay";
+ };
+ 
++&cci1 {
++	status = "okay";
++};
++
+ &cci0_i2c0 {
+ 	camera_wide: camera@10 {
+ 		compatible = "ovti,ov13b10";
+@@ -632,6 +665,36 @@ camera_ov13b10_ep: endpoint {
+ 	};
+ };
+ 
++&cci1_i2c1 {
++	camera_front: camera@20 {
++		compatible = "hynix,hi846";
++		reg = <0x20>;
++
++		vdda-supply = <&camera_front_vana>;
++		vddd-supply = <&vreg_l2c_1p2>;
++		vddio-supply = <&vreg_l1c_1p8>;
++
++		clocks = <&camcc CAM_CC_MCLK3_CLK>;
++		clock-frequency = <19200000>;
++
++		reset-gpios = <&tlmm 109 GPIO_ACTIVE_LOW>;
++		pinctrl-0 = <&mclk3_active &camera_front_active>;
++		pinctrl-names = "default";
++
++		orientation = <0>;
++		rotation = <270>;
++
++		port {
++			camera_hi846_ep: endpoint {
++				data-lanes = <1 2>;
++				bus-type = <MEDIA_BUS_TYPE_CSI2_DPHY>;
++				link-frequencies = /bits/ 64 <80000000 200000000>;
++				remote-endpoint = <&csiphy4_ep>;
++			};
++		};
++	};
++};
++
+ &gmu {
+ 	status = "okay";
+ };
+@@ -1366,6 +1429,35 @@ mclk0_active: mclk0-active-state {
+ 		drive-strength = <2>;
+ 	};
+ 
++	mclk3_active: mclk3-active-state {
++		pins = "gpio97";
++		function = "cam_mclk";
++		bias-disable;
++		drive-strength = <4>;
++	};
++
++	mclk3_suspend: mclk3-suspend-state {
++		pins = "gpio97";
++		function = "cam_mclk";
++		bias-pull-down;
++		drive-strength = <4>;
++	};
++
++	camera_front_active: camera-front-active-state {
++		pins = "gpio109", "gpio84";
++		function = "gpio";
++		bias-disable;
++		drive-strength = <2>;
++	};
++
++	camera_front_suspend: camera-front-suspend-state {
++		pins = "gpio109", "gpio84";
++		function = "gpio";
++		bias-pull-down;
++		drive-strength = <2>;
++		output-low;
++	};
++
+ 	tert_tdm_active: tert-tdm-active-state {
+ 		sck-pins {
+ 			pins = "gpio133";

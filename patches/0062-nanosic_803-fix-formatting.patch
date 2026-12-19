@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: vipoll <vipollmail@gmail.com>
+Date: Sat, 4 Oct 2025 12:11:27 +0400
+Subject: [PATCH 062/203] nanosic_803: fix formatting
+
+(cherry picked from commit a7f378e3f4d4b23e11cc14ba56f99d82a03756c2)
+---
+ drivers/input/keyboard/nanosic_803.c | 16 ++++++++--------
+ 1 file changed, 8 insertions(+), 8 deletions(-)
+
+diff --git a/drivers/input/keyboard/nanosic_803.c b/drivers/input/keyboard/nanosic_803.c
+index 8345e394278a..137a092c8542 100644
+--- a/drivers/input/keyboard/nanosic_803.c
++++ b/drivers/input/keyboard/nanosic_803.c
+@@ -97,14 +97,14 @@ static const unsigned int hid_to_linux_keycode[] = {
+ };
+ 
+ static const uint16_t hid_modifier_to_linux_keycode[8] = {
+-    KEY_LEFTCTRL,
+-    KEY_LEFTSHIFT,
+-    KEY_LEFTALT,
+-    KEY_LEFTMETA,
+-    KEY_RIGHTCTRL,
+-    KEY_RIGHTSHIFT,
+-    KEY_RIGHTALT,
+-    KEY_RIGHTMETA
++	KEY_LEFTCTRL,
++	KEY_LEFTSHIFT,
++	KEY_LEFTALT,
++	KEY_LEFTMETA,
++	KEY_RIGHTCTRL,
++	KEY_RIGHTSHIFT,
++	KEY_RIGHTALT,
++	KEY_RIGHTMETA
+ };
+ 
+ static const struct regmap_config nanosic_803_regmap_config = {

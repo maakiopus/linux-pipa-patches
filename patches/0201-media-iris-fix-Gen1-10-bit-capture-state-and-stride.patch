@@ -1,0 +1,58 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: unknown <unknown@localhost>
+Date: Sat, 19 Dec 2026 18:11:02 +0530
+Subject: [PATCH 201/203] media: iris: fix Gen1 10-bit capture state and stride
+
+The Gen1 source-change handler selects P010/QC10C but never publishes
+the decoded bit depth in fw_caps. Nura 7.3 validates capture formats
+against that state, rejecting P010 with EINVAL. Update the state before
+selecting the capture format.
+
+Restore the plane-constraint serialization hunk from the working 7.4
+10-bit backport so the firmware receives the requested 256-byte P010
+stride rather than the hardcoded NV12 constraints.
+
+Note: Applied onto v7.4-rc6 + pipa stack (source: divyam234/dotfiles hosts/lemonades kernel patches, 0062-media-iris-gen1-fix-10bit-capture-state-and-stride.patch).
+---
+ .../platform/qcom/iris/iris_hfi_gen1_command.c     | 14 ++------------
+ .../platform/qcom/iris/iris_hfi_gen1_response.c    |  1 +
+ 2 files changed, 3 insertions(+), 12 deletions(-)
+
+diff --git a/drivers/media/platform/qcom/iris/iris_hfi_gen1_command.c b/drivers/media/platform/qcom/iris/iris_hfi_gen1_command.c
+index fd3b7b3d6b7a..f83f53d44891 100644
+--- a/drivers/media/platform/qcom/iris/iris_hfi_gen1_command.c
++++ b/drivers/media/platform/qcom/iris/iris_hfi_gen1_command.c
+@@ -654,19 +654,9 @@ iris_hfi_gen1_packet_session_set_property(struct hfi_session_set_property_pkt *p
+ 	}
+ 	case HFI_PROPERTY_PARAM_UNCOMPRESSED_PLANE_ACTUAL_CONSTRAINTS_INFO: {
+ 		struct hfi_uncompressed_plane_actual_constraints_info *info = prop_data;
++		struct hfi_uncompressed_plane_actual_constraints_info *in = pdata;
+ 
+-		info->buffer_type = HFI_BUFFER_OUTPUT2;
+-		info->num_planes = 2;
+-		info->plane_format[0].stride_multiples = 128;
+-		info->plane_format[0].max_stride = 8192;
+-		info->plane_format[0].min_plane_buffer_height_multiple = 32;
+-		info->plane_format[0].buffer_alignment = 256;
+-		if (info->num_planes > 1) {
+-			info->plane_format[1].stride_multiples = 128;
+-			info->plane_format[1].max_stride = 8192;
+-			info->plane_format[1].min_plane_buffer_height_multiple = 16;
+-			info->plane_format[1].buffer_alignment = 256;
+-		}
++		*info = *in;
+ 
+ 		packet->shdr.hdr.size += sizeof(*info);
+ 		break;
+diff --git a/drivers/media/platform/qcom/iris/iris_hfi_gen1_response.c b/drivers/media/platform/qcom/iris/iris_hfi_gen1_response.c
+index b445e5e1a6f4..0f78312537f7 100644
+--- a/drivers/media/platform/qcom/iris/iris_hfi_gen1_response.c
++++ b/drivers/media/platform/qcom/iris/iris_hfi_gen1_response.c
+@@ -178,6 +178,7 @@ static void iris_hfi_gen1_read_changed_params(struct iris_inst *inst,
+ 	luma_depth = FIELD_GET(HFI_BIT_DEPTH_LUMA, event.bit_depth);
+ 	chroma_depth = FIELD_GET(HFI_BIT_DEPTH_CHROMA, event.bit_depth);
+ 	ten_bit = luma_depth == HFI_BIT_DEPTH_10 || chroma_depth == HFI_BIT_DEPTH_10;
++	inst->fw_caps[BIT_DEPTH].value = ten_bit ? BIT_DEPTH_10 : BIT_DEPTH_8;
+ 
+ 	pixmp_ip->width = event.width;
+ 	pixmp_ip->height = event.height;

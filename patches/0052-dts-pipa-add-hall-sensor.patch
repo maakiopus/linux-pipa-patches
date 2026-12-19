@@ -1,0 +1,54 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: vipoll <vipollmail@gmail.com>
+Date: Mon, 7 Apr 2025 12:09:44 +0400
+Subject: [PATCH 052/203] dts: pipa: add hall sensor
+
+(cherry picked from commit 65aabd2fd345d26ca4abe9ee62e5c4fdda349be8)
+---
+ .../boot/dts/qcom/sm8250-xiaomi-pipa.dts      | 19 ++++++++++++++++++-
+ 1 file changed, 18 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+index 0ec3f008a13f..d1c997b7e35c 100644
+--- a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
++++ b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+@@ -124,7 +124,7 @@ camera_wide_vana: camera-wide-vana-regulator {
+ 	gpio_keys: gpio-keys {
+ 		compatible = "gpio-keys";
+ 
+-		pinctrl-0 = <&vol_up_n>;
++		pinctrl-0 = <&vol_up_n>, <&hall_sensor_default>;
+ 		pinctrl-names = "default";
+ 
+ 		key-vol-up {
+@@ -135,6 +135,16 @@ key-vol-up {
+ 			linux,can-disable;
+ 			wakeup-source;
+ 		};
++
++		event-hall-sensor {
++			label = "Hall Effect Sensor";
++			gpios = <&tlmm 110 GPIO_ACTIVE_LOW>;
++			linux,input-type = <EV_SW>;
++			linux,code = <SW_LID>;
++			debounce-interval = <15>;
++			linux,can-disable;
++			wakeup-source;
++		};
+ 	};
+ 
+ 	vph_pwr: vph-pwr-regulator {
+@@ -1071,6 +1081,13 @@ bq2597x_master_int_default: bq2597x-master-int-default {
+ 		input-enable;
+ 	};
+ 
++	hall_sensor_default: hall-sensor-default-state {
++		pins = "gpio110";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-pull-up;
++	};
++
+ 	mclk0_active: mclk0-active-state {
+ 		pins = "gpio94";
+ 		function = "cam_mclk";

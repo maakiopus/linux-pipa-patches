@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Arseniy Velikanov <me@adomerle.pw>
+Date: Mon, 7 Jul 2025 22:18:32 +0400
+Subject: [PATCH 081/203] bq25970: Fix compilation in linux-next
+
+Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
+(cherry picked from commit 0059eaf706eba0ed3d6cce273213d0d618686fd5)
+---
+ drivers/power/supply/bq25970_charger.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/power/supply/bq25970_charger.c b/drivers/power/supply/bq25970_charger.c
+index 5e0c365502ac..f2d051d5941b 100644
+--- a/drivers/power/supply/bq25970_charger.c
++++ b/drivers/power/supply/bq25970_charger.c
+@@ -1791,7 +1791,7 @@ static int bq2597x_charger_is_writeable(struct power_supply *psy,
+ static int bq2597x_psy_register(struct bq2597x *bq)
+ {
+ 	bq->psy_cfg.drv_data = bq;
+-	bq->psy_cfg.of_node = bq->dev->of_node;
++	bq->psy_cfg.fwnode = dev_fwnode(bq->dev);
+ 
+ 	if (bq->mode == BQ25970_ROLE_MASTER)
+ 		bq->psy_desc.name = "bq2597x-master";
