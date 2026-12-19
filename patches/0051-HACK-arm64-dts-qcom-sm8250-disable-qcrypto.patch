@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: vipoll <vipollmail@gmail.com>
 Date: Thu, 27 Feb 2025 22:44:54 +0400
-Subject: [PATCH 051/203] HACK: arm64: dts: qcom: sm8250: disable qcrypto
+Subject: [PATCH 051/204] HACK: arm64: dts: qcom: sm8250: disable qcrypto
 
 See https://gitlab.com/sdm845-mainline/linux/-/commit/546e76a803b7ab6e30a512ae9b43b56062066a09
 The qcrypto driver has regressed, any attempts to use it

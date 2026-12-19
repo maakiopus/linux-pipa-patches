@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: test <test@local>
 Date: Thu, 17 Dec 2026 19:57:01 +0530
-Subject: [PATCH 118/203] hpd-irq:
+Subject: [PATCH 118/204] hpd-irq:
  04-drm-bridge-pass-extra-events-to-the-HPD-callback.patch
 
 Note: Rebased onto v7.4-rc6 + pipa stack with context fuzz (source: divyam234/dotfiles hosts/lemonades kernel patches, hpd-irq-v8/04-drm-bridge-pass-extra-events-to-the-HPD-callback.patch).

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Armandas Kvietkus <armandas.kvietkus@proton.me>
 Date: Wed, 1 Jul 2026 19:47:16 +0200
-Subject: [PATCH 094/203] power: supply: qcom_pm8150b_charger: set fast charge
+Subject: [PATCH 094/204] power: supply: qcom_pm8150b_charger: set fast charge
  current
 
 ---

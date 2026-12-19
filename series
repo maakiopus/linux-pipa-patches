@@ -201,3 +201,4 @@ patches/0200-iommu-restrict-large-IOVA-alignment-workaround-to-SM.patch
 patches/0201-media-iris-fix-Gen1-10-bit-capture-state-and-stride.patch
 patches/0202-media-iris-boost-VPU-clock-and-DDR-bandwidth-on-idle.patch
 patches/0203-drm-msm-restore-frame-completion-ordering-and-devfre.patch
+patches/0204-arm64-dts-qcom-pipa-wire-VBUS-regulator-to-Type-C-co.patch

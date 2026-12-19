@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Arseniy Velikanov <me@adomerle.pw>
 Date: Fri, 4 Jul 2025 15:18:30 +0400
-Subject: [PATCH 084/203] power: supply: bq25970: drop unneeded debug
+Subject: [PATCH 084/204] power: supply: bq25970: drop unneeded debug
 
 Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
 (cherry picked from commit 576f7cb3848179b36ef92420a1ab4c910b53b357)

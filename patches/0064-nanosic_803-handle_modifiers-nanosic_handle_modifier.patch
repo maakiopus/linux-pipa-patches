@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: vipoll <vipollmail@gmail.com>
 Date: Sun, 5 Oct 2025 21:43:18 +0400
-Subject: [PATCH 064/203] nanosic_803: handle_modifiers ->
+Subject: [PATCH 064/204] nanosic_803: handle_modifiers ->
  nanosic_handle_modifiers (rename)
 
 (cherry picked from commit f2a7d2cf004d04656afc24a6d30fb0e2ad2098aa)

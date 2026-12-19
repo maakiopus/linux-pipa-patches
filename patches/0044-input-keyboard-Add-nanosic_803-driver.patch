@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Luka Panio <lukapanio@gmail.com>
 Date: Sun, 12 Jan 2025 22:19:55 +0100
-Subject: [PATCH 044/203] input: keyboard: Add nanosic_803 driver
+Subject: [PATCH 044/204] input: keyboard: Add nanosic_803 driver
 
 (cherry picked from commit e7d2c64770598b628f7986a3784c65f8188b3dd8)
 ---

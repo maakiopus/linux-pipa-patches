@@ -27,7 +27,7 @@ patch must match its intended context. The patches are also standard
 
 ## What is in the series
 
-There are 203 patches, exported in application order from the maintained
+There are 204 patches, exported in application order from the maintained
 `pipa/7.4-rc7` development branch:
 
 1. **Pipa SM8250 support (103 patches)** — Xiaomi Pad 6 panel, touchscreen,
@@ -39,13 +39,15 @@ There are 203 patches, exported in application order from the maintained
    The stack was originally rebased onto `v7.4-rc6` and is now rebased onto
    `v7.4-rc7`.
 
-2. **PKGBUILDs-pipa local patches (3 patches)** — carried from the pipa
+2. **PKGBUILDs-pipa local patches (4 patches)** — carried from the pipa
    packaging tree:
    - `kbuild: optimize kernel and host tools with -O3` (originally imported
      from the vipao dev branch into `linux-pipa-dev/0013-optimize_harder_O3.patch`)
    - `arm64: dts: qcom: pipa: enlarge ramoops dmesg record` (Maaki)
    - `Input: nt36xxx - Stop the panel follower callbacks at shutdown`
      (Armandas Kvietkus)
+   - `arm64: dts: qcom: pipa: wire VBUS regulator to Type-C connector`
+     (Maaki; enables pm8150b_vbus for USB-C source/DisplayPort altmode)
 
 3. **Lemonades/SM8250 patches (97 patches)** — ported from
    [divyam234/dotfiles](https://github.com/divyam234/dotfiles)

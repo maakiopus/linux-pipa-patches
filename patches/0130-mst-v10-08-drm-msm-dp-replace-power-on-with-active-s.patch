@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: test <test@local>
 Date: Thu, 17 Dec 2026 19:57:49 +0530
-Subject: [PATCH 130/203] mst-v10:
+Subject: [PATCH 130/204] mst-v10:
  08-drm-msm-dp-replace-power-on-with-active-stream-mask.patch
 
 ---

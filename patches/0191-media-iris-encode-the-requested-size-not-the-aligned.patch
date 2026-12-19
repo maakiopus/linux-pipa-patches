@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Timo <1788603+darknagel@users.noreply.github.com>
 Date: Wed, 18 Nov 2026 21:07:10 +0100
-Subject: [PATCH 191/203] media: iris: encode the requested size, not the
+Subject: [PATCH 191/204] media: iris: encode the requested size, not the
  aligned buffer size
 
 S_FMT on the encoder OUTPUT queue aligns the raw buffer (width to 128,

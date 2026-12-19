@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: map220v <map220v300@gmail.com>
 Date: Sun, 15 Sep 2024 16:31:42 +0000
-Subject: [PATCH 030/203] qcom_fg: Fix compilation in 6.11
+Subject: [PATCH 030/204] qcom_fg: Fix compilation in 6.11
 
 (cherry picked from commit 2125fd3853a4653e14472664ea97f84088ced9d5)
 ---

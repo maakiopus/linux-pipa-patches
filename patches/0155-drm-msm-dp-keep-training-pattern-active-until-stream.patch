@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: test <test@local>
 Date: Thu, 17 Dec 2026 21:57:33 +0530
-Subject: [PATCH 155/203] drm/msm/dp: keep training pattern active until stream
+Subject: [PATCH 155/204] drm/msm/dp: keep training pattern active until stream
  video is ready
 
 ---

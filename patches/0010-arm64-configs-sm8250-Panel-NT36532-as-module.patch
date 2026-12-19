@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Arseniy Velikanov <me@adomerle.pw>
 Date: Sun, 15 Dec 2024 05:40:54 +0400
-Subject: [PATCH 010/203] arm64: configs: sm8250: Panel NT36532 as module
+Subject: [PATCH 010/204] arm64: configs: sm8250: Panel NT36532 as module
 
 Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
 (cherry picked from commit afcf3cf51a88712c17ffcb225d07ef3ae1707ea8)

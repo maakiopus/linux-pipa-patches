@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
 Date: Fri, 4 Dec 2026 20:24:44 +0200
-Subject: [PATCH 162/203] media: iris: default the Gen1 encoder level to a
+Subject: [PATCH 162/204] media: iris: default the Gen1 encoder level to a
  usable value
 
 The Gen1 encoder H.264 and HEVC level controls default to level 1. Now

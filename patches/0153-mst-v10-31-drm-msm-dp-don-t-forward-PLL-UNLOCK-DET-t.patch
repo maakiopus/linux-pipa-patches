@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: test <test@local>
 Date: Thu, 17 Dec 2026 19:58:09 +0530
-Subject: [PATCH 153/203] mst-v10:
+Subject: [PATCH 153/204] mst-v10:
  31-drm-msm-dp-don-t-forward-PLL-UNLOCK-DET-to-the-AUX-i.patch
 
 ---

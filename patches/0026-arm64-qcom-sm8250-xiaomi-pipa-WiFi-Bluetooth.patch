@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Arseniy Velikanov <me@adomerle.pw>
 Date: Sun, 15 Dec 2024 07:06:07 +0400
-Subject: [PATCH 026/203] arm64: qcom: sm8250-xiaomi-pipa: WiFi && Bluetooth
+Subject: [PATCH 026/204] arm64: qcom: sm8250-xiaomi-pipa: WiFi && Bluetooth
 
 Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
 (cherry picked from commit 39c4ab76ed4128299293e7b3a99587c9dab1ce47)

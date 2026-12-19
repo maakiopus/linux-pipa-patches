@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Armandas Kvietkus <armandas.kvietkus@proton.me>
 Date: Thu, 19 Nov 2026 17:20:25 +0100
-Subject: [PATCH 097/203] drm/panel: nt36532-pipa: Port to devm_drm_panel_alloc
+Subject: [PATCH 097/204] drm/panel: nt36532-pipa: Port to devm_drm_panel_alloc
  and DSC slice flag
 
 Signed-off-by: Armandas Kvietkus <armandas.kvietkus@proton.me>

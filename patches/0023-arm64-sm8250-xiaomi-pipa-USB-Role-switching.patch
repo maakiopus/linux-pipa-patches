@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Arseniy Velikanov <me@adomerle.pw>
 Date: Sun, 15 Dec 2024 06:32:53 +0400
-Subject: [PATCH 023/203] arm64: sm8250-xiaomi-pipa: USB Role-switching
+Subject: [PATCH 023/204] arm64: sm8250-xiaomi-pipa: USB Role-switching
 
 Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
 (cherry picked from commit 692a969738b355c122a03215958d60fc64c261f2)

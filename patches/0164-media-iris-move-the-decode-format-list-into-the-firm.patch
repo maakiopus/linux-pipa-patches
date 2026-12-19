@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
 Date: Fri, 4 Dec 2026 20:24:47 +0200
-Subject: [PATCH 164/203] media: iris: move the decode format list into the
+Subject: [PATCH 164/204] media: iris: move the decode format list into the
  firmware data
 
 The set of supported coded formats depends on the firmware generation:

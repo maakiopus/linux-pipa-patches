@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: domin746826 <ominek.pl91@gmail.com>
 Date: Mon, 14 Jul 2025 14:39:42 +0200
-Subject: [PATCH 057/203] ASoC: codecs: lpass-va-macro: Add retry loop for
+Subject: [PATCH 057/204] ASoC: codecs: lpass-va-macro: Add retry loop for
  enabling VA macro clock
 
 The first attempts to enable may fail on some devices

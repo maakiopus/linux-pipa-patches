@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: vipoll <vipollmail@gmail.com>
 Date: Sat, 4 Oct 2025 12:09:59 +0400
-Subject: [PATCH 069/203] arm64: dts: sm8250-xiaomi-pipa: nanosic: invert
+Subject: [PATCH 069/204] arm64: dts: sm8250-xiaomi-pipa: nanosic: invert
  sleep&reset, use constants instead of hardcoded values
 
 (cherry picked from commit f929300f1e4fa7d58e081f82fecb08b5861102d2)

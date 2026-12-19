@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: test <test@local>
 Date: Thu, 17 Dec 2026 19:56:58 +0530
-Subject: [PATCH 107/203] dp-prep: 12-c354a5ff0c.patch
+Subject: [PATCH 107/204] dp-prep: 12-c354a5ff0c.patch
 
 ---
  drivers/gpu/drm/msm/dp/dp_display.c | 3 +++

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: test <test@local>
 Date: Thu, 17 Dec 2026 19:57:49 +0530
-Subject: [PATCH 131/203] mst-v10:
+Subject: [PATCH 131/204] mst-v10:
  09-drm-msm-dp-factor-out-helper-variants-of-bridge-ops-.patch
 
 ---

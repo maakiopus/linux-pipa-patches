@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Seyed Danial Movahed <Movaheddanial@gmail.com>
 Date: Thu, 7 Aug 2025 17:12:07 +0330
-Subject: [PATCH 078/203] input: keyboard: nanosic_803: add touchpad button
+Subject: [PATCH 078/204] input: keyboard: nanosic_803: add touchpad button
  event
 
 (cherry picked from commit 1a1ff81d04ee74ec1ceb24c38d6c684d9394ffe6)

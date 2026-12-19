@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Maaki <maaki@duck.com>
+Date: Sat, 19 Dec 2026 19:52:05 +0530
+Subject: [PATCH 204/204] arm64: dts: qcom: pipa: wire VBUS regulator to Type-C
+ connector
+
+The pm8150b Type-C connector lacked vbus-supply, so qcom_pmic_typec fell
+back to a dummy regulator and never enabled pm8150b_vbus when acting as a
+source. On source attach (USB-C display or hub) VBUS stayed off and the
+driver logged "vbus vsafe5v fail", preventing USB-C DisplayPort altmode.
+
+Add vbus-supply = <&pm8150b_vbus>, matching the other SM8250 Xiaomi boards.
+---
+ arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+index eee1d018a789..da37631788ab 100644
+--- a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
++++ b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+@@ -1259,6 +1259,8 @@ connector {
+ 		try-power-role = "sink";
+ 		self-powered;
+ 
++		vbus-supply = <&pm8150b_vbus>;
++
+ 		op-sink-microwatt = <15000000>;
+ 
+ 		source-pdos = <PDO_FIXED(5000, 3000,

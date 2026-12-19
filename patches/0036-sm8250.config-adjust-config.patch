@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Arseniy Velikanov <me@adomerle.pw>
 Date: Thu, 26 Dec 2024 19:03:02 +0400
-Subject: [PATCH 036/203] sm8250.config: adjust config
+Subject: [PATCH 036/204] sm8250.config: adjust config
 
 Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
 (cherry picked from commit 1f9adb2c0e32ec7428ef37dbd4503a32f0f68d3d)

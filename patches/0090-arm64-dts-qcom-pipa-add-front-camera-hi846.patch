@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: rmuxnet <armandas.kvietkus@proton.me>
 Date: Wed, 1 Jul 2026 19:37:51 +0200
-Subject: [PATCH 090/203] arm64: dts: qcom: pipa: add front camera (hi846)
+Subject: [PATCH 090/204] arm64: dts: qcom: pipa: add front camera (hi846)
 
 ---
  .../boot/dts/qcom/sm8250-xiaomi-pipa.dts      | 94 ++++++++++++++++++-
