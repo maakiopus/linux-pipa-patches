@@ -9,10 +9,10 @@ Subject: [PATCH 145/203] mst-v10:
  1 file changed, 4 insertions(+)
 
 diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
-index b3f3727893e5..780837a6348a 100644
+index 4605278f90ea..185381f6c0ca 100644
 --- a/drivers/gpu/drm/msm/dp/dp_display.c
 +++ b/drivers/gpu/drm/msm/dp/dp_display.c
-@@ -1035,7 +1035,11 @@ enum drm_connector_status msm_dp_bridge_detect(struct drm_bridge *bridge,
+@@ -1025,7 +1025,11 @@ enum drm_connector_status msm_dp_bridge_detect(struct drm_bridge *bridge,
  
  	priv = container_of(dp, struct msm_dp_display_private, msm_dp_display);
  

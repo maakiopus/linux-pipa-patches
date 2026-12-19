@@ -11,10 +11,10 @@ Subject: [PATCH 152/203] mst-v10:
  3 files changed, 73 insertions(+), 2 deletions(-)
 
 diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
-index 212be127736d..71a8629c7a58 100644
+index 7c77b6a49227..18be2452228f 100644
 --- a/drivers/gpu/drm/msm/dp/dp_display.c
 +++ b/drivers/gpu/drm/msm/dp/dp_display.c
-@@ -754,6 +754,9 @@ int msm_dp_display_prepare_link(struct msm_dp *msm_dp_display)
+@@ -744,6 +744,9 @@ int msm_dp_display_prepare_link(struct msm_dp *msm_dp_display)
  	if (msm_dp_display->is_edp)
  		msm_dp_hpd_plug_handle(dp);
  
@@ -24,7 +24,7 @@ index 212be127736d..71a8629c7a58 100644
  	/* Serialized by modeset lock or mst_lock. */
  	if (msm_dp_display->link_ready)
  		return 0;
-@@ -1568,10 +1571,62 @@ static int msm_dp_pm_runtime_resume(struct device *dev)
+@@ -1558,10 +1561,62 @@ static int msm_dp_pm_runtime_resume(struct device *dev)
  	return 0;
  }
  

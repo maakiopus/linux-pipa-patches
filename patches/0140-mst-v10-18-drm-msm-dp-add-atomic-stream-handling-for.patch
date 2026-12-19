@@ -6,12 +6,12 @@ Subject: [PATCH 140/203] mst-v10:
 
 ---
  drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c |  11 +
- drivers/gpu/drm/msm/dp/dp_display.c         |  44 ++--
+ drivers/gpu/drm/msm/dp/dp_display.c         |  34 +--
  drivers/gpu/drm/msm/dp/dp_display.h         |   7 +-
  drivers/gpu/drm/msm/dp/dp_mst_drm.c         | 217 +++++++++++++++++++-
  drivers/gpu/drm/msm/dp/dp_mst_drm.h         |   3 +-
  drivers/gpu/drm/msm/msm_drv.h               |  20 ++
- 6 files changed, 283 insertions(+), 19 deletions(-)
+ 6 files changed, 273 insertions(+), 19 deletions(-)
 
 diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
 index 802cb62fc010..edf30d7d3d16 100644
@@ -46,27 +46,10 @@ index 802cb62fc010..edf30d7d3d16 100644
  	.atomic_enable   = dpu_encoder_mst_atomic_enable,
  	.atomic_disable  = dpu_encoder_mst_atomic_disable,
 diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
-index 8496586fceb5..0bd3c6b36960 100644
+index 8496586fceb5..7f285acb5e54 100644
 --- a/drivers/gpu/drm/msm/dp/dp_display.c
 +++ b/drivers/gpu/drm/msm/dp/dp_display.c
-@@ -466,6 +466,16 @@ static void msm_dp_display_handle_plugged_change(struct msm_dp *msm_dp_display,
- 							plugged);
- }
- 
-+bool msm_dp_display_is_plugged(struct msm_dp *msm_dp_display)
-+{
-+	struct msm_dp_display_private *dp;
-+
-+	dp = container_of(msm_dp_display,
-+			  struct msm_dp_display_private, msm_dp_display);
-+
-+	return READ_ONCE(dp->plugged);
-+}
-+
- static int msm_dp_hpd_unplug_handle(struct msm_dp_display_private *dp)
- {
- 	struct platform_device *pdev = dp->msm_dp_display.pdev;
-@@ -1361,7 +1371,7 @@ int msm_dp_mst_register(struct msm_dp *msm_dp_display, unsigned int max_streams)
+@@ -1361,7 +1361,7 @@ int msm_dp_mst_register(struct msm_dp *msm_dp_display, unsigned int max_streams)
  
  	dp = container_of(msm_dp_display, struct msm_dp_display_private, msm_dp_display);
  
@@ -75,7 +58,7 @@ index 8496586fceb5..0bd3c6b36960 100644
  }
  
  void msm_dp_mst_unregister(struct msm_dp *msm_dp_display)
-@@ -1623,28 +1633,34 @@ void msm_dp_display_atomic_pre_enable(struct msm_dp *msm_dp_display,
+@@ -1623,28 +1623,34 @@ void msm_dp_display_atomic_pre_enable(struct msm_dp *msm_dp_display,
  		DRM_ERROR("DP display prepare failed, rc=%d\n", rc);
  }
  

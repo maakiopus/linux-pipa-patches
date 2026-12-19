@@ -9,10 +9,10 @@ Subject: [PATCH 157/203] 0005: avoid synchronous runtime PM put from HPD IRQ
  1 file changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
-index bfaf1fe073c1..32cf443fa12e 100644
+index 40b6c2b95573..803541ef7ae0 100644
 --- a/drivers/gpu/drm/msm/dp/dp_display.c
 +++ b/drivers/gpu/drm/msm/dp/dp_display.c
-@@ -573,7 +573,7 @@ static int msm_dp_hpd_unplug_handle(struct msm_dp_display_private *dp)
+@@ -563,7 +563,7 @@ static int msm_dp_hpd_unplug_handle(struct msm_dp_display_private *dp)
  			dp->link->sink_count);
  
  	if (dp->plugged) {
@@ -21,7 +21,7 @@ index bfaf1fe073c1..32cf443fa12e 100644
  		dp->plugged = false;
  	}
  
-@@ -1963,5 +1963,5 @@ void msm_dp_bridge_hpd_notify(struct drm_bridge *bridge,
+@@ -1953,5 +1953,5 @@ void msm_dp_bridge_hpd_notify(struct drm_bridge *bridge,
  		msm_dp_hpd_unplug_handle(dp);
  	}
  

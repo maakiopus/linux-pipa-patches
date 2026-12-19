@@ -54,8 +54,10 @@ There are 203 patches, exported in application order from the maintained
    `b483ab5235518cada49a23867023f47ded7aae94`) and contains upstream work by
    Dmitry Baryshkov, Roman Kuraev, Jean-Francois Bobier, bhunter and others.
    Authors, subjects and sign-offs are preserved from the source patches;
-   individual commit messages note where a patch was context-rebased for
-   `v7.4-rc7` and the pipa stack. This includes:
+   individual commit messages note where a patch was context-rebased; some
+   notes still mention `v7.4-rc6` because the series was first ported onto
+   rc6 and then cleanly rebased onto `v7.4-rc7`. This includes (numbers below
+   are Lemonades source-series numbers, not exported patch numbers):
    - DP multi-stream prep (`dp-mst-prep/12`–`19`; `01`–`10` are already
      upstream in v7.4)
    - IRQ HPD propagation (`hpd-irq-v8/01`–`05`, `07`–`09`)
@@ -70,6 +72,8 @@ There are 203 patches, exported in application order from the maintained
 
 ### Not included
 
+These are Lemonades source-series numbers:
+
 - `dp-mst-prep/01`–`10`: already present in upstream v7.4.
 - `0032-usb-typec-fsa4480-retain-USB2-routing-in-four-lane-D.patch`:
   already upstream (commit `89aaaa26f698`, `usb: typec: mux: fsa4480: Keep
@@ -80,16 +84,31 @@ There are 203 patches, exported in application order from the maintained
 - `0031`: standalone MP2650 charger (Lemonades hardware).
 - `0063`: bq28z610 bypass status + Lemonades DTS (Lemonades hardware).
 
+The pipa stack also carries rmuxnet's kernel-tree `build.sh` helper (patch
+`0089` in this export) unchanged from the source branch.
+
 ### Attribution notes
 
-A few patches in the Lemonades export had placeholder or missing author
-headers. Those are preserved as published in the source series rather than
-reassigned: the `hpd-irq-v8`, `mst-v10` and `dp-mst-prep` patches use the
-export's `test <test@local>` placeholder; `0049`, `0056`, `0061`, `0062` and
-`0064-drm-msm-restore-frame-completion-and-devfreq-fixes` had no `From:`
-line; `0055-typec-displayport-defer-probe-until-host` had a name
-(Jean-Francois Bobier) without an email address. Their provenance is the
-Lemonades patch set linked above.
+Real authors and sign-offs are preserved where the source patches had them.
+The Lemonades export used placeholder identities for some patches; these
+are preserved rather than reassigned:
+
+- `test <test@local>`: exported patches `0107`–`0159` and `0197`
+  (`dp-mst-prep`, `hpd-irq-v8`, `mst-v10` and the local Lemonades DP/Type-C
+  fixes) — credit: divyam234/dotfiles `hosts/lemonades/kernel/patches` and
+  the Nura SM8250 stack.
+- `bhunter <bhunter@local>`: exported patch `0202` — credit: divyam234/dotfiles
+  `hosts/lemonades/kernel/patches`.
+- `patch-port <patch-port@local>`: exported patch `0104` (the `-O3` patch
+  carried from `PKGBUILDs-pipa/linux-pipa-dev/0013-optimize_harder_O3.patch`,
+  originally imported from the vipao dev branch); the export synthesized
+  this placeholder when creating the rebased patch.
+- Missing `From:` in the source patches resulted in exported
+  `From: unknown <unknown@localhost>` for `0193`, `0199`, `0200`, `0201`,
+  `0203`, and `From: Jean-Francois Bobier <unknown@localhost>` for `0198`
+  (source `0055`, which had a name but no email). Their provenance is the
+  Lemonades patch set linked above; original author names are preserved in
+  the commit bodies where available.
 
 All patch contents retain their original licenses (GPL-2.0 for kernel code,
 unless a patch says otherwise).

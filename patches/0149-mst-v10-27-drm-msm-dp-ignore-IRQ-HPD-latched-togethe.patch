@@ -9,10 +9,10 @@ Subject: [PATCH 149/203] mst-v10:
  1 file changed, 4 insertions(+), 1 deletion(-)
 
 diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
-index 7d88c73b17a7..cd53bd495c5f 100644
+index 37b1987fad01..24b050a5e038 100644
 --- a/drivers/gpu/drm/msm/dp/dp_display.c
 +++ b/drivers/gpu/drm/msm/dp/dp_display.c
-@@ -1193,7 +1193,10 @@ static irqreturn_t msm_dp_display_irq_thread(int irq, void *dev_id)
+@@ -1183,7 +1183,10 @@ static irqreturn_t msm_dp_display_irq_thread(int irq, void *dev_id)
  		drm_bridge_hpd_notify(dp->msm_dp_display.bridge,
  				      connector_status_connected);
  

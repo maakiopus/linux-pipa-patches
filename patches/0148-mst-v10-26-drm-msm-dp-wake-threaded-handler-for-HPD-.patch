@@ -24,10 +24,10 @@ index 10a92bb3eb00..327025553899 100644
  	if (isr & DP_CTRL_INTR_READY_FOR_VIDEO) {
  		drm_dbg_dp(ctrl->drm_dev, "dp_video_ready\n");
 diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
-index 17448c565c9b..7d88c73b17a7 100644
+index a3293f7c0eb5..37b1987fad01 100644
 --- a/drivers/gpu/drm/msm/dp/dp_display.c
 +++ b/drivers/gpu/drm/msm/dp/dp_display.c
-@@ -1153,23 +1153,24 @@ static irqreturn_t msm_dp_display_irq_handler(int irq, void *dev_id)
+@@ -1143,23 +1143,24 @@ static irqreturn_t msm_dp_display_irq_handler(int irq, void *dev_id)
  	u32 hpd_isr_status;
  	unsigned long flags;
  	irqreturn_t ret = IRQ_HANDLED;

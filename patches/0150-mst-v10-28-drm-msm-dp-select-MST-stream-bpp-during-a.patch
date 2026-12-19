@@ -11,10 +11,10 @@ Subject: [PATCH 150/203] mst-v10:
  3 files changed, 122 insertions(+), 22 deletions(-)
 
 diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
-index cd53bd495c5f..212be127736d 100644
+index 24b050a5e038..7c77b6a49227 100644
 --- a/drivers/gpu/drm/msm/dp/dp_display.c
 +++ b/drivers/gpu/drm/msm/dp/dp_display.c
-@@ -719,17 +719,19 @@ static int msm_dp_init_sub_modules(struct msm_dp_display_private *dp)
+@@ -709,17 +709,19 @@ static int msm_dp_init_sub_modules(struct msm_dp_display_private *dp)
  
  static int msm_dp_display_set_mode(struct msm_dp *msm_dp_display,
  				   const struct drm_display_mode *adjusted_mode,
@@ -40,7 +40,7 @@ index cd53bd495c5f..212be127736d 100644
  
  	msm_dp_panel_init_panel_info(msm_dp_panel, adjusted_mode, bpp ? bpp : 24);
  
-@@ -1665,7 +1667,8 @@ int msm_dp_modeset_init(struct msm_dp *msm_dp_display, struct drm_device *dev,
+@@ -1655,7 +1657,8 @@ int msm_dp_modeset_init(struct msm_dp *msm_dp_display, struct drm_device *dev,
  int msm_dp_display_set_mode_helper(struct msm_dp *msm_dp_display,
  				   struct drm_atomic_commit *state,
  				   struct drm_encoder *drm_encoder,
@@ -50,7 +50,7 @@ index cd53bd495c5f..212be127736d 100644
  {
  	struct drm_crtc *crtc;
  	struct drm_crtc_state *crtc_state;
-@@ -1675,7 +1678,8 @@ int msm_dp_display_set_mode_helper(struct msm_dp *msm_dp_display,
+@@ -1665,7 +1668,8 @@ int msm_dp_display_set_mode_helper(struct msm_dp *msm_dp_display,
  		return 0;
  	crtc_state = drm_atomic_get_new_crtc_state(state, crtc);
  
@@ -60,7 +60,7 @@ index cd53bd495c5f..212be127736d 100644
  }
  
  void msm_dp_display_atomic_pre_enable(struct msm_dp *msm_dp_display,
-@@ -1687,7 +1691,7 @@ void msm_dp_display_atomic_pre_enable(struct msm_dp *msm_dp_display,
+@@ -1677,7 +1681,7 @@ void msm_dp_display_atomic_pre_enable(struct msm_dp *msm_dp_display,
  	dp = container_of(msm_dp_display, struct msm_dp_display_private, msm_dp_display);
  
  	rc = msm_dp_display_set_mode_helper(msm_dp_display, state,

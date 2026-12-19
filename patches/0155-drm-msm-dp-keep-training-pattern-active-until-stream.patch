@@ -55,10 +55,10 @@ index aa202a8975fc..5c28c7538563 100644
  
  	ret = msm_dp_ctrl_mst_send_act(msm_dp_ctrl, panel);
 diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
-index 71a8629c7a58..bfaf1fe073c1 100644
+index 18be2452228f..40b6c2b95573 100644
 --- a/drivers/gpu/drm/msm/dp/dp_display.c
 +++ b/drivers/gpu/drm/msm/dp/dp_display.c
-@@ -772,7 +772,6 @@ int msm_dp_display_prepare_link(struct msm_dp *msm_dp_display)
+@@ -762,7 +762,6 @@ int msm_dp_display_prepare_link(struct msm_dp *msm_dp_display)
  
  	if (!msm_dp_display->active_stream_mask) {
  		msm_dp_display_host_phy_init(dp);

@@ -15,7 +15,9 @@ while IFS= read -r p; do
 	case "$p" in
 		''|'#'*) continue ;;
 	esac
-	patch -p1 --fuzz=0 --no-backup-if-mismatch -s -d "$target" -i "$here/$p"
+	echo "applying $p" >&2
+	patch -p1 --fuzz=0 --batch --forward --no-backup-if-mismatch -s \
+		-d "$target" -i "$here/$p" </dev/null
 	count=$((count + 1))
 done < "$here/series"
 echo "applied $count patches to $target"
