@@ -34,35 +34,36 @@ are grouped under `patches/` by source:
   - `0234` `arm64: dts: qcom: pipa: add rear camera autofocus` (Maaki)
 
 - `patches/lemonades-sm8250/` (`0107`–`0203`, 97 patches)
-  Ported from [divyam234/dotfiles](https://github.com/divyam234/dotfiles)
-  `hosts/lemonades/kernel/patches`, built on the Nura SM8250 7.3.0 kernel
-  (`gitlab.nura.eco/soc/qualcomm-sm8250/linux`,
-  `b483ab5235518cada49a23867023f47ded7aae94`). It includes upstream work
-  by Dmitry Baryshkov, Roman Kuraev, Jean-Francois Bobier, bhunter and
-  others, plus these upstream series and fixes:
-  - `0107`–`0114`: DP fixes. `0107` is Dmitry Baryshkov,
-    `drm/msm/dp: don't take extra references on multiple plug events`
-    (hpd-irq-v8/06, also msm-next `c354a5ff0c`). `0108`–`0110` are
-    Jean-Francois Bobier (msm-next `1356a1657b`, `ba77f0680e`,
-    `d0fa875da6`). `0111`–`0112` are Jesse Casco (msm-next
-    `b8d3101f58`, `5719429301`). `0113` is Ian Rogers (msm-next
-    `6535de6c31`). `0114` is Burke Cates (msm-next `190629f1cd`).
-  - `0115`–`0122`: Dmitry Baryshkov's hpd-irq-v8 01–05 and 07–09
-    (06 is `0107`), from
-    `20261024-hpd-irq-events-v8-0-6ee949e7a384@oss.qualcomm.com`.
-  - `0123`–`0153`: Yongxing Mou's 31-patch Qualcomm msm-dp-mst-v10 series,
-    from `20261208-msm-dp-mst-v10-0-22c4606f51ac@oss.qualcomm.com`.
-  - `0154`–`0159`: six patches (v3 01, 03, 04, 05, 09, 10) from Gianfranco
-    Mariotti's DP hotplug/link/PHY series,
-    `20261202234640.9379-1-gianfranco.mariotti94@gmail.com`.
-  - Iris HFI Gen1 VPU fixes: `0160`–`0176`, `0191`, `0194`–`0196`,
-    `0201`–`0202`.
-  - USB Type-C, DisplayPort and PHY fixes: `0177`–`0183`, `0192`,
-    `0197`–`0198`.
-  - DSI/DPU fixes: `0184`–`0190`, `0193`, `0199`–`0200`, `0203`.
+  Import copy: [divyam234/dotfiles](https://github.com/divyam234/dotfiles)
+  `hosts/lemonades/kernel/patches`. Original base for the local work:
+  Nura SM8250 7.3.0 (`gitlab.nura.eco/soc/qualcomm-sm8250/linux`,
+  `b483ab5235518cada49a23867023f47ded7aae94`). The groups below carry
+  origin tags for their actual upstream source or the Nura local tree:
 
-  Commit messages note context rebases. Some still mention `v7.4-rc6`
-  because the stack was first ported onto rc6 and then rebased onto rc7.
+  | Patch range | Origin tag | Source |
+  |---|---|---|
+  | `0107`–`0114` | `msm-next` | msm-next commits `c354a5ff0c`, `1356a1657b`, `ba77f0680e`, `d0fa875da6`, `b8d3101f58`, `5719429301`, `6535de6c31`, `190629f1cd` |
+  | `0115`–`0122` | `hpd-irq-v8` | Dmitry Baryshkov, `20261024-hpd-irq-events-v8-0-6ee949e7a384@oss.qualcomm.com`; 06 is `0107` |
+  | `0123`–`0153` | `msm-dp-mst-v10` | Yongxing Mou, `20261208-msm-dp-mst-v10-0-22c4606f51ac@oss.qualcomm.com` |
+  | `0154`–`0159` | `dp-hotplug-v3` | Gianfranco Mariotti v3 01, 03, 04, 05, 09, 10; `20261202234640.9379-1-gianfranco.mariotti94@gmail.com` |
+  | `0160`–`0176` | `iris-gen1` | Dmitry Baryshkov |
+  | `0177`–`0185` | `qcom-usb-dp-phy` | Roman Kuraev (0180 links LKML `20261107021208.934-1-26rote@gmail.com`) |
+  | `0186`–`0189` | `msm-dpu-res-clean-v2` | Xi Zhang, LKML `20261026-msm-dpu-res-clean-v2` |
+  | `0190` | `qcom-dpu-sm8250` | Roman Kuraev |
+  | `0191` | `iris-gen1` | Timo |
+  | `0192` | `usb-typec-tcpm-prswap` | Roman Kuraev |
+  | `0193` | `nura-sm8250-local` | author unknown in export |
+  | `0194`–`0196` | `iris-gen1` | Roman Kuraev (0194 links LKML `20261029-iris-va-fixes-v1` and OnePlusOSS), Xilin Wu (0196) |
+  | `0197` | `nura-sm8250-local` | author unknown in export; no upstream source found |
+  | `0198` | `usb-typec-dp` | Jean-Francois Bobier, LKML `20261005125645.17899-1-jean-francois.bobier@laposte.net` |
+  | `0199`–`0200` | `nura-sm8250-local` | display clock / IOMMU workaround |
+  | `0201`–`0202` | `iris-gen1` | author unknown in export (0201), bhunter (0202) |
+  | `0203` | `nura-sm8250-local` | DPU frame completion and devfreq guard |
+
+  Individual msm-next authors: `0107` Dmitry Baryshkov; `0108`–`0110`
+  Jean-Francois Bobier; `0111`–`0112` Jesse Casco; `0113` Ian Rogers;
+  `0114` Burke Cates. Commit messages note context rebases; some still
+  mention `v7.4-rc6` because the stack was first ported onto rc6.
 
 - `patches/pocknix-sm8250/` (`0205`–`0213`, 9 patches)
   From [`shuuri-labs/pocknix-os`](https://github.com/shuuri-labs/pocknix-os)

@@ -22,7 +22,7 @@ tar -xzf linux-7.4-rc7.tar.gz
 Patch files live under `patches/` by source:
 
 - `patches/pipa-sm8250/`: Xiaomi Pad 6 board support (`0001`–`0103`)
-- `patches/lemonades-sm8250/`: SM8250 display, USB-C, DP and Iris fixes (`0107`–`0203`)
+- `patches/lemonades-sm8250/`: SM8250 display, USB-C, DP and Iris fixes from several upstream sources (`0107`–`0203`)
 - `patches/pipa-local/`: packaging and camera patches (`0104`–`0106`, `0204`, `0233`, `0234`)
 - `patches/pocknix-sm8250/`: Pocknix SM8250 fixes (`0205`–`0213`)
 - `patches/pocknix-common/`: selected Pocknix common fixes (`0214`–`0232`)
