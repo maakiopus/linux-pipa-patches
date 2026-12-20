@@ -21,6 +21,8 @@ are grouped under `patches/` by source.
 | `patches/pocknix-sm8250/` | `pocknix-sm8250` | shuuri-labs/pocknix-os `kernel/sm8250/patches` |
 | `patches/pocknix-common/` | `pocknix-common` | shuuri-labs/pocknix-os `kernel/common/patches` |
 
+Each patchset folder also contains an `ORIGIN` file with its tag and source.
+
 - `patches/pipa-sm8250/` (`0001`–`0103`, 103 patches)
   Origin tag: `rmuxnet-pipa`.
   Xiaomi Pad 6 panel, touchscreen, USB/Type-C, charger, audio, cameras,

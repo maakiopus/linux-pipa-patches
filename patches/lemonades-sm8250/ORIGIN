@@ -1,0 +1,23 @@
+folder: lemonades-sm8250
+import-copy: https://github.com/divyam234/dotfiles/tree/main/hosts/lemonades/kernel/patches
+original-base: https://gitlab.nura.eco/soc/qualcomm-sm8250/linux
+original-commit: b483ab5235518cada49a23867023f47ded7aae94
+patches: 0107-0203
+origin-tags:
+  0107-0114: msm-next
+  0115-0122: hpd-irq-v8
+  0123-0153: msm-dp-mst-v10
+  0154-0159: dp-hotplug-v3
+  0160-0176: iris-gen1
+  0177-0185: qcom-usb-dp-phy
+  0186-0189: msm-dpu-res-clean-v2
+  0190: qcom-dpu-sm8250
+  0191: iris-gen1
+  0192: usb-typec-tcpm-prswap
+  0193: nura-sm8250-local
+  0194-0196: iris-gen1
+  0197: nura-sm8250-local
+  0198: usb-typec-dp
+  0199-0200: nura-sm8250-local
+  0201-0202: iris-gen1
+  0203: nura-sm8250-local
