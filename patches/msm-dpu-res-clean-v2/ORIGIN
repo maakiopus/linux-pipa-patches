@@ -1,0 +1,4 @@
+tag: msm-dpu-res-clean-v2
+source: https://lore.kernel.org/r/20261026-msm-dpu-res-clean-v2-1-3d864435186e@gmail.com
+patches: 0186-0189
+notes: Xi Zhang's four-patch DPU resource cleanup series.

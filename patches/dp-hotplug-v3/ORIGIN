@@ -1,0 +1,4 @@
+tag: dp-hotplug-v3
+source: https://lore.kernel.org/r/20261202234640.9379-1-gianfranco.mariotti94@gmail.com
+patches: 0154-0159
+notes: Gianfranco Mariotti v3 patches 01, 03, 04, 05, 09 and 10 for DP hotplug, link training and PHY setup.

@@ -1,0 +1,4 @@
+tag: qcom-dpu-sm8250
+source: Roman Kuraev
+patches: 0190
+notes: Pair SM8250 DSC blocks with the pingpong of their index.

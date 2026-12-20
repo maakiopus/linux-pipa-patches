@@ -16,7 +16,17 @@ are grouped under `patches/` by source.
 | Folder | Origin tag | Import source |
 |---|---|---|
 | `patches/pipa-sm8250/` | `rmuxnet-pipa` | rmuxnet/linux `pipa/7.4-rc3` (`d0cd2c556f0b9d108b70c58f9b0951f859304aff`) |
-| `patches/lemonades-sm8250/` | mixed; tags per group below | divyam234/dotfiles `hosts/lemonades/kernel/patches` (Nura SM8250 7.3.0 base) |
+| `patches/msm-next-dp/` | `msm-next-dp` | msm-next / LKML |
+| `patches/hpd-irq-v8/` | `hpd-irq-v8` | lore `20261024-hpd-irq-events-v8-0-6ee949e7a384@oss.qualcomm.com` |
+| `patches/msm-dp-mst-v10/` | `msm-dp-mst-v10` | lore `20261208-msm-dp-mst-v10-0-22c4606f51ac@oss.qualcomm.com` |
+| `patches/dp-hotplug-v3/` | `dp-hotplug-v3` | lore `20261202234640.9379-1-gianfranco.mariotti94@gmail.com` |
+| `patches/iris-gen1/` | `iris-gen1` | LKML / Nura SM8250 / OnePlusOSS |
+| `patches/qcom-usb-dp-phy/` | `qcom-usb-dp-phy` | Roman Kuraev / LKML |
+| `patches/msm-dpu-res-clean-v2/` | `msm-dpu-res-clean-v2` | lore `20261026-msm-dpu-res-clean-v2-1-3d864435186e@gmail.com` |
+| `patches/qcom-dpu-sm8250/` | `qcom-dpu-sm8250` | Roman Kuraev |
+| `patches/usb-typec-tcpm-prswap/` | `usb-typec-tcpm-prswap` | Roman Kuraev |
+| `patches/usb-typec-dp/` | `usb-typec-dp` | Jean-Francois Bobier, LKML `20261005125645.17899-1-jean-francois.bobier@laposte.net` |
+| `patches/nura-sm8250-local/` | `nura-sm8250-local` | Nura SM8250 / Lemonades local tree |
 | `patches/pipa-local/` | `pipa-local` | maakiopus/PKGBUILDs-pipa and local pipa work |
 | `patches/pocknix-sm8250/` | `pocknix-sm8250` | shuuri-labs/pocknix-os `kernel/sm8250/patches` |
 | `patches/pocknix-common/` | `pocknix-common` | shuuri-labs/pocknix-os `kernel/common/patches` |
@@ -45,37 +55,39 @@ Each patchset folder also contains an `ORIGIN` file with its tag and source.
   - `0233` `media: i2c: cn3927: add Chipnext CN3927 lens actuator` (Maaki)
   - `0234` `arm64: dts: qcom: pipa: add rear camera autofocus` (Maaki)
 
-- `patches/lemonades-sm8250/` (`0107`–`0203`, 97 patches)
+- Lemonades-derived patchsets (`0107`–`0203`, 97 patches)
   Import copy: [divyam234/dotfiles](https://github.com/divyam234/dotfiles)
-  `hosts/lemonades/kernel/patches`. Original base for the local work:
-  Nura SM8250 7.3.0 (`gitlab.nura.eco/soc/qualcomm-sm8250/linux`,
-  `b483ab5235518cada49a23867023f47ded7aae94`). The groups below carry
-  origin tags for their actual upstream source or the Nura local tree:
+  `hosts/lemonades/kernel/patches`. Original base: Nura SM8250 7.3.0
+  (`gitlab.nura.eco/soc/qualcomm-sm8250/linux`,
+  `b483ab5235518cada49a23867023f47ded7aae94`). Each folder has its own
+  `ORIGIN` file with the upstream source refs:
 
-  | Patch range | Origin tag | Source |
-  |---|---|---|
-  | `0107`–`0114` | `msm-next` | msm-next commits `c354a5ff0c`, `1356a1657b`, `ba77f0680e`, `d0fa875da6`, `b8d3101f58`, `5719429301`, `6535de6c31`, `190629f1cd` |
-  | `0115`–`0122` | `hpd-irq-v8` | Dmitry Baryshkov, `20261024-hpd-irq-events-v8-0-6ee949e7a384@oss.qualcomm.com`; 06 is `0107` |
-  | `0123`–`0153` | `msm-dp-mst-v10` | Yongxing Mou, `20261208-msm-dp-mst-v10-0-22c4606f51ac@oss.qualcomm.com` |
-  | `0154`–`0159` | `dp-hotplug-v3` | Gianfranco Mariotti v3 01, 03, 04, 05, 09, 10; `20261202234640.9379-1-gianfranco.mariotti94@gmail.com` |
-  | `0160`–`0176` | `iris-gen1` | Dmitry Baryshkov |
-  | `0177`–`0185` | `qcom-usb-dp-phy` | Roman Kuraev (0180 links LKML `20261107021208.934-1-26rote@gmail.com`) |
-  | `0186`–`0189` | `msm-dpu-res-clean-v2` | Xi Zhang, LKML `20261026-msm-dpu-res-clean-v2` |
-  | `0190` | `qcom-dpu-sm8250` | Roman Kuraev |
-  | `0191` | `iris-gen1` | Timo |
-  | `0192` | `usb-typec-tcpm-prswap` | Roman Kuraev |
-  | `0193` | `nura-sm8250-local` | author unknown in export |
-  | `0194`–`0196` | `iris-gen1` | Roman Kuraev (0194 links LKML `20261029-iris-va-fixes-v1` and OnePlusOSS), Xilin Wu (0196) |
-  | `0197` | `nura-sm8250-local` | author unknown in export; no upstream source found |
-  | `0198` | `usb-typec-dp` | Jean-Francois Bobier, LKML `20261005125645.17899-1-jean-francois.bobier@laposte.net` |
-  | `0199`–`0200` | `nura-sm8250-local` | display clock / IOMMU workaround |
-  | `0201`–`0202` | `iris-gen1` | author unknown in export (0201), bhunter (0202) |
-  | `0203` | `nura-sm8250-local` | DPU frame completion and devfreq guard |
+  - `patches/msm-next-dp/` (`0107`–`0114`): msm-next fixes by Dmitry
+    Baryshkov (`0107`), Jean-Francois Bobier (`0108`–`0110`), Jesse Casco
+    (`0111`–`0112`), Ian Rogers (`0113`), and Burke Cates (`0114`).
+  - `patches/hpd-irq-v8/` (`0115`–`0122`): Dmitry Baryshkov's hpd-irq-v8
+    01–05 and 07–09; 06 is patch `0107`.
+  - `patches/msm-dp-mst-v10/` (`0123`–`0153`): Yongxing Mou's 31-patch
+    Qualcomm MSM DP MST v10 series.
+  - `patches/dp-hotplug-v3/` (`0154`–`0159`): Gianfranco Mariotti's v3
+    01, 03, 04, 05, 09 and 10.
+  - `patches/iris-gen1/` (`0160`–`0176`, `0191`, `0194`–`0196`,
+    `0201`–`0202`): Iris Gen1 fixes by Dmitry Baryshkov, Roman Kuraev,
+    Timo, Xilin Wu and bhunter.
+  - `patches/qcom-usb-dp-phy/` (`0177`–`0185`): Roman Kuraev's USB/DP
+    combo PHY, dwc3-qcom-legacy and DSI PHY fixes.
+  - `patches/msm-dpu-res-clean-v2/` (`0186`–`0189`): Xi Zhang's four-patch
+    DPU resource cleanup series.
+  - `patches/qcom-dpu-sm8250/` (`0190`): Roman Kuraev, SM8250 DSC pairing.
+  - `patches/usb-typec-tcpm-prswap/` (`0192`): Roman Kuraev, optional
+    power-role-swap callback.
+  - `patches/usb-typec-dp/` (`0198`): Jean-Francois Bobier, defer DP
+    alternate-mode probe until the port is host.
+  - `patches/nura-sm8250-local/` (`0193`, `0197`, `0199`–`0200`, `0203`):
+    local DPU, Type-C, display clock and IOMMU work from the Nura tree.
 
-  Individual msm-next authors: `0107` Dmitry Baryshkov; `0108`–`0110`
-  Jean-Francois Bobier; `0111`–`0112` Jesse Casco; `0113` Ian Rogers;
-  `0114` Burke Cates. Commit messages note context rebases; some still
-  mention `v7.4-rc6` because the stack was first ported onto rc6.
+  Commit messages note context rebases; some still mention `v7.4-rc6`
+  because the stack was first ported onto rc6.
 
 - `patches/pocknix-sm8250/` (`0205`–`0213`, 9 patches)
   Origin tag: `pocknix-sm8250`.

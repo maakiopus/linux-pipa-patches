@@ -1,0 +1,4 @@
+tag: usb-typec-tcpm-prswap
+source: Roman Kuraev
+patches: 0192
+notes: Optional power-role-swap callback for tcpm.

@@ -1,0 +1,4 @@
+tag: usb-typec-dp
+source: https://lkml.rescloud.iu.edu/2610.0/08543.html
+patches: 0198
+notes: Jean-Francois Bobier, defer DP altmode probe until the port is host.
