@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Jean-Francois Bobier <jean-francois.bobier@laposte.net>
 Date: Mon, 5 Oct 2026 17:56:15 +0200
-Subject: [PATCH 110/232] drm/msm/dp: validate modes against the trained link,
+Subject: [PATCH 110/234] drm/msm/dp: validate modes against the trained link,
  not the sink's claim
 
 msm_dp_display_mode_valid() sizes every mode against

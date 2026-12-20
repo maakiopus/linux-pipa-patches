@@ -27,7 +27,7 @@ patch must match its intended context. The patches are also standard
 
 ## What is in the series
 
-There are **232 patches**, exported in application order from the maintained
+There are **234 patches**, exported in application order from the maintained
 `pipa/7.4-rc7` development branch.
 
 ### By source
@@ -41,7 +41,7 @@ There are **232 patches**, exported in application order from the maintained
    The stack was originally rebased onto `v7.4-rc6` and is now rebased onto
    `v7.4-rc7`.
 
-2. **PKGBUILDs-pipa local patches (4 patches)** — carried from the pipa
+2. **PKGBUILDs-pipa local patches (6 patches)** — carried from the pipa
    packaging tree:
    - `0104` `kbuild: optimize kernel and host tools with -O3` (originally
      imported from the vipao dev branch into
@@ -51,6 +51,10 @@ There are **232 patches**, exported in application order from the maintained
      (Armandas Kvietkus)
    - `0204` `arm64: dts: qcom: pipa: wire VBUS regulator to Type-C connector`
      (Maaki; enables pm8150b_vbus for USB-C source/DisplayPort altmode)
+   - `0233` `media: i2c: cn3927: add Chipnext CN3927 lens actuator` (Maaki;
+     pending upstream CN3927 driver adapted for pipa; V4L2 focus actuator)
+   - `0234` `arm64: dts: qcom: pipa: add rear camera autofocus` (Maaki;
+     CN3927 VCM on CCI0 wired to the OV13B10 rear sensor via `lens-focus`)
 
 3. **Lemonades/SM8250 patches (97 patches, `0107`–`0203`)** — ported from
    [divyam234/dotfiles](https://github.com/divyam234/dotfiles)
@@ -141,24 +145,25 @@ Every patch is assigned one **scope** and one **functional area**:
 
 - **Pipa-specific** — board/device wiring, pipa-exclusive hardware drivers
   (NT36532 panel, NT36xxx touch/pen, Nanosic keyboard, Awinic AMPS, bq25970 /
-  NU1665 chargers), pipa DTS/config quirks and local build helpers.
+  NU1665 chargers, CN3927 VCM wiring), pipa DTS/config quirks and local
+  build helpers.
 - **SM8250/chipset-specific** — Qualcomm SoC/PMIC/driver changes shared with
   other SM8250-class devices (MSM DP/DPU/DSI, Adreno/a6xx, LPASS/WCD, Iris
   video codec, QCOM UFS/ICE/PCIe/PHY, SM8250 DPU catalog).
 - **Mainline/generic** — subsystem/core or generic driver changes not tied to
   pipa or SM8250-specific registers (DRM connector/bridge core, USB Type-C/DP
-  altmode/TCPM, generic sensor drivers, PCI host-common, generic build).
+  altmode/TCPM, generic sensor/lens drivers, PCI host-common, generic build).
 
 | Scope | Patches |
 |---|---:|
-| Pipa-specific | 82 |
+| Pipa-specific | 83 |
 | SM8250/chipset-specific | 134 |
-| Mainline/generic | 16 |
+| Mainline/generic | 17 |
 
 <details>
 <summary><b>Pipa-specific patch numbers</b></summary>
 
-0002–0024, 0026, 0027, 0032–0036, 0039–0045, 0047, 0049, 0050, 0052–0055, 0059–0081, 0084, 0086, 0089–0091, 0093, 0095, 0097, 0099, 0101–0103, 0105, 0106, 0204
+0002–0024, 0026, 0027, 0032–0036, 0039–0045, 0047, 0049, 0050, 0052–0055, 0059–0081, 0084, 0086, 0089–0091, 0093, 0095, 0097, 0099, 0101–0103, 0105, 0106, 0204, 0234
 
 </details>
 
@@ -172,7 +177,7 @@ Every patch is assigned one **scope** and one **functional area**:
 <details>
 <summary><b>Mainline/generic patch numbers</b></summary>
 
-0046, 0048, 0096, 0104, 0115–0119, 0122, 0141, 0142, 0192, 0197, 0198, 0217
+0046, 0048, 0096, 0104, 0115–0119, 0122, 0141, 0142, 0192, 0197, 0198, 0217, 0233
 
 </details>
 
@@ -187,7 +192,7 @@ Every patch is assigned one **scope** and one **functional area**:
 | Power: battery, chargers, PMIC & RTC | 14 | 13 | 0 | 27 |
 | USB-C, Type-C & USB PHY | 2 | 9 | 4 | 15 |
 | Wi-Fi & Bluetooth | 1 | 1 | 0 | 2 |
-| Cameras & flashlight | 3 | 0 | 2 | 5 |
+| Cameras & flashlight | 4 | 0 | 3 | 7 |
 | DisplayPort: MST, HPD & link | 0 | 45 | 8 | 53 |
 | Video codec: Iris & Venus | 0 | 24 | 0 | 24 |
 | CPU, GPU, IOMMU, clocks & perf | 3 | 9 | 0 | 12 |
@@ -195,7 +200,7 @@ Every patch is assigned one **scope** and one **functional area**:
 | Suspend & platform PM | 0 | 1 | 1 | 2 |
 | Build, config, compat & scripts | 14 | 2 | 1 | 17 |
 
-### Pipa-specific (82 patches)
+### Pipa-specific (83 patches)
 
 - **Display: panel, DSI & DPU (7)**: 0002–0007, 0097
 - **Touchscreen, pen & panel follower (13)**: 0011, 0012, 0014–0022, 0101, 0106
@@ -204,7 +209,7 @@ Every patch is assigned one **scope** and one **functional area**:
 - **Power: battery, chargers, PMIC & RTC (14)**: 0032–0035, 0039–0043, 0060, 0061, 0084, 0095, 0102
 - **USB-C, Type-C & USB PHY (2)**: 0023, 0204
 - **Wi-Fi & Bluetooth (1)**: 0026
-- **Cameras & flashlight (3)**: 0047, 0049, 0090
+- **Cameras & flashlight (4)**: 0047, 0049, 0090, 0234
 - **CPU, GPU, IOMMU, clocks & perf (3)**: 0050, 0091, 0103
 - **Build, config, compat & scripts (14)**: 0008–0010, 0013, 0024, 0027, 0036, 0079–0081, 0089, 0093, 0099, 0105
 
@@ -223,10 +228,10 @@ Every patch is assigned one **scope** and one **functional area**:
 - **Suspend & platform PM (1)**: 0222
 - **Build, config, compat & scripts (2)**: 0082, 0083
 
-### Mainline/generic (16 patches)
+### Mainline/generic (17 patches)
 
 - **USB-C, Type-C & USB PHY (4)**: 0048, 0192, 0197, 0198
-- **Cameras & flashlight (2)**: 0046, 0096
+- **Cameras & flashlight (3)**: 0046, 0096, 0233
 - **DisplayPort: MST, HPD & link (8)**: 0115–0119, 0122, 0141, 0142
 - **Suspend & platform PM (1)**: 0217
 - **Build, config, compat & scripts (1)**: 0104
@@ -492,3 +497,5 @@ unless a patch says otherwise).
 | `0230` | ASoC: codecs: lpass-macro: drop PM_CLK dependency | chipset | Audio | Ajay Kumar Nandam <ajay.nandam@oss.qualcomm.com> |
 | `0231` | ASoC: qcom: qdsp6: q6afe: handle LPASS core HW devote response synchronously | chipset | Audio | Ondřej Herman <herman.ondrej2@gmail.com> |
 | `0232` | usb: dwc3: qcom-legacy: skip system resume when already runtime suspended | chipset | USB-C | Ondřej Herman <herman.ondrej2@gmail.com> |
+| `0233` | media: i2c: cn3927: add Chipnext CN3927 lens actuator | mainline | Cameras | Maaki <maaki@duck.com> |
+| `0234` | arm64: dts: qcom: pipa: add rear camera autofocus | pipa | Cameras | Maaki <maaki@duck.com> |

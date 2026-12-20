@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Jean-Francois Bobier <jean-francois.bobier@laposte.net>
 Date: Mon, 5 Oct 2026 15:14:31 +0200
-Subject: [PATCH 109/232] drm/msm/dp: don't log an expected link-training
+Subject: [PATCH 109/234] drm/msm/dp: don't log an expected link-training
  fallback as errors
 
 msm_dp_ctrl_on_link() implements DP link fallback: it retries

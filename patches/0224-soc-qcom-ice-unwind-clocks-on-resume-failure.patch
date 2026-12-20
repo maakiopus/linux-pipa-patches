@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: virtudude <virtudude@protonmail.com>
 Date: Mon, 10 Aug 2026 00:00:00 +0000
-Subject: [PATCH 224/232] soc: qcom: ice: unwind clocks on resume failure
+Subject: [PATCH 224/234] soc: qcom: ice: unwind clocks on resume failure
 
 qcom_ice_resume() leaves the core clock enabled when the iface clock
 fails to enable, and leaves both clocks enabled when the BIST status

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: shuuri-labs <61762328+shuuri-labs@users.noreply.github.com>
 Date: Sun, 11 Oct 2026 17:49:40 +0000
-Subject: [PATCH 221/232] input: pm8941-pwrkey: do not report the press that
+Subject: [PATCH 221/234] input: pm8941-pwrkey: do not report the press that
  wakes the system
 
 The wake press reaches userspace as a normal KEY_POWER, so logind, the

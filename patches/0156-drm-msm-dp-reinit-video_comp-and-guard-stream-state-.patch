@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Gianfranco Mariotti <gianfranco.mariotti94@gmail.com>
 Date: Thu,  3 Dec 2026 00:46:33 +0100
-Subject: [PATCH 156/232] drm/msm/dp: reinit video_comp and guard stream state
+Subject: [PATCH 156/234] drm/msm/dp: reinit video_comp and guard stream state
  on link maintenance
 
 msm_dp_ctrl_link_maintenance() waits on ctrl->video_comp without

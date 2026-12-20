@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Arseniy Velikanov <me@adomerle.pw>
 Date: Mon, 7 Jul 2025 22:19:01 +0400
-Subject: [PATCH 083/232] qcom_fg: Fix compilation in linux-next
+Subject: [PATCH 083/234] qcom_fg: Fix compilation in linux-next
 
 Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
 (cherry picked from commit 0c521e52bda1aa48a2ae56a289bc56691cbda88b)

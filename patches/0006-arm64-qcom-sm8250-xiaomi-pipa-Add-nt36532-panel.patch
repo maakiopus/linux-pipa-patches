@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Arseniy Velikanov <me@adomerle.pw>
 Date: Sat, 14 Dec 2024 02:15:20 +0400
-Subject: [PATCH 006/232] arm64: qcom: sm8250-xiaomi-pipa: Add nt36532 panel
+Subject: [PATCH 006/234] arm64: qcom: sm8250-xiaomi-pipa: Add nt36532 panel
 
 Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
 (cherry picked from commit eea08d36072104ed9417d1a62e56c380028f1626)

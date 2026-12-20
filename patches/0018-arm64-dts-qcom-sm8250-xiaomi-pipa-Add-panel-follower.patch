@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Arseniy Velikanov <me@adomerle.pw>
 Date: Thu, 26 Dec 2024 21:58:36 +0400
-Subject: [PATCH 018/232] arm64: dts: qcom: sm8250-xiaomi-pipa: Add panel
+Subject: [PATCH 018/234] arm64: dts: qcom: sm8250-xiaomi-pipa: Add panel
  follower
 
 Signed-off-by: Arseniy Velikanov <me@adomerle.pw>

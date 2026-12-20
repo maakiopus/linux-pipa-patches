@@ -230,3 +230,5 @@ patches/0229-ASoC-codecs-lpass-wsa-macro-manage-clocks-in-runtime-PM.patch
 patches/0230-ASoC-codecs-lpass-macro-drop-PM_CLK-dependency.patch
 patches/0231-ASoC-qcom-qdsp6-q6afe-handle-LPASS-core-HW-devote-response.patch
 patches/0232-usb-dwc3-qcom-legacy-skip-resume-when-already-runtime-suspended.patch
+patches/0233-media-i2c-cn3927-add-Chipnext-CN3927-lens-actuator.patch
+patches/0234-arm64-dts-qcom-pipa-add-rear-camera-autofocus.patch

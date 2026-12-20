@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: vipoll <vipollmail@gmail.com>
 Date: Mon, 6 Oct 2025 01:23:19 +0400
-Subject: [PATCH 073/232] nanosic_803: add debugfs (send_command, sleep_pin)
+Subject: [PATCH 073/234] nanosic_803: add debugfs (send_command, sleep_pin)
 
 (cherry picked from commit ef0297c921a946f24abe2a36a14c181a5b1fc9f8)
 ---

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: jaewun <jaewun@users.noreply.github.com>
 Date: Sun, 11 Oct 2026 18:36:07 +0000
-Subject: [PATCH 216/232] scsi: ufs: qcom: keep M-PHY powered across hibern8
+Subject: [PATCH 216/234] scsi: ufs: qcom: keep M-PHY powered across hibern8
  parking on no_phy_retention
 
 The SM8550 qcom host is flagged no_phy_retention: phy_power_off() can drop

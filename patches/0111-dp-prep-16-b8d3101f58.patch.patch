@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Jesse Casco <jesse.casco@gmail.com>
 Date: Fri, 20 Nov 2026 14:20:49 -0500
-Subject: [PATCH 111/232] drm/msm/dp: carry the eDP rate-set selection into the
+Subject: [PATCH 111/234] drm/msm/dp: carry the eDP rate-set selection into the
  link parameters
 
 msm_dp_panel_read_link_caps() picks an eDP 1.4 LINK_RATE_SET index and
