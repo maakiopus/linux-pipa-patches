@@ -71,7 +71,7 @@ index d1c997b7e35c..271846257143 100644
 +	status = "okay";
 +
 +	/* Enable AW88261 codecs */
-+	aw88261_pl: speaker-amp@34 { // top-left speaker in landscape camera-up
++	aw88261_pl: speaker-amp@34 { // bottom-left speaker in landscape camera-up
 +		compatible = "awinic,aw88261";
 +		status = "okay";
 +		reg = <0x34>;
@@ -84,7 +84,7 @@ index d1c997b7e35c..271846257143 100644
 +		rx_slot = <0>;
 +	};
 +
-+	aw88261_sr: speaker-amp@35 { // bottom-left speaker in landscape camera-up
++	aw88261_sr: speaker-amp@35 { // top-left speaker in landscape camera-up
 +		compatible = "awinic,aw88261";
 +		status = "okay";
 +		reg = <0x35>;
