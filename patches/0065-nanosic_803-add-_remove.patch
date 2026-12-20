@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: vipoll <vipollmail@gmail.com>
 Date: Mon, 6 Oct 2025 00:45:24 +0400
-Subject: [PATCH 065/204] nanosic_803: add _remove()
+Subject: [PATCH 065/213] nanosic_803: add _remove()
 
 (cherry picked from commit d127dd466752b7d03a9d55f43c34745a63af12d7)
 ---

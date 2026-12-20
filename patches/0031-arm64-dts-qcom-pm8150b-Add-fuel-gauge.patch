@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: map220v <map220v300@gmail.com>
 Date: Wed, 2 Aug 2023 19:17:45 +0300
-Subject: [PATCH 031/204] arm64: dts: qcom: pm8150b: Add fuel gauge
+Subject: [PATCH 031/213] arm64: dts: qcom: pm8150b: Add fuel gauge
 
 (cherry picked from commit 98d548446c9fa9f1c695dbf1dea81be373c98d62)
 ---

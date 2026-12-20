@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Arseniy Velikanov <me@adomerle.pw>
 Date: Sat, 21 Dec 2024 11:20:52 +0400
-Subject: [PATCH 035/204] arm64: dts: qcom: sm8250-xiaomi-pipa: USB PD
+Subject: [PATCH 035/213] arm64: dts: qcom: sm8250-xiaomi-pipa: USB PD
  negotiation
 
 Signed-off-by: Arseniy Velikanov <me@adomerle.pw>

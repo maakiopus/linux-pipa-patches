@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: rmuxnet <armandas.kvietkus@proton.me>
 Date: Wed, 1 Jul 2026 19:36:33 +0200
-Subject: [PATCH 086/204] ASoC: aw88261: restore Pipa codec quirks
+Subject: [PATCH 086/213] ASoC: aw88261: restore Pipa codec quirks
 
 ---
  sound/soc/codecs/aw88261.c | 132 +++++++++++++++++++++++++++++++++----

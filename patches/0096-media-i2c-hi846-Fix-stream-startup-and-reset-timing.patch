@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Armandas Kvietkus <armandas.kvietkus@proton.me>
 Date: Sun, 13 Sep 2026 14:19:32 +0200
-Subject: [PATCH 096/204] media: i2c: hi846: Fix stream startup and reset
+Subject: [PATCH 096/213] media: i2c: hi846: Fix stream startup and reset
  timing
 
 ---

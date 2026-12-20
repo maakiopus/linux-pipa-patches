@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Arseniy Velikanov <me@adomerle.pw>
 Date: Thu, 26 Dec 2024 21:58:11 +0400
-Subject: [PATCH 017/204] nt36xxx: add drm_follower
+Subject: [PATCH 017/213] nt36xxx: add drm_follower
 
 Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
 (cherry picked from commit 7925a66336c203231cef3fb93fa5587ab985e9b1)

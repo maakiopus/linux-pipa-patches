@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Arseniy Velikanov <me@adomerle.pw>
 Date: Fri, 27 Dec 2024 00:46:13 +0400
-Subject: [PATCH 021/204] nt36532: use unified init seq and don't hardcode csot
+Subject: [PATCH 021/213] nt36532: use unified init seq and don't hardcode csot
 
 Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
 (cherry picked from commit 22ed3b1b02e74e017200f9141f584bea5e8be20a)

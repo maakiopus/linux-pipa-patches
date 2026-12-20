@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
 Date: Fri, 4 Dec 2026 20:24:54 +0200
-Subject: [PATCH 171/204] media: iris: add VP8 encode support on Gen1 firmware
+Subject: [PATCH 171/213] media: iris: add VP8 encode support on Gen1 firmware
 
 The Gen1 firmware supports encoding VP8, but the iris driver never
 advertised or wired up the codec.

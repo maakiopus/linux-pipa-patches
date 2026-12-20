@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Roman Kuraev <naoru.desu@gmail.com>
 Date: Mon, 9 Nov 2026 22:50:44 +0000
-Subject: [PATCH 182/204] usb: typec: qcom: program the CC mode in set_cc
+Subject: [PATCH 182/213] usb: typec: qcom: program the CC mode in set_cc
 
 set_cc() works out the source or sink mode for the requested CC state
 but never writes it: TYPEC_MODE_CFG is only programmed when toggling

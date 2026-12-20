@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
 Date: Fri, 4 Dec 2026 20:24:48 +0200
-Subject: [PATCH 165/204] media: iris: support read-only controls
+Subject: [PATCH 165/213] media: iris: support read-only controls
 
 Some decoder controls describe the bitstream rather than configure the
 decoder, for example the profile and level of the stream being decoded.

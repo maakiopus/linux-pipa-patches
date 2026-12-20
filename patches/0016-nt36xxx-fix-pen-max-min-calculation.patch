@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Luka Panio <lukapanio@gmail.com>
 Date: Sun, 29 Dec 2024 19:21:20 +0100
-Subject: [PATCH 016/204] nt36xxx: fix pen max/min calculation
+Subject: [PATCH 016/213] nt36xxx: fix pen max/min calculation
 
 (cherry picked from commit bb04a13f70bced6c8672c5d883833c81ed56790b)
 ---

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Roman Kuraev <naoru.desu@gmail.com>
 Date: Tue, 10 Nov 2026 03:30:53 +0000
-Subject: [PATCH 180/204] usb: dwc3: qcom-legacy: retain the USB2 clock during
+Subject: [PATCH 180/213] usb: dwc3: qcom-legacy: retain the USB2 clock during
  four-lane DP
 
 The SM8250 legacy wrapper loses its host microframe clock when DP

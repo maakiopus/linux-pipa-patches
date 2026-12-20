@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: unknown <unknown@localhost>
 Date: Sat, 19 Dec 2026 18:11:03 +0530
-Subject: [PATCH 203/204] drm/msm: restore frame completion ordering and
+Subject: [PATCH 203/213] drm/msm: restore frame completion ordering and
  devfreq guards
 
 Restore the DPU portions of Lemonades 7.4 patches 0045 and 0057,

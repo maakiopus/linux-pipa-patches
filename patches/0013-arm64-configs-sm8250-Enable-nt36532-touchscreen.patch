@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Arseniy Velikanov <me@adomerle.pw>
 Date: Sun, 15 Dec 2024 12:02:22 +0400
-Subject: [PATCH 013/204] arm64: configs: sm8250: Enable nt36532 touchscreen
+Subject: [PATCH 013/213] arm64: configs: sm8250: Enable nt36532 touchscreen
 
 Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
 (cherry picked from commit 6759d18304612bbf992d3f22c73644eb7015ae82)

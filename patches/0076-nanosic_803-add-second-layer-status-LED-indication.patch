@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: vipoll <vipollmail@gmail.com>
 Date: Mon, 6 Oct 2025 00:14:07 +0400
-Subject: [PATCH 076/204] nanosic_803: add second layer status LED indication
+Subject: [PATCH 076/213] nanosic_803: add second layer status LED indication
 
 (cherry picked from commit 2659460f2c524ffaa8cb6ae84e71d899651b9476)
 ---

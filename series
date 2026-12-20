@@ -202,3 +202,12 @@ patches/0201-media-iris-fix-Gen1-10-bit-capture-state-and-stride.patch
 patches/0202-media-iris-boost-VPU-clock-and-DDR-bandwidth-on-idle.patch
 patches/0203-drm-msm-restore-frame-completion-ordering-and-devfre.patch
 patches/0204-arm64-dts-qcom-pipa-wire-VBUS-regulator-to-Type-C-co.patch
+patches/0205-arm64-dts-qcom-pm8150-Add-nvmem-support-for-PM8150-RTC-offset.patch
+patches/0206-power-supply-qcom_fg-report-charge-full-and-now.patch
+patches/0207-power-supply-qcom-pm8150b-charger-report-online-as-0-or-1.patch
+patches/0208-power-supply-qcom-pm8150b-charger-fix-wakeirq-leak-on-remove.patch
+patches/0209-usb-typec-qcom-pmic-typec-recheck-the-port-on-resume.patch
+patches/0210-clk-qcom-camcc-sm8250-keep-the-gdsc-clock-on-without-a-framework-vote.patch
+patches/0211-drm-msm-dsi-phy-release-the-ahb-clock-prepare-in-runtime-suspend.patch
+patches/0212-pinctrl-qcom-sm8250-lpass-lpi-force-runtime-suspend-across-sleep.patch
+patches/0213-drm-msm-dpu-correct-the-linear-danger-LUT-on-sm8250.patch

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Xi Zhang <xz.ca.cn@gmail.com>
 Date: Mon, 26 Oct 2026 17:25:43 -0300
-Subject: [PATCH 187/204] drm/msm/dpu: save LMs in encoder mode_set for cleanup
+Subject: [PATCH 187/213] drm/msm/dpu: save LMs in encoder mode_set for cleanup
  use later
 
 dpu_encoder_helper_reset_mixers, which is called during atomic_commit

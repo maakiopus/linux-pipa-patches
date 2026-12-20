@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: domin746826 <ominek.pl91@gmail.com>
 Date: Fri, 11 Apr 2025 13:46:25 +0400
-Subject: [PATCH 053/204] aw88261: support xiaomi-pipa
+Subject: [PATCH 053/213] aw88261: support xiaomi-pipa
 
 (cherry picked from commit 1ae6a375e38d11ded79ff27c7320b9151f1d386d)
 ---

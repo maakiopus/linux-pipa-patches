@@ -27,7 +27,7 @@ patch must match its intended context. The patches are also standard
 
 ## What is in the series
 
-There are 204 patches, exported in application order from the maintained
+There are 213 patches, exported in application order from the maintained
 `pipa/7.4-rc7` development branch:
 
 1. **Pipa SM8250 support (103 patches)** — Xiaomi Pad 6 panel, touchscreen,
@@ -71,6 +71,27 @@ There are 204 patches, exported in application order from the maintained
    - USB Type-C/DisplayPort/PHY fixes (`0033`–`0039`, `0048`, `0054`, `0055`)
    - DSI/DPU fixes (`0040`–`0046`, `0049`, `0064`)
    - `0061` IOMMU IOVA alignment workaround and `0056` dispcc PLL1 retuning fix
+
+4. **Pocknix SM8250 fixes (9 patches)** — imported from
+   [shuuri-labs/pocknix-os](https://github.com/shuuri-labs/pocknix-os)
+   `kernel/sm8250/patches`:
+   - `arm64: dts: qcom: pm8150: Add nvmem support for PM8150 RTC offset`
+     (spycat88; store the RTC offset in PM8150 SDAM so rtc-pm8xxx keeps
+     wall-clock time across boots)
+   - `power: supply: qcom_fg: report CHARGE_FULL and CHARGE_NOW` and
+     `power: supply: qcom_pm8150b_charger: report online as 0 or 1`
+     (shuuri-labs; UPower battery runtime and charger state)
+   - `power: supply: qcom_pm8150b_charger: fix wakeirq leak on remove`
+     (xenocideend)
+   - `usb: typec: qcom-pmic-typec: recheck CC and VBUS on resume`
+     (shuuri-labs; unplug during s2idle)
+   - `clk: qcom: camcc-sm8250: keep the GDSC clock on without a framework
+     vote` and `drm/msm/dsi/phy: release the AHB clock prepare in runtime
+     suspend` (transentient), plus `pinctrl: qcom: sm8250-lpass-lpi: force
+     runtime suspend across system sleep` (Ondřej Herman; XO/LPASS sleep
+     clock votes)
+   - `drm/msm/dpu: correct the linear danger LUT on sm8250`
+     (sunshineinabox)
 
 The pipa stack also carries rmuxnet's kernel-tree `build.sh` helper (patch
 `0089` in this export) unchanged from the source branch.

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: test <test@local>
 Date: Thu, 17 Dec 2026 19:59:03 +0530
-Subject: [PATCH 157/204] 0005: avoid synchronous runtime PM put from HPD IRQ
+Subject: [PATCH 157/213] 0005: avoid synchronous runtime PM put from HPD IRQ
  thread
 
 ---
