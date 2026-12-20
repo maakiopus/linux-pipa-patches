@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Luka Panio <lukapanio@gmail.com>
 Date: Sun, 29 Dec 2024 21:52:40 +0100
-Subject: [PATCH 042/232] nu1665: Clean up, update for 6.12
+Subject: [PATCH 042/234] nu1665: Clean up, update for 6.12
 
 (cherry picked from commit 259dc5c354ac1aacfb9978f87a46fd69809aa9a8)
 ---

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: domin746826 <ominek.pl91@gmail.com>
 Date: Fri, 11 Apr 2025 13:51:12 +0400
-Subject: [PATCH 054/232] sound/sm8250: audio support for xiaomi-pipa
+Subject: [PATCH 054/234] sound/sm8250: audio support for xiaomi-pipa
 
 (cherry picked from commit 81eee47fe91de51ce6e685882333280bc1d2d548)
 ---

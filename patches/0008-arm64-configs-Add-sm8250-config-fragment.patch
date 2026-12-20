@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Arseniy Velikanov <me@adomerle.pw>
 Date: Sat, 14 Dec 2024 04:03:06 +0400
-Subject: [PATCH 008/232] arm64: configs: Add sm8250 config fragment
+Subject: [PATCH 008/234] arm64: configs: Add sm8250 config fragment
 
 Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
 (cherry picked from commit fd3fe16e3b0270c746d90a4404fcc77e4ab327e5)

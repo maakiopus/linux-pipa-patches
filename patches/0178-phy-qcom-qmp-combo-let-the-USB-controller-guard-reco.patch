@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Roman Kuraev <naoru.desu@gmail.com>
 Date: Tue, 10 Nov 2026 03:30:53 +0000
-Subject: [PATCH 178/232] phy: qcom-qmp-combo: let the USB controller guard
+Subject: [PATCH 178/234] phy: qcom-qmp-combo: let the USB controller guard
  reconfiguration
 
 The Type-C mux can reset the USB PHY while the DWC3 role worker is

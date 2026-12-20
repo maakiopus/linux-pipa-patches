@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: rmuxnet <armandas.kvietkus@proton.me>
 Date: Wed, 1 Jul 2026 19:39:11 +0200
-Subject: [PATCH 093/232] pipa: fix API compat issues for linux 7.1
+Subject: [PATCH 093/234] pipa: fix API compat issues for linux 7.1
 
 ---
  drivers/input/touchscreen/nt36523/nt36xxx.c | 23 ++++++++++++--

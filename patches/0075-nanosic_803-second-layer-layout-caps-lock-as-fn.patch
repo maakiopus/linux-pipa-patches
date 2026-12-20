@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: vipoll <vipollmail@gmail.com>
 Date: Wed, 20 Aug 2025 22:03:41 +0400
-Subject: [PATCH 075/232] nanosic_803: second layer layout (caps lock as fn)
+Subject: [PATCH 075/234] nanosic_803: second layer layout (caps lock as fn)
 
 (cherry picked from commit 8f4e29f4e053e3f0c31fd68edc49b731f916c103)
 ---

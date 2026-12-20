@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: vipoll <vipollmail@gmail.com>
 Date: Sat, 4 Oct 2025 12:11:27 +0400
-Subject: [PATCH 062/232] nanosic_803: fix formatting
+Subject: [PATCH 062/234] nanosic_803: fix formatting
 
 (cherry picked from commit a7f378e3f4d4b23e11cc14ba56f99d82a03756c2)
 ---

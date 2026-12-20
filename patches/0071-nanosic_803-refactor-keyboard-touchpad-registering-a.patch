@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: vipoll <vipollmail@gmail.com>
 Date: Sat, 4 Oct 2025 12:52:28 +0400
-Subject: [PATCH 071/232] nanosic_803: refactor keyboard/touchpad registering
+Subject: [PATCH 071/234] nanosic_803: refactor keyboard/touchpad registering
  and unregistering
 
 (cherry picked from commit 697026e39cedba6e6e1e5ab6d73b0ceee570dbed)

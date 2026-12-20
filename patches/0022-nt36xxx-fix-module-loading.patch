@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: vipoll <vipollmail@gmail.com>
 Date: Sun, 29 Jun 2025 22:35:51 +0400
-Subject: [PATCH 022/232] nt36xxx: fix module loading
+Subject: [PATCH 022/234] nt36xxx: fix module loading
 
 (cherry picked from commit b27f09025d81bc64e6d71fc6cfabfee2c1fad51b)
 ---

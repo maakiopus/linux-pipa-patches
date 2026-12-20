@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
 Date: Tue, 08 Dec 2026 19:05:55 +0800
-Subject: [PATCH 153/232] drm/msm/dp: don't forward PLL_UNLOCK_DET to the AUX
+Subject: [PATCH 153/234] drm/msm/dp: don't forward PLL_UNLOCK_DET to the AUX
  interrupt handler
 
 DP_INTERRUPT_STATUS is the "DP AUX/PLL related interrupt status"

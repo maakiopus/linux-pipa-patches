@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Ajay Kumar Nandam <ajay.nandam@oss.qualcomm.com>
 Date: Mon, 28 Sep 2026 16:02:19 +0530
-Subject: [PATCH 226/232] ASoC: codecs: lpass-rx-macro: manage clocks in
+Subject: [PATCH 226/234] ASoC: codecs: lpass-rx-macro: manage clocks in
  runtime PM
 
 Replace PM clock framework usage with explicit clock prepare/enable and

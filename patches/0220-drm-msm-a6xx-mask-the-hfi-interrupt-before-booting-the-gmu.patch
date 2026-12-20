@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Armada <noreply@armada.local>
 Date: Sun, 11 Oct 2026 18:36:07 +0000
-Subject: [PATCH 220/232] drm/msm/a6xx: mask the HFI interrupt before booting
+Subject: [PATCH 220/234] drm/msm/a6xx: mask the HFI interrupt before booting
  the GMU
 
 GMU2HOST_INTR_MASK reads 0 after the GMU power domain was off, and

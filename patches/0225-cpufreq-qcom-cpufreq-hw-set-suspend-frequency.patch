@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Neil Armstrong <neil.armstrong@linaro.org>
 Date: Fri, 6 Mar 2026 18:44:25 +0100
-Subject: [PATCH 225/232] cpufreq: qcom-cpufreq-hw: set suspend frequency
+Subject: [PATCH 225/234] cpufreq: qcom-cpufreq-hw: set suspend frequency
 
 Signed-off-by: Neil Armstrong <neil.armstrong@linaro.org>
 ---

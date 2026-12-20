@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: gennro <gennro2004@gmail.com>
 Date: Sun, 11 Oct 2026 18:36:07 +0000
-Subject: [PATCH 219/232] drm/msm/a6xx: bound the GMU's wait for a fault
+Subject: [PATCH 219/234] drm/msm/a6xx: bound the GMU's wait for a fault
  devcoredump
 
 When a GMU OOB request or HFI message times out, a6xx_gmu_set_oob() and
