@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Luka Panio <lukapanio@gmail.com>
 Date: Thu, 26 Dec 2024 20:12:11 +0100
-Subject: [PATCH 034/204] arm64: dts: qcom: sm8250-xiaomi-pipa: add bq2597x
+Subject: [PATCH 034/232] arm64: dts: qcom: sm8250-xiaomi-pipa: add bq2597x
  charger
 
 (cherry picked from commit 907732049c39e13c4b8ce8d61b8c9564eb6fd782)

@@ -1,9 +1,37 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:58:07 +0530
-Subject: [PATCH 144/204] mst-v10:
- 22-drm-msm-dp-wire-MST-helpers-into-atomic-check-and-co.patch
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:46 +0800
+Subject: [PATCH 144/232] drm/msm/dp: wire MST helpers into atomic check and
+ commit paths
 
+Call drm_dp_mst_atomic_check() from msm_atomic_check() so MST-specific
+state, such as connector and topology changes, is validated as part of
+the atomic check.
+
+Hook the MST helpers into atomic_commit_setup() and
+atomic_commit_tail() to support non-blocking atomic commits for
+DisplayPort MST, and ensure MST commits properly wait for dependencies.
+
+For SST, non-blocking commits are already handled via commit_tail(),
+which waits for dependencies in the DRM core.
+
+MST uses fake encoders for its virtual connectors, so the atomic
+helpers cannot serialize a modeset on the physical DP connector against
+pending commits on its MST topology, e.g. an SST sink being enabled on
+a connector whose previous MST streams are still being torn down.
+drm_dp_mst_root_conn_atomic_check() pulls the topology state into such
+a commit so that drm_dp_mst_atomic_wait_for_dependencies() waits for
+the prior MST commit. Its documentation asks for it to be called from
+the atomic_check hook of the physical connector, but that connector is
+created by drm_bridge_connector_init() and offers no such hook to the
+DP bridge. Call it from msm_dp_mst_atomic_check() instead, before
+drm_dp_mst_atomic_check(), for each DP controller with an MST manager
+whose physical connector is part of the commit. This covers the
+connector both gaining and losing its CRTC.
+
+Signed-off-by: Abhinav Kumar <quic_abhinavk@quicinc.com>
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Reviewed-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
 ---
  drivers/gpu/drm/msm/dp/dp_mst_drm.c | 37 +++++++++++++++++++++++++++++
  drivers/gpu/drm/msm/msm_atomic.c    | 13 +++++++++-

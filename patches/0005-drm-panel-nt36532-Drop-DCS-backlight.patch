@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Arseniy Velikanov <me@adomerle.pw>
 Date: Thu, 26 Dec 2024 20:13:05 +0400
-Subject: [PATCH 005/204] drm: panel: nt36532: Drop DCS backlight
+Subject: [PATCH 005/232] drm: panel: nt36532: Drop DCS backlight
 
 Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
 (cherry picked from commit 51a8564d2d50a2d0ff7d3b1cde27915b14e1fc1f)

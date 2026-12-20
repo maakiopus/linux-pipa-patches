@@ -1,9 +1,22 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:58:09 +0530
-Subject: [PATCH 151/204] mst-v10:
- 29-soc-qcom-pmic-glink-altmode-skip-retimer-reset-on-DP.patch
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:53 +0800
+Subject: [PATCH 151/232] soc: qcom: pmic-glink-altmode: skip retimer reset on
+ DP IRQ
 
+A DP HPD IRQ reports a sink-side event and does not imply a Type-C
+routing change. Reprogramming the retimer for every IRQ can reset or
+disturb its datapath while link training or video transmission is in
+progress, causing intermittent DisplayPort link failures.
+
+Cache the successfully programmed DP retimer mode, HPD level, and
+orientation. When an IRQ arrives with the same state, leave the retimer
+untouched while continuing to notify DRM so MST sink IRQ handling is
+preserved. Invalidate the cache on non-DP modes and after a failed retimer
+update so later DP transitions are always configured.
+
+Reviewed-by: Abel Vesa <abel.vesa@oss.qualcomm.com>
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
 ---
  drivers/soc/qcom/pmic_glink_altmode.c | 38 ++++++++++++++++++++++++++-
  1 file changed, 37 insertions(+), 1 deletion(-)

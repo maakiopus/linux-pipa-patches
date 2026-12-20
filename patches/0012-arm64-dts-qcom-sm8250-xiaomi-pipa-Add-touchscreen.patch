@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Arseniy Velikanov <me@adomerle.pw>
 Date: Sun, 15 Dec 2024 09:56:11 +0400
-Subject: [PATCH 012/204] arm64: dts: qcom: sm8250-xiaomi-pipa: Add touchscreen
+Subject: [PATCH 012/232] arm64: dts: qcom: sm8250-xiaomi-pipa: Add touchscreen
 
 Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
 (cherry picked from commit fc7c92cf00e743a9396603bb5e212853a5bf659f)

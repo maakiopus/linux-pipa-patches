@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Luka Panio <lukapanio@gmail.com>
 Date: Sun, 12 Jan 2025 22:21:17 +0100
-Subject: [PATCH 045/204] pipa: Enable nanosic_803
+Subject: [PATCH 045/232] pipa: Enable nanosic_803
 
 (cherry picked from commit 44db284ec801f5078500a983eff20b2619c2f23d)
 ---

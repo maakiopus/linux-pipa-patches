@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Roman Kuraev <naoru.desu@gmail.com>
 Date: Tue, 10 Nov 2026 12:07:46 +0000
-Subject: [PATCH 184/204] drm/msm/dsi: release PLL bias references after a lock
+Subject: [PATCH 184/232] drm/msm/dsi: release PLL bias references after a lock
  timeout
 
 Stop the failed PLL and release its master and bonded-slave references.

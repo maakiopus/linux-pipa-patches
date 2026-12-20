@@ -1,8 +1,28 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:58:08 +0530
-Subject: [PATCH 146/204] mst-v10:
- 24-drm-msm-dp-enable-MST-on-capable-sinks.patch
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:48 +0800
+Subject: [PATCH 146/232] drm/msm/dp: enable MST on capable sinks
+
+From: Abhinav Kumar <quic_abhinavk@quicinc.com>
+
+MST topology discovery requires the sink to operate in MST mode.
+Enable MST on sinks that advertise MST capability and are connected
+to a DP controller for which the MST manager was registered with more
+than one stream.
+
+Once MST is enabled, downstream sink discovery and EDID retrieval are
+handled through the MST topology rather than the primary DP connector.
+Activate the MST topology manager on connect and disable it on
+disconnect to track the sink topology lifecycle.
+
+While MST is active the branch device can still send sideband messages,
+such as CONNECTION_STATUS_NOTIFY, after the last stream is disabled.
+Reading them needs AUX, so re-initialise the PHY instead of shutting it
+down when the link is torn down, as is already done when the sink
+count drops to zero.
+
+Signed-off-by: Abhinav Kumar <quic_abhinavk@quicinc.com>
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
 
 Note: Rebased onto v7.4-rc6 + pipa stack with context fuzz (source: divyam234/dotfiles hosts/lemonades kernel patches, mst-v10/24-drm-msm-dp-enable-MST-on-capable-sinks.patch).
 ---

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: rmuxnet <armandas.kvietkus@proton.me>
 Date: Fri, 14 Aug 2026 15:31:47 +0200
-Subject: [PATCH 095/204] power: supply: add input_suspend bypass support
+Subject: [PATCH 095/232] power: supply: add input_suspend bypass support
 
 ---
  drivers/power/supply/power_supply_sysfs.c   |  1 +

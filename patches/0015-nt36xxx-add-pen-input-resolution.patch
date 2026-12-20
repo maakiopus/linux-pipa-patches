@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nicola Guerrera <guerrera.nicola@gmail.com>
 Date: Thu, 14 Nov 2024 22:57:02 +0100
-Subject: [PATCH 015/204] nt36xxx: add pen input resolution
+Subject: [PATCH 015/232] nt36xxx: add pen input resolution
 
 (cherry picked from commit 2e14344324f519ea735f5151f723c5d081bafb0e)
 ---

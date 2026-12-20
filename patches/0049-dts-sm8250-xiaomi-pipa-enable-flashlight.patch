@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: vipoll <vipollmail@gmail.com>
 Date: Fri, 24 Jan 2025 23:39:48 +0400
-Subject: [PATCH 049/204] dts: sm8250-xiaomi-pipa: enable flashlight
+Subject: [PATCH 049/232] dts: sm8250-xiaomi-pipa: enable flashlight
 
 Signed-off-by: Victor Paul <vipollmail@gmail.com>
 (cherry picked from commit 9b3c9667327f05bdad6469a2a6fb88f453548821)

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Arseniy Velikanov <me@adomerle.pw>
 Date: Sun, 15 Dec 2024 09:55:44 +0400
-Subject: [PATCH 011/204] drivers: touchscreen: nt36532: Import driver
+Subject: [PATCH 011/232] drivers: touchscreen: nt36532: Import driver
 
 Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
 (cherry picked from commit 9bd75fefeb78b2be07629bb33822d2d0158fa64a)

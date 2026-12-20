@@ -1,9 +1,9 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Teguh Sobirin <teguh@sobir.in>
 Date: Sat, 28 Dec 2024 21:23:02 +0100
-Subject: [PATCH 037/204] From: Teguh Sobirin <teguh@sobir.in> Date: Sun, 24
- Nov 2024 23:04:43 +0700 Subject: power: supply: Driver for Qualcomm SMB5
- Signed-off-by: Teguh Sobirin  <teguh@sobir.in>
+Subject: [PATCH 037/232] power: supply: Driver for Qualcomm SMB5
+
+Signed-off-by: Teguh Sobirin <teguh@sobir.in>
 
 (cherry picked from commit 44ff3c4d94691184a92833439c87f0245a0be638)
 ---

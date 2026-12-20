@@ -1,9 +1,23 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:59:03 +0530
-Subject: [PATCH 154/204] 0001: configure voltage swing and pre-emphasis for
- all active lanes
+From: Gianfranco Mariotti <gianfranco.mariotti94@gmail.com>
+Date: Thu,  3 Dec 2026 00:46:30 +0100
+Subject: [PATCH 154/232] drm/msm/dp: configure voltage swing and pre-emphasis
+ for all active lanes
 
+msm_dp_ctrl_set_vx_px() only populated voltage[0] and pre[0] in struct
+phy_configure_opts_dp and relied on phy_opts->dp.lanes and
+phy_opts->dp.link_rate remaining unchanged since
+msm_dp_ctrl_enable_mainlink_clocks(), which leaves them stale if link
+parameters change during link maintenance (e.g. DP_TEST_LINK_TRAINING).
+
+Populate phy_opts->dp.lanes and phy_opts->dp.link_rate from the active
+link parameters and program voltage swing and pre-emphasis across all
+active lanes to match the generic PHY DP configuration contract.
+
+Fixes: 937f941ca06f ("drm/msm/dp: Use qmp phy for DP PLL and PHY")
+Tested-by: Jens Glathe <jens.glathe@oldschoolsolutions.biz> # x1p42100-lenovo-ideacentre-mini
+Signed-off-by: Gianfranco Mariotti <gianfranco.mariotti94@gmail.com>
+Reviewed-by: Konrad Dybcio <konrad.dybcio@oss.qualcomm.com>
 ---
  drivers/gpu/drm/msm/dp/dp_ctrl.c | 13 +++++++++----
  1 file changed, 9 insertions(+), 4 deletions(-)

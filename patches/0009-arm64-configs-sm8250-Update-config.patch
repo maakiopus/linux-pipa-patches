@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Arseniy Velikanov <me@adomerle.pw>
 Date: Sat, 14 Dec 2024 19:57:04 +0400
-Subject: [PATCH 009/204] arm64: configs: sm8250: Update config
+Subject: [PATCH 009/232] arm64: configs: sm8250: Update config
 
 Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
 (cherry picked from commit 6d6b9e15fd26babe49752d542e049228715758d8)

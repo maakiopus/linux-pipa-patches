@@ -1,9 +1,31 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:58:08 +0530
-Subject: [PATCH 148/204] mst-v10:
- 26-drm-msm-dp-wake-threaded-handler-for-HPD-IRQs.patch
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:50 +0800
+Subject: [PATCH 148/232] drm/msm/dp: wake threaded handler for HPD IRQs
 
+The primary IRQ handler latches HPD status for the threaded handler
+before servicing DP controller interrupts.
+
+When an HPD interrupt was pending, the handler set its return value to
+IRQ_WAKE_THREAD and then ORed it with msm_dp_ctrl_isr()'s return value.
+If the controller ISR returned IRQ_HANDLED, the primary handler returned
+IRQ_HANDLED | IRQ_WAKE_THREAD instead.
+
+The IRQ core wakes an action's thread only when its primary handler
+returns IRQ_WAKE_THREAD exactly. In that case, the HPD status was latched
+for the threaded handler, but the handler itself was not woken.
+
+Return IRQ_WAKE_THREAD directly whenever an unmasked HPD interrupt is
+pending, after servicing controller interrupts in hardirq context, while
+retaining the existing IRQ_HANDLED fallback for non-HPD interrupts.
+
+Also report STATUS2 interrupts as handled. msm_dp_ctrl_get_interrupt()
+acknowledges every pending STATUS2 source, including sources that need no
+additional action, so they must not be reported as IRQ_NONE.
+
+Fixes: 5043357e75ba ("drm/msm/dp: rework HPD handling")
+Cc: stable@vger.kernel.org # v7.2+
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
 ---
  drivers/gpu/drm/msm/dp/dp_ctrl.c    | 3 +++
  drivers/gpu/drm/msm/dp/dp_display.c | 7 ++++---

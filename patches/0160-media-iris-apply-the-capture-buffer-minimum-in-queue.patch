@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
 Date: Fri, 4 Dec 2026 20:24:42 +0200
-Subject: [PATCH 160/204] media: iris: apply the capture buffer minimum in
+Subject: [PATCH 160/232] media: iris: apply the capture buffer minimum in
  queue_setup
 
 Decoding a small VP8 stream with FFmpeg fails with -ENOMEM from the

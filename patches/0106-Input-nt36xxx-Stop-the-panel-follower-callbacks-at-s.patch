@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Armandas Kvietkus <armandas.kvietkus@proton.me>
 Date: Wed, 25 Nov 2026 00:02:08 +0100
-Subject: [PATCH 106/204] Input: nt36xxx - Stop the panel follower callbacks at
+Subject: [PATCH 106/232] Input: nt36xxx - Stop the panel follower callbacks at
  shutdown
 
 Signed-off-by: Armandas Kvietkus <armandas.kvietkus@proton.me>

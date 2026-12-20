@@ -1,9 +1,23 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:58:08 +0530
-Subject: [PATCH 147/204] mst-v10:
- 25-drm-msm-dp-mark-the-SST-bridge-disconnected-when-an-.patch
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:49 +0800
+Subject: [PATCH 147/232] drm/msm/dp: mark the SST bridge disconnected when an
+ MST-capable sink is present
 
+From: Abhinav Kumar <quic_abhinavk@quicinc.com>
+
+When a DP cable is already attached at boot, msm_dp_bridge_detect()
+runs from the connector notify path before MST has been activated on
+the sink. The DPCD capability read at that point already indicates
+that the sink supports MST.
+
+Return connector_status_disconnected from the SST bridge whenever the
+MST manager of the controller has more than one stream and the sink
+reports MST capability, so that connector detection is handled by MST
+connectors instead of the SST bridge.
+
+Signed-off-by: Abhinav Kumar <quic_abhinavk@quicinc.com>
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
 ---
  drivers/gpu/drm/msm/dp/dp_display.c | 5 +++++
  1 file changed, 5 insertions(+)

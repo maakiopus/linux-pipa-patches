@@ -1,9 +1,27 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:59:51 +0530
-Subject: [PATCH 158/204] drm/msm/dp: re-read EDID on demand in get_modes when
+From: Gianfranco Mariotti <gianfranco.mariotti94@gmail.com>
+Date: Thu,  3 Dec 2026 00:46:38 +0100
+Subject: [PATCH 158/232] drm/msm/dp: re-read EDID on demand in get_modes when
  blob is missing
 
+When a DisplayPort connector is forced off (DRM_FORCE_OFF),
+drm_helper_probe_single_connector_modes() clears
+connector->edid_blob_ptr, and drm_edid_read_ddc() returns NULL if HPD
+plug runs while the connector is forced off.
+
+Since commit db6f98b9515f ("drm/msm/dp: remove cached drm_edid from
+panel"), msm_dp_display_get_modes() only calls
+drm_edid_connector_add_modes() on the existing edid_blob_ptr, so
+re-enabling detection without physically replugging the cable falls back
+to 640x480.
+
+Re-read EDID via drm_edid_read_ddc() in msm_dp_display_get_modes() when
+a sink is plugged in with a NULL edid_blob_ptr, and suppress the false
+"panel edid read failed" error log when connector->force is
+DRM_FORCE_OFF.
+
+Fixes: db6f98b9515f ("drm/msm/dp: remove cached drm_edid from panel")
+Signed-off-by: Gianfranco Mariotti <gianfranco.mariotti94@gmail.com>
 ---
  drivers/gpu/drm/msm/dp/dp_display.c | 19 +++++++++++++++++--
  1 file changed, 17 insertions(+), 2 deletions(-)

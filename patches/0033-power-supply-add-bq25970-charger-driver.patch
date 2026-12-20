@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Jianhua Lu <lujianhua000@gmail.com>
 Date: Wed, 18 Sep 2024 14:27:53 +0800
-Subject: [PATCH 033/204] power: supply: add bq25970 charger driver
+Subject: [PATCH 033/232] power: supply: add bq25970 charger driver
 
 (cherry picked from commit dc7c267acc544386b9cec26b0e250ed52099f99a)
 ---

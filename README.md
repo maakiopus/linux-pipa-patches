@@ -27,11 +27,13 @@ patch must match its intended context. The patches are also standard
 
 ## What is in the series
 
-There are 204 patches, exported in application order from the maintained
-`pipa/7.4-rc7` development branch:
+There are **232 patches**, exported in application order from the maintained
+`pipa/7.4-rc7` development branch.
 
-1. **Pipa SM8250 support (103 patches)** — Xiaomi Pad 6 panel, touchscreen,
-   USB/Type-C, charger, audio, cameras, sensors and DTS support.
+### By source
+
+1. **Pipa SM8250 support (103 patches, `0001`–`0103`)** — Xiaomi Pad 6 panel,
+   touchscreen, USB/Type-C, charger, audio, cameras, sensors and DTS support.
    Credit: [rmuxnet/linux](https://gitlab.com/rmuxnet/linux) `pipa/7.4-rc3`
    (`d0cd2c556f0b9d108b70c58f9b0951f859304aff`, 103 commits) by rmuxnet and
    contributors (Armandas Kvietkus, Arseniy Velikanov, vipoll, Luka Panio,
@@ -41,62 +43,452 @@ There are 204 patches, exported in application order from the maintained
 
 2. **PKGBUILDs-pipa local patches (4 patches)** — carried from the pipa
    packaging tree:
-   - `kbuild: optimize kernel and host tools with -O3` (originally imported
-     from the vipao dev branch into `linux-pipa-dev/0013-optimize_harder_O3.patch`)
-   - `arm64: dts: qcom: pipa: enlarge ramoops dmesg record` (Maaki)
-   - `Input: nt36xxx - Stop the panel follower callbacks at shutdown`
+   - `0104` `kbuild: optimize kernel and host tools with -O3` (originally
+     imported from the vipao dev branch into
+     `linux-pipa-dev/0013-optimize_harder_O3.patch`)
+   - `0105` `arm64: dts: qcom: pipa: enlarge ramoops dmesg record` (Maaki)
+   - `0106` `Input: nt36xxx - Stop the panel follower callbacks at shutdown`
      (Armandas Kvietkus)
-   - `arm64: dts: qcom: pipa: wire VBUS regulator to Type-C connector`
+   - `0204` `arm64: dts: qcom: pipa: wire VBUS regulator to Type-C connector`
      (Maaki; enables pm8150b_vbus for USB-C source/DisplayPort altmode)
 
-3. **Lemonades/SM8250 patches (97 patches)** — ported from
+3. **Lemonades/SM8250 patches (97 patches, `0107`–`0203`)** — ported from
    [divyam234/dotfiles](https://github.com/divyam234/dotfiles)
    `hosts/lemonades/kernel/patches`. That series is built on the Nura SM8250
    7.3.0 kernel (`gitlab.nura.eco/soc/qualcomm-sm8250/linux`, commit
    `b483ab5235518cada49a23867023f47ded7aae94`) and contains upstream work by
-   Dmitry Baryshkov, Roman Kuraev, Jean-Francois Bobier, bhunter and others.
-   Authors, subjects and sign-offs are preserved from the source patches;
-   individual commit messages note where a patch was context-rebased; some
-   notes still mention `v7.4-rc6` because the series was first ported onto
-   rc6 and then cleanly rebased onto `v7.4-rc7`. This includes (numbers below
-   are Lemonades source-series numbers, not exported patch numbers):
-   - DP multi-stream prep (`dp-mst-prep/12`–`19`; `01`–`10` are already
-     upstream in v7.4)
-   - IRQ HPD propagation (`hpd-irq-v8/01`–`05`, `07`–`09`)
-   - Qualcomm MSM DP MST v10 (`mst-v10/01`–`31`)
-   - local DP fixes (`0001`, `0003`–`0005`, `0009`, `0010`)
-   - Iris HFI Gen1 VPU fixes (decode VP8/MPEG1/MPEG2/10-bit, encode
+   Dmitry Baryshkov, Roman Kuraev, Jean-Francois Bobier, bhunter and others,
+   plus the following upstream-series imports:
+   - **msm-next DP fixes (`0107`–`0114`)**: `0107` = Dmitry Baryshkov,
+     `drm/msm/dp: don't take extra references on multiple plug events`
+     (also hpd-irq-v8/06); `0108`–`0110` = Jean-Francois Bobier (msm-next
+     commits `1356a1657b`, `ba77f0680e`, `d0fa875da6`); `0111`–`0112` =
+     Jesse Casco (msm-next `b8d3101f58`, `5719429301`); `0113` = Ian Rogers
+     (msm-next `6535de6c31`); `0114` = Burke Cates (msm-next `190629f1cd`).
+   - **IRQ_HPD propagation (`0115`–`0122`)**: hpd-irq-v8/01–05,07–09 by
+     Dmitry Baryshkov (the missing 06 is `0107`), upstream mbox
+     `20261024-hpd-irq-events-v8-0-6ee949e7a384@oss.qualcomm.com`.
+   - **Qualcomm MSM DP MST v10 (`0123`–`0153`)**: 31 patches by Yongxing Mou,
+     upstream post `20261208-msm-dp-mst-v10-0-22c4606f51ac@oss.qualcomm.com`.
+   - **DP hotplug/link/PHY fixes (`0154`–`0159`)**: subset (v3 01,03,04,05,
+     09,10) of Gianfranco Mariotti's series
+     `20261202234640.9379-1-gianfranco.mariotti94@gmail.com`.
+   - **Iris HFI Gen1 VPU fixes**: `0160`–`0176`, `0191`, `0194`–`0196`,
+     `0201`–`0202` (decode VP8/MPEG1/MPEG2/10-bit, encode
      VP8/NV21/10-bit/P010/QC10C, VP9 SM8250 session handling, display-delay
-     controls, buffer sizing, VPU clock boost)
-   - USB Type-C/DisplayPort/PHY fixes (`0033`–`0039`, `0048`, `0054`, `0055`)
-   - DSI/DPU fixes (`0040`–`0046`, `0049`, `0064`)
-   - `0061` IOMMU IOVA alignment workaround and `0056` dispcc PLL1 retuning fix
+     controls, buffer sizing, VPU clock boost).
+   - **USB Type-C/DisplayPort/PHY fixes**: `0177`–`0183`, `0192`,
+     `0197`–`0198`.
+   - **DSI/DPU fixes**: `0184`–`0190`, `0193`, `0199`–`0200`, `0203`.
+   - **local DP/Type-C fixes**: `0197`–`0198` (Type-C altmode/DP probe fixes).
+
+   Individual commit messages note context rebases; some note `v7.4-rc6`
+   because the series was first ported onto rc6 and then cleanly rebased
+   onto `v7.4-rc7`.
+
+4. **Pocknix SM8250 fixes (9 patches, `0205`–`0213`)** — imported from
+   [`shuuri-labs/pocknix-os`](https://github.com/shuuri-labs/pocknix-os)
+   `kernel/sm8250/patches`:
+
+   | Patch | Pocknix path | Author / source | Purpose |
+   |---|---|---|---|
+   | `0205` | `30-sm8250/0102` | spycat88 | PM8150 RTC nvmem offset in SDAM2 (`rtc_offset@bc`) so `rtc-pm8xxx` keeps wall-clock time across boots |
+   | `0206` | `30-sm8250/1084` | shuuri-labs | `qcom_fg`: report `CHARGE_FULL` and `CHARGE_NOW` for UPower runtime/energy |
+   | `0207` | `30-sm8250/1085` | shuuri-labs | `qcom_pm8150b_charger`: report `ONLINE` as 0/1 |
+   | `0208` | `30-sm8250/1070` | xenocideend | `qcom_pm8150b_charger`: fix wakeirq leak on remove (devm) |
+   | `0209` | `30-sm8250/1120` | shuuri-labs | `qcom-pmic-typec`: recheck CC/VBUS on resume (unplug during s2idle) |
+   | `0210` | `30-sm8250/1097` | transentient | `camcc-sm8250`: keep GDSC clock on without framework XO vote |
+   | `0211` | `30-sm8250/1098` | transentient | `dsi/phy`: release AHB clock prepare in runtime suspend (XO vote) |
+   | `0212` | `30-sm8250/1150` | Ondřej Herman | `sm8250-lpass-lpi` pinctrl: force runtime suspend across system sleep |
+   | `0213` | `20-version/0015` | sunshineinabox | `dpu`: correct SM8250 linear danger LUT |
+
+5. **Pocknix common fixes (19 patches, `0214`–`0232`)** — selected from
+   [`kernel/common/patches`](https://github.com/shuuri-labs/pocknix-os/tree/main/kernel/common/patches);
+   source notes below are from pocknix `PATCHES.md`:
+
+   | Patch | Pocknix ID | Author / source | Purpose |
+   |---|---|---|---|
+   | `0214` | `1001` | jaewun | UFS qcom: balance IRQ disable depth on host_reset error exits |
+   | `0215` | `1008` | jaewun | UFS qcom: disable HW auto-hibern8 when SW clk-gating hibern8 is used |
+   | `0216` | `1010` | jaewun | UFS qcom: keep M-PHY powered across hibern8 parking on `no_phy_retention` |
+   | `0217` | `1054` | armada 0522 | PCI host-common: only endpoints veto D3cold (s2idle power-down) |
+   | `0218` | `1076` | gennro (kettlelinux 1350 / armada 0620) | a6xx: HFI IRQ clears only the CM3 fault bit |
+   | `0219` | `1077` | gennro (kettlelinux 1351 / armada 0621) | a6xx: bound GMU wait for fault devcoredump (2 s) |
+   | `0220` | `1078` | armada 0622 | a6xx: mask HFI IRQ before booting the GMU |
+   | `0221` | `1080` | pocknix (ours) | `pm8941-pwrkey`: drop wake press/release within 1 s of resume |
+   | `0222` | `1099` | armada 0569 | `smp2p`: reset inbound state only on detected remote restart |
+   | `0223` | `1108` | armada 0564 (PR #759); rebased | `soundwire/qcom`: force runtime suspend across system sleep (clock-stop buses only) |
+   | `0224` | `1110` | virtudude (armada 0510) | qcom ICE: unwind clocks on resume failure |
+   | `0225` | `1135` | Neil Armstrong (Linaro; Valve a1190a326d84) | `qcom-cpufreq-hw`: set suspend frequency |
+   | `0226` | `1140` | Ajay Kumar Nandam, LKML 2026-09-28 | LPASS RX macro: manage clocks in runtime PM |
+   | `0227` | `1141` | Ajay Kumar Nandam, LKML 2026-09-28 | LPASS TX macro: manage clocks in runtime PM |
+   | `0228` | `1142` | Ajay Kumar Nandam, LKML 2026-09-28; rebased | LPASS VA macro: manage clocks in runtime PM (keeps `0057` retry loop) |
+   | `0229` | `1143` | Ajay Kumar Nandam, LKML 2026-09-28 | LPASS WSA macro: manage clocks in runtime PM |
+   | `0230` | `1144` | Ajay Kumar Nandam, LKML 2026-09-28 | LPASS macros: drop `PM_CLK` dependency |
+   | `0231` | `1146` | pocknix (ours; Ondřej Herman) | `q6afe`: handle LPASS core HW devote response synchronously |
+   | `0232` | `1147` | pocknix (ours; Ondřej Herman); rebased | `dwc3-qcom-legacy`: skip system resume when already runtime suspended |
+
+   Already present in v7.4-rc7 or skipped from pocknix common: `1016`–`1018`,
+   `1029`, `1101`–`1106`, `1131`–`1133`, `1145`, `1187`–`1193` (already in base),
+   plus board-only/sm8550/ath12k/fan/FEX patches.
 
 The pipa stack also carries rmuxnet's kernel-tree `build.sh` helper (patch
 `0089` in this export) unchanged from the source branch.
 
-### Attribution notes
+## Scope filters and functional categories
+
+Every patch is assigned one **scope** and one **functional area**:
+
+- **Pipa-specific** — board/device wiring, pipa-exclusive hardware drivers
+  (NT36532 panel, NT36xxx touch/pen, Nanosic keyboard, Awinic AMPS, bq25970 /
+  NU1665 chargers), pipa DTS/config quirks and local build helpers.
+- **SM8250/chipset-specific** — Qualcomm SoC/PMIC/driver changes shared with
+  other SM8250-class devices (MSM DP/DPU/DSI, Adreno/a6xx, LPASS/WCD, Iris
+  video codec, QCOM UFS/ICE/PCIe/PHY, SM8250 DPU catalog).
+- **Mainline/generic** — subsystem/core or generic driver changes not tied to
+  pipa or SM8250-specific registers (DRM connector/bridge core, USB Type-C/DP
+  altmode/TCPM, generic sensor drivers, PCI host-common, generic build).
+
+| Scope | Patches |
+|---|---:|
+| Pipa-specific | 82 |
+| SM8250/chipset-specific | 134 |
+| Mainline/generic | 16 |
+
+<details>
+<summary><b>Pipa-specific patch numbers</b></summary>
+
+0002–0024, 0026, 0027, 0032–0036, 0039–0045, 0047, 0049, 0050, 0052–0055, 0059–0081, 0084, 0086, 0089–0091, 0093, 0095, 0097, 0099, 0101–0103, 0105, 0106, 0204
+
+</details>
+
+<details>
+<summary><b>SM8250/chipset-specific patch numbers</b></summary>
+
+0001, 0025, 0028–0031, 0037, 0038, 0051, 0056–0058, 0082, 0083, 0085, 0087, 0088, 0092, 0094, 0098, 0100, 0107–0114, 0120, 0121, 0123–0140, 0143–0191, 0193–0196, 0199–0203, 0205–0216, 0218–0232
+
+</details>
+
+<details>
+<summary><b>Mainline/generic patch numbers</b></summary>
+
+0046, 0048, 0096, 0104, 0115–0119, 0122, 0141, 0142, 0192, 0197, 0198, 0217
+
+</details>
+
+### Category × scope counts
+
+| Functional area | Pipa | Chipset | Mainline | Total |
+|---|---:|---:|---:|---:|
+| Display: panel, DSI & DPU | 7 | 13 | 0 | 20 |
+| Touchscreen, pen & panel follower | 13 | 0 | 0 | 13 |
+| Input: keyboard, touchpad, hall & power key | 20 | 1 | 0 | 21 |
+| Audio: speakers, mics, LPASS & DP audio | 5 | 12 | 0 | 17 |
+| Power: battery, chargers, PMIC & RTC | 14 | 13 | 0 | 27 |
+| USB-C, Type-C & USB PHY | 2 | 9 | 4 | 15 |
+| Wi-Fi & Bluetooth | 1 | 1 | 0 | 2 |
+| Cameras & flashlight | 3 | 0 | 2 | 5 |
+| DisplayPort: MST, HPD & link | 0 | 45 | 8 | 53 |
+| Video codec: Iris & Venus | 0 | 24 | 0 | 24 |
+| CPU, GPU, IOMMU, clocks & perf | 3 | 9 | 0 | 12 |
+| UFS, storage & ICE | 0 | 4 | 0 | 4 |
+| Suspend & platform PM | 0 | 1 | 1 | 2 |
+| Build, config, compat & scripts | 14 | 2 | 1 | 17 |
+
+### Pipa-specific (82 patches)
+
+- **Display: panel, DSI & DPU (7)**: 0002–0007, 0097
+- **Touchscreen, pen & panel follower (13)**: 0011, 0012, 0014–0022, 0101, 0106
+- **Input: keyboard, touchpad, hall & power key (20)**: 0044, 0045, 0052, 0062–0078
+- **Audio: speakers, mics, LPASS & DP audio (5)**: 0053–0055, 0059, 0086
+- **Power: battery, chargers, PMIC & RTC (14)**: 0032–0035, 0039–0043, 0060, 0061, 0084, 0095, 0102
+- **USB-C, Type-C & USB PHY (2)**: 0023, 0204
+- **Wi-Fi & Bluetooth (1)**: 0026
+- **Cameras & flashlight (3)**: 0047, 0049, 0090
+- **CPU, GPU, IOMMU, clocks & perf (3)**: 0050, 0091, 0103
+- **Build, config, compat & scripts (14)**: 0008–0010, 0013, 0024, 0027, 0036, 0079–0081, 0089, 0093, 0099, 0105
+
+### SM8250/chipset-specific (134 patches)
+
+- **Display: panel, DSI & DPU (13)**: 0001, 0100, 0184–0190, 0193, 0199, 0211, 0213
+- **Input: keyboard, touchpad, hall & power key (1)**: 0221
+- **Audio: speakers, mics, LPASS & DP audio (12)**: 0057, 0058, 0087, 0098, 0212, 0223, 0226–0231
+- **Power: battery, chargers, PMIC & RTC (13)**: 0028–0031, 0037, 0038, 0056, 0092, 0094, 0205–0208
+- **USB-C, Type-C & USB PHY (9)**: 0177–0183, 0209, 0232
+- **Wi-Fi & Bluetooth (1)**: 0025
+- **DisplayPort: MST, HPD & link (45)**: 0107–0114, 0120, 0121, 0123–0140, 0143–0159
+- **Video codec: Iris & Venus (24)**: 0088, 0160–0176, 0191, 0194–0196, 0201, 0202
+- **CPU, GPU, IOMMU, clocks & perf (9)**: 0051, 0085, 0200, 0203, 0210, 0218–0220, 0225
+- **UFS, storage & ICE (4)**: 0214–0216, 0224
+- **Suspend & platform PM (1)**: 0222
+- **Build, config, compat & scripts (2)**: 0082, 0083
+
+### Mainline/generic (16 patches)
+
+- **USB-C, Type-C & USB PHY (4)**: 0048, 0192, 0197, 0198
+- **Cameras & flashlight (2)**: 0046, 0096
+- **DisplayPort: MST, HPD & link (8)**: 0115–0119, 0122, 0141, 0142
+- **Suspend & platform PM (1)**: 0217
+- **Build, config, compat & scripts (1)**: 0104
+
+## Attribution notes
 
 Real authors and sign-offs are preserved where the source patches had them.
-The Lemonades export used placeholder identities for some patches; these
-are preserved rather than reassigned:
+Upstream attribution was restored in the patch headers for `0107`–`0159`:
+see the msm-next commit hashes and upstream mailing-list series links in the
+Lemonades section above. `0198` now uses Jean-Francois Bobier's upstream
+email. Remaining placeholder identities from source exports are:
 
-- `test <test@local>`: exported patches `0107`–`0159` and `0197`
-  (`dp-mst-prep`, `hpd-irq-v8`, `mst-v10` and the local Lemonades DP/Type-C
-  fixes) — credit: divyam234/dotfiles `hosts/lemonades/kernel/patches` and
-  the Nura SM8250 stack.
-- `bhunter <bhunter@local>`: exported patch `0202` — credit: divyam234/dotfiles
+- `test <test@local>`: patch `0197` only (`typec: complete mux before
+  reporting HPD`; Lemonades export, no upstream source located).
+- `bhunter <bhunter@local>`: patch `0202` — credit: divyam234/dotfiles
   `hosts/lemonades/kernel/patches`.
-- `patch-port <patch-port@local>`: exported patch `0104` (the `-O3` patch
-  carried from `PKGBUILDs-pipa/linux-pipa-dev/0013-optimize_harder_O3.patch`,
-  originally imported from the vipao dev branch); the export synthesized
-  this placeholder when creating the rebased patch.
-- Missing `From:` in the source patches resulted in exported
-  `From: unknown <unknown@localhost>` for `0193`, `0199`, `0200`, `0201`,
-  `0203`, and `From: Jean-Francois Bobier <unknown@localhost>` for `0198`
-  (source `0055`, which had a name but no email). Their provenance is the
-  Lemonades patch set linked above; original author names are preserved in
-  the commit bodies where available.
+- `patch-port <patch-port@local>`: patch `0104` (`-O3` carried from
+  `PKGBUILDs-pipa/linux-pipa-dev/0013-optimize_harder_O3.patch`, originally
+  imported from the vipao dev branch).
+- `unknown <unknown@localhost>`: patches `0193`, `0199`, `0200`, `0201`,
+  `0203` — provenance: Lemonades patch set; original author names are
+  preserved in commit bodies where available.
+- `Armada <noreply@armada.local>` on `0217`, `0220`, `0222`, `0223` are the
+  source pocknix/armada labels; upstream source IDs are recorded in the
+  Pocknix common table above.
 
 All patch contents retain their original licenses (GPL-2.0 for kernel code,
 unless a patch says otherwise).
+
+## Patch index
+
+| # | Subject | Scope | Area | Author |
+|---|---|---|---|---|
+| `0001` | drm/msm/dsi: change sync mode to sync on DSI0 rather than DSI1 | chipset | Display | Dmitry Baryshkov <dmitry.baryshkov@linaro.org> |
+| `0002` | drm: panel: Add support for novatek nt36532 panel | pipa | Display | Arseniy Velikanov <me@adomerle.pw> |
+| `0003` | drm: panel: nt36532: Add support for pipa-csot panel | pipa | Display | Luka Panio <lukapanio@gmail.com> |
+| `0004` | drm: panel: nt36532: hack, get suspend working | pipa | Display | Luka Panio <lukapanio@gmail.com> |
+| `0005` | drm: panel: nt36532: Drop DCS backlight | pipa | Display | Arseniy Velikanov <me@adomerle.pw> |
+| `0006` | arm64: qcom: sm8250-xiaomi-pipa: Add nt36532 panel | pipa | Display | Arseniy Velikanov <me@adomerle.pw> |
+| `0007` | pipa: HACK: hardcode csot | pipa | Display | Luka Panio <lukapanio@gmail.com> |
+| `0008` | arm64: configs: Add sm8250 config fragment | pipa | Build/config | Arseniy Velikanov <me@adomerle.pw> |
+| `0009` | arm64: configs: sm8250: Update config | pipa | Build/config | Arseniy Velikanov <me@adomerle.pw> |
+| `0010` | arm64: configs: sm8250: Panel NT36532 as module | pipa | Build/config | Arseniy Velikanov <me@adomerle.pw> |
+| `0011` | drivers: touchscreen: nt36532: Import driver | pipa | Touch/pen | Arseniy Velikanov <me@adomerle.pw> |
+| `0012` | arm64: dts: qcom: sm8250-xiaomi-pipa: Add touchscreen | pipa | Touch/pen | Arseniy Velikanov <me@adomerle.pw> |
+| `0013` | arm64: configs: sm8250: Enable nt36532 touchscreen | pipa | Build/config | Arseniy Velikanov <me@adomerle.pw> |
+| `0014` | input: nt36xxx: Enable pen support | pipa | Touch/pen | Arseniy Velikanov <me@adomerle.pw> |
+| `0015` | nt36xxx: add pen input resolution | pipa | Touch/pen | Nicola Guerrera <guerrera.nicola@gmail.com> |
+| `0016` | nt36xxx: fix pen max/min calculation | pipa | Touch/pen | Luka Panio <lukapanio@gmail.com> |
+| `0017` | nt36xxx: add drm_follower | pipa | Touch/pen | Arseniy Velikanov <me@adomerle.pw> |
+| `0018` | arm64: dts: qcom: sm8250-xiaomi-pipa: Add panel follower | pipa | Touch/pen | Arseniy Velikanov <me@adomerle.pw> |
+| `0019` | nt36xxx: HACK: use panel to determine ts vendor | pipa | Touch/pen | Arseniy Velikanov <me@adomerle.pw> |
+| `0020` | nt36xxx: get display_maker only on 1st prepare | pipa | Touch/pen | Arseniy Velikanov <me@adomerle.pw> |
+| `0021` | nt36532: use unified init seq and don't hardcode csot | pipa | Touch/pen | Arseniy Velikanov <me@adomerle.pw> |
+| `0022` | nt36xxx: fix module loading | pipa | Touch/pen | vipoll <vipollmail@gmail.com> |
+| `0023` | arm64: sm8250-xiaomi-pipa: USB Role-switching | pipa | USB-C | Arseniy Velikanov <me@adomerle.pw> |
+| `0024` | arm64: configs: sm8250: Enable typec | pipa | Build/config | Arseniy Velikanov <me@adomerle.pw> |
+| `0025` | power: sequencing: qcom-wcn: add vddasd | chipset | Wi-Fi/BT | vipoll <vipollmail@gmail.com> |
+| `0026` | arm64: qcom: sm8250-xiaomi-pipa: WiFi && Bluetooth | pipa | Wi-Fi/BT | Arseniy Velikanov <me@adomerle.pw> |
+| `0027` | arm64: configs: sm8250: Enable WLAN & Bluetooth | pipa | Build/config | Arseniy Velikanov <me@adomerle.pw> |
+| `0028` | power: supply: Add driver for Qualcomm PMIC fuel gauge | chipset | Power/RTC | Joel Selvaraj <jo@jsfamily.in> |
+| `0029` | power: qcom_fg: Add initial pm8150b support | chipset | Power/RTC | map220v <map220v300@gmail.com> |
+| `0030` | qcom_fg: Fix compilation in 6.11 | chipset | Power/RTC | map220v <map220v300@gmail.com> |
+| `0031` | arm64: dts: qcom: pm8150b: Add fuel gauge | chipset | Power/RTC | map220v <map220v300@gmail.com> |
+| `0032` | pipa: Use pm8150b fg | pipa | Power/RTC | Luka Panio <lukapanio@gmail.com> |
+| `0033` | power: supply: add bq25970 charger driver | pipa | Power/RTC | Jianhua Lu <lujianhua000@gmail.com> |
+| `0034` | arm64: dts: qcom: sm8250-xiaomi-pipa: add bq2597x charger | pipa | Power/RTC | Luka Panio <lukapanio@gmail.com> |
+| `0035` | arm64: dts: qcom: sm8250-xiaomi-pipa: USB PD negotiation | pipa | Power/RTC | Arseniy Velikanov <me@adomerle.pw> |
+| `0036` | sm8250.config: adjust config | pipa | Build/config | Arseniy Velikanov <me@adomerle.pw> |
+| `0037` | power: supply: Driver for Qualcomm SMB5 | chipset | Power/RTC | Teguh Sobirin <teguh@sobir.in> |
+| `0038` | arm64: dts: qcom: pm8150b: Add a charger | chipset | Power/RTC | Teguh Sobirin <teguh@sobir.in> |
+| `0039` | pipa: enable charger, use "dual" power role | pipa | Power/RTC | Luka Panio <lukapanio@gmail.com> |
+| `0040` | pm8150b: HACK: Treat all ports as DCP | pipa | Power/RTC | Luka Panio <lukapanio@gmail.com> |
+| `0041` | nu1665: import | pipa | Power/RTC | Luka Panio <lukapanio@gmail.com> |
+| `0042` | nu1665: Clean up, update for 6.12 | pipa | Power/RTC | Luka Panio <lukapanio@gmail.com> |
+| `0043` | pipa: Enable nuvolta rx1665 | pipa | Power/RTC | Luka Panio <lukapanio@gmail.com> |
+| `0044` | input: keyboard: Add nanosic_803 driver | pipa | Input | Luka Panio <lukapanio@gmail.com> |
+| `0045` | pipa: Enable nanosic_803 | pipa | Input | Luka Panio <lukapanio@gmail.com> |
+| `0046` | drivers: media: ov13b10: Add dts support | mainline | Cameras | Danila Tikhonov <danila@jiaxyga.com> |
+| `0047` | pipa: add rear camera | pipa | Cameras | vipoll <vipollmail@gmail.com> |
+| `0048` | usb: typec: fsa4480: Add chip id read retry loop | mainline | USB-C | Victor Paul <vipoll@mainlining.org> |
+| `0049` | dts: sm8250-xiaomi-pipa: enable flashlight | pipa | Cameras | vipoll <vipollmail@gmail.com> |
+| `0050` | pipa: Add SD870 additional CPU7 frequency | pipa | CPU/GPU/clocks | Arseniy Velikanov <me@adomerle.pw> |
+| `0051` | HACK: arm64: dts: qcom: sm8250: disable qcrypto | chipset | CPU/GPU/clocks | vipoll <vipollmail@gmail.com> |
+| `0052` | dts: pipa: add hall sensor | pipa | Input | vipoll <vipollmail@gmail.com> |
+| `0053` | aw88261: support xiaomi-pipa | pipa | Audio | domin746826 <ominek.pl91@gmail.com> |
+| `0054` | sound/sm8250: audio support for xiaomi-pipa | pipa | Audio | domin746826 <ominek.pl91@gmail.com> |
+| `0055` | arm64: dts: qcom: sm8250-xiaomi-pipa: Add sound | pipa | Audio | Arseniy Velikanov <me@adomerle.pw> |
+| `0056` | power: supply: qcom_fg: invert charging current | chipset | Power/RTC | Casey Connolly <casey.connolly@linaro.org> |
+| `0057` | ASoC: codecs: lpass-va-macro: Add retry loop for enabling VA macro clock | chipset | Audio | domin746826 <ominek.pl91@gmail.com> |
+| `0058` | pinctrl: qcom: lpass-lpi: Add retry loop for enabling clocks | chipset | Audio | domin746826 <ominek.pl91@gmail.com> |
+| `0059` | arm64: dts: sm8250-xiaomi-pipa: Add WCD9380 microphones | pipa | Audio | domin746826 <ominek.pl91@gmail.com> |
+| `0060` | arm64: dts: sm8250-xiaomi-pipa: Fix charging status reporting | pipa | Power/RTC | Arseniy Velikanov <me@adomerle.pw> |
+| `0061` | arm64: dts: sm8250-xiaomi-pipa: Allow 5v3A charging | pipa | Power/RTC | Arseniy Velikanov <me@adomerle.pw> |
+| `0062` | nanosic_803: fix formatting | pipa | Input | vipoll <vipollmail@gmail.com> |
+| `0063` | nanosic_803: fix typos | pipa | Input | vipoll <vipollmail@gmail.com> |
+| `0064` | nanosic_803: handle_modifiers -> nanosic_handle_modifiers (rename) | pipa | Input | vipoll <vipollmail@gmail.com> |
+| `0065` | nanosic_803: add _remove() | pipa | Input | vipoll <vipollmail@gmail.com> |
+| `0066` | nanosic_803: _wakeup(): disable 1.8V regulator if failed to enable 3.3V | pipa | Input | vipoll <vipollmail@gmail.com> |
+| `0067` | nanosic_803: disable regulators on probe fail | pipa | Input | vipoll <vipollmail@gmail.com> |
+| `0068` | nanosic_803: invert sleep&reset gpio, refactor wakeup | pipa | Input | vipoll <vipollmail@gmail.com> |
+| `0069` | arm64: dts: sm8250-xiaomi-pipa: nanosic: invert sleep&reset, use constants instead of hardcoded values | pipa | Input | vipoll <vipollmail@gmail.com> |
+| `0070` | arm64: dts: sm8250-xiaomi-pipa: add nanosic pinctrl | pipa | Input | vipoll <vipollmail@gmail.com> |
+| `0071` | nanosic_803: refactor keyboard/touchpad registering and unregistering | pipa | Input | vipoll <vipollmail@gmail.com> |
+| `0072` | nanosic_803: refactor (simplify i2c), print messages ascii | pipa | Input | vipoll <vipollmail@gmail.com> |
+| `0073` | nanosic_803: add debugfs (send_command, sleep_pin) | pipa | Input | vipoll <vipollmail@gmail.com> |
+| `0074` | nanosic_803: print info about commands, refactor repeating code (message sending) | pipa | Input | vipoll <vipollmail@gmail.com> |
+| `0075` | nanosic_803: second layer layout (caps lock as fn) | pipa | Input | vipoll <vipollmail@gmail.com> |
+| `0076` | nanosic_803: add second layer status LED indication | pipa | Input | vipoll <vipollmail@gmail.com> |
+| `0077` | nanosic_803: remove unused constant | pipa | Input | vipoll <vipollmail@gmail.com> |
+| `0078` | input: keyboard: nanosic_803: add touchpad button event | pipa | Input | Seyed Danial Movahed <Movaheddanial@gmail.com> |
+| `0079` | drm: panel: panel-novatek-nt35632: Fix compilation in linux-next | pipa | Build/config | Arseniy Velikanov <me@adomerle.pw> |
+| `0080` | nanosic_803: Fix compilation in linux-next | pipa | Build/config | Arseniy Velikanov <me@adomerle.pw> |
+| `0081` | bq25970: Fix compilation in linux-next | pipa | Build/config | Arseniy Velikanov <me@adomerle.pw> |
+| `0082` | pm8150b_charger: Fix compilation in linux-next | chipset | Build/config | Arseniy Velikanov <me@adomerle.pw> |
+| `0083` | qcom_fg: Fix compilation in linux-next | chipset | Build/config | Arseniy Velikanov <me@adomerle.pw> |
+| `0084` | power: supply: bq25970: drop unneeded debug | pipa | Power/RTC | Arseniy Velikanov <me@adomerle.pw> |
+| `0085` | arm64: dts: qcom: sm8250: optimize GPU OPP table | chipset | CPU/GPU/clocks | rmuxnet <armandas.kvietkus@proton.me> |
+| `0086` | ASoC: aw88261: restore Pipa codec quirks | pipa | Audio | rmuxnet <armandas.kvietkus@proton.me> |
+| `0087` | drm/msm+ASoC: fix DisplayPort audio startup sequencing | chipset | Audio | rmuxnet <armandas.kvietkus@proton.me> |
+| `0088` | media: venus: add SM8250 secure CP layout | chipset | Video codec | rmuxnet <armandas.kvietkus@proton.me> |
+| `0089` | scripts: add pipa build helper and fix deploy flow | pipa | Build/config | Armandas Kvietkus <armandas.kvietkus@proton.me> |
+| `0090` | arm64: dts: qcom: pipa: add front camera (hi846) | pipa | Cameras | rmuxnet <armandas.kvietkus@proton.me> |
+| `0091` | arm64: dts: qcom: pipa: cap prime CPU frequency | pipa | CPU/GPU/clocks | rmuxnet <armandas.kvietkus@proton.me> |
+| `0092` | power: supply: qcom_fg: fix battery stuck at 1% | chipset | Power/RTC | rmuxnet <armandas.kvietkus@proton.me> |
+| `0093` | pipa: fix API compat issues for linux 7.1 | pipa | Build/config | rmuxnet <armandas.kvietkus@proton.me> |
+| `0094` | power: supply: qcom_pm8150b_charger: set fast charge current | chipset | Power/RTC | Armandas Kvietkus <armandas.kvietkus@proton.me> |
+| `0095` | power: supply: add input_suspend bypass support | pipa | Power/RTC | rmuxnet <armandas.kvietkus@proton.me> |
+| `0096` | media: i2c: hi846: Fix stream startup and reset timing | mainline | Cameras | Armandas Kvietkus <armandas.kvietkus@proton.me> |
+| `0097` | drm/panel: nt36532-pipa: Port to devm_drm_panel_alloc and DSC slice flag | pipa | Display | Armandas Kvietkus <armandas.kvietkus@proton.me> |
+| `0098` | drm/msm/dp: Use plugged state for audio startup wait | chipset | Audio | Armandas Kvietkus <armandas.kvietkus@proton.me> |
+| `0099` | arm64: configs: sm8250: Use pipa NT36532 panel symbol | pipa | Build/config | Armandas Kvietkus <armandas.kvietkus@proton.me> |
+| `0100` | drm/msm/dsi: Restore bonded mode PLL init for pipa dual-DSI | chipset | Display | Armandas Kvietkus <armandas.kvietkus@proton.me> |
+| `0101` | Input: nt36xxx: Pass WQ_PERCPU to the ESD check workqueue | pipa | Touch/pen | Armandas Kvietkus <armandas.kvietkus@proton.me> |
+| `0102` | power: supply: nu1665: Drop IRQF_ONESHOT from the non-threaded IRQ | pipa | Power/RTC | Armandas Kvietkus <armandas.kvietkus@proton.me> |
+| `0103` | arm64: dts: qcom: pipa: Restore the 3187.2 MHz prime CPU OPP | pipa | CPU/GPU/clocks | Armandas Kvietkus <armandas.kvietkus@proton.me> |
+| `0104` | kbuild: optimize kernel and host tools with -O3 | mainline | Build/config | patch-port <patch-port@local> |
+| `0105` | arm64: dts: qcom: pipa: enlarge ramoops dmesg record | pipa | Build/config | Maaki <maaki@duck.com> |
+| `0106` | Input: nt36xxx - Stop the panel follower callbacks at shutdown | pipa | Touch/pen | Armandas Kvietkus <armandas.kvietkus@proton.me> |
+| `0107` | drm/msm/dp: don't take extra references on multiple plug events | chipset | DisplayPort | Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com> |
+| `0108` | drm/msm/dp: don't gate link-training fallback on the controller's HPD block | chipset | DisplayPort | Jean-Francois Bobier <jean-francois.bobier@laposte.net> |
+| `0109` | drm/msm/dp: don't log an expected link-training fallback as errors | chipset | DisplayPort | Jean-Francois Bobier <jean-francois.bobier@laposte.net> |
+| `0110` | drm/msm/dp: validate modes against the trained link, not the sink's claim | chipset | DisplayPort | Jean-Francois Bobier <jean-francois.bobier@laposte.net> |
+| `0111` | drm/msm/dp: carry the eDP rate-set selection into the link parameters | chipset | DisplayPort | Jesse Casco <jesse.casco@gmail.com> |
+| `0112` | drm/msm/dp: stop the rate-set fallback at the lowest table entry | chipset | DisplayPort | Jesse Casco <jesse.casco@gmail.com> |
+| `0113` | drm/msm/dp: Return MODE_ERROR in dp_display and drop dead eDP check | chipset | DisplayPort | Ian Rogers <irogers@google.com> |
+| `0114` | drm/msm/dp: skip the link teardown after a failed enable | chipset | DisplayPort | Burke Cates <burke.cates@gmail.com> |
+| `0115` | drm/connector: report out-of-band IRQ_HPD events | mainline | DisplayPort | Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com> |
+| `0116` | drm/connector: pass down IRQ_HPD to the drivers | mainline | DisplayPort | Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com> |
+| `0117` | drm/bridge: pass down IRQ_HPD to the drivers | mainline | DisplayPort | Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com> |
+| `0118` | drm/bridge: pass extra events to the HPD callback | mainline | DisplayPort | Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com> |
+| `0119` | drm/bridge: aux-hpd: let drivers pass IRQ_HPD events | mainline | DisplayPort | Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com> |
+| `0120` | drm/msm/dp: handle the IRQ_HPD events reported by USB-C | chipset | DisplayPort | Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com> |
+| `0121` | soc: qcom: pmic-glink-altmode: pass down HPD_IRQ events | chipset | DisplayPort | Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com> |
+| `0122` | usb: typec: ucsi: huawei-gaokun: pass down HPD_IRQ events | mainline | DisplayPort | Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com> |
+| `0123` | drm/msm/dp: skip sink requests while the mainlink clocks are off | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0124` | drm/msm/dp: add support to send ACT packets for MST | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0125` | drm/msm/dp: add support to enable MST in mainlink control | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0126` | drm/msm/dp: no need to update tu calculation for mst | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0127` | drm/msm/dp: always program MST_FIFO_CONSTANT_FILL for MST use cases | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0128` | drm/msm/dp: add support for sending VCPF packets in DP controller | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0129` | drm/msm/dp: add support for MST channel slot allocation | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0130` | drm/msm/dp: replace power_on with active_stream_mask | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0131` | drm/msm/dp: factor out _helper variants of bridge ops accepting a panel | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0132` | drm/msm/dp: add link_ready to manage link-level operations | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0133` | drm/msm/dp: add msm_dp_display_get_panel() to initialize DP panel | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0134` | drm/msm/dp: introduce dp_mst_drm module | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0135` | drm/msm/dp: add MST connector creation and topology callbacks | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0136` | drm/msm/dpu: pass msm_display_info to dpu_encoder_get_intf() | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0137` | drm/msm/dpu: use stream_id to select MST interfaces | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0138` | drm/msm/dpu: add per-stream MST encoders | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0139` | drm/msm/dp: move link capabilities to dp_link | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0140` | drm/msm/dp: add atomic stream handling for MST | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0141` | drm/bridge_connector: suppress hotplug for IRQ_HPD without status changes | mainline | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0142` | drm/bridge_connector: avoid detect-based HPD notifications for DisplayPort | mainline | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0143` | drm/msm/dp: add HPD callback for dp MST | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0144` | drm/msm/dp: wire MST helpers into atomic check and commit paths | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0145` | drm/msm/dp: mark the SST bridge disconnected when mst is active | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0146` | drm/msm/dp: enable MST on capable sinks | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0147` | drm/msm/dp: mark the SST bridge disconnected when an MST-capable sink is present | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0148` | drm/msm/dp: wake threaded handler for HPD IRQs | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0149` | drm/msm/dp: ignore IRQ HPD latched together with an unplug | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0150` | drm/msm/dp: select MST stream bpp during atomic check | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0151` | soc: qcom: pmic-glink-altmode: skip retimer reset on DP IRQ | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0152` | drm/msm/dp: suspend and resume the MST topology across system sleep | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0153` | drm/msm/dp: don't forward PLL_UNLOCK_DET to the AUX interrupt handler | chipset | DisplayPort | Yongxing Mou <yongxing.mou@oss.qualcomm.com> |
+| `0154` | drm/msm/dp: configure voltage swing and pre-emphasis for all active lanes | chipset | DisplayPort | Gianfranco Mariotti <gianfranco.mariotti94@gmail.com> |
+| `0155` | drm/msm/dp: keep training pattern active until stream video is ready | chipset | DisplayPort | Gianfranco Mariotti <gianfranco.mariotti94@gmail.com> |
+| `0156` | drm/msm/dp: reinit video_comp and guard stream state on link maintenance | chipset | DisplayPort | Gianfranco Mariotti <gianfranco.mariotti94@gmail.com> |
+| `0157` | drm/msm/dp: avoid synchronous runtime PM put from HPD IRQ thread | chipset | DisplayPort | Gianfranco Mariotti <gianfranco.mariotti94@gmail.com> |
+| `0158` | drm/msm/dp: re-read EDID on demand in get_modes when blob is missing | chipset | DisplayPort | Gianfranco Mariotti <gianfranco.mariotti94@gmail.com> |
+| `0159` | drm/msm/dp: guard internal HPD state checks when external HPD is used | chipset | DisplayPort | Gianfranco Mariotti <gianfranco.mariotti94@gmail.com> |
+| `0160` | media: iris: apply the capture buffer minimum in queue_setup | chipset | Video codec | Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com> |
+| `0161` | media: iris: translate Gen1 profile/level to HFI enumerants | chipset | Video codec | Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com> |
+| `0162` | media: iris: default the Gen1 encoder level to a usable value | chipset | Video codec | Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com> |
+| `0163` | media: iris: size QC08C buffers to fit field-coded pictures | chipset | Video codec | Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com> |
+| `0164` | media: iris: move the decode format list into the firmware data | chipset | Video codec | Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com> |
+| `0165` | media: iris: support read-only controls | chipset | Video codec | Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com> |
+| `0166` | media: iris: add VP8 decode support on Gen1 firmware | chipset | Video codec | Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com> |
+| `0167` | media: iris: add MPEG1 and MPEG2 decode support on Gen1 firmware | chipset | Video codec | Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com> |
+| `0168` | media: iris: support interlaced MPEG2 content | chipset | Video codec | Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com> |
+| `0169` | media: iris: move the encode format list into the firmware data | chipset | Video codec | Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com> |
+| `0170` | media: iris: accept gen1 encoder output at a non-zero offset | chipset | Video codec | Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com> |
+| `0171` | media: iris: add VP8 encode support on Gen1 firmware | chipset | Video codec | Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com> |
+| `0172` | media: iris: give the gen1 encoder the visible frame size | chipset | Video codec | Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com> |
+| `0173` | media: iris: decode 10-bit streams on HFI gen1 platforms | chipset | Video codec | Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com> |
+| `0174` | media: iris: add NV21 encoder input | chipset | Video codec | Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com> |
+| `0175` | media: iris: size the encoder buffers for 10-bit input | chipset | Video codec | Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com> |
+| `0176` | media: iris: encode from P010 and QC10C | chipset | Video codec | Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com> |
+| `0177` | phy: qcom-qmp-combo: do not drop the pipe clock after a USB init timeout | chipset | USB-C | Roman Kuraev <naoru.desu@gmail.com> |
+| `0178` | phy: qcom-qmp-combo: let the USB controller guard reconfiguration | chipset | USB-C | Roman Kuraev <naoru.desu@gmail.com> |
+| `0179` | phy: qcom-qmp-combo: hold USB3 in reset in SAFE and four-lane DP modes | chipset | USB-C | Roman Kuraev <naoru.desu@gmail.com> |
+| `0180` | usb: dwc3: qcom-legacy: retain the USB2 clock during four-lane DP | chipset | USB-C | Roman Kuraev <naoru.desu@gmail.com> |
+| `0181` | usb: typec: restore DP mux state when reconfiguration is busy | chipset | USB-C | Roman Kuraev <naoru.desu@gmail.com> |
+| `0182` | usb: typec: qcom: program the CC mode in set_cc | chipset | USB-C | Roman Kuraev <naoru.desu@gmail.com> |
+| `0183` | usb: typec: qcom: hold orientation and defer the VBUS check during PR_SWAP | chipset | USB-C | Roman Kuraev <naoru.desu@gmail.com> |
+| `0184` | drm/msm/dsi: release PLL bias references after a lock timeout | chipset | Display | Roman Kuraev <naoru.desu@gmail.com> |
+| `0185` | drm/msm/dsi: keep the digital top powered for PLL and PHY users | chipset | Display | Roman Kuraev <naoru.desu@gmail.com> |
+| `0186` | drm/msm/dpu: reset unassigned resource slots to NULL on topology update | chipset | Display | Xi Zhang <xz.ca.cn@gmail.com> |
+| `0187` | drm/msm/dpu: save LMs in encoder mode_set for cleanup use later | chipset | Display | Xi Zhang <xz.ca.cn@gmail.com> |
+| `0188` | drm/msm/dpu: use common helper cleanup function in cmd mode disable | chipset | Display | Xi Zhang <xz.ca.cn@gmail.com> |
+| `0189` | drm/msm/dpu: Match setup_dither cleanup to the way it was set up | chipset | Display | Xi Zhang <xz.ca.cn@gmail.com> |
+| `0190` | drm/msm/dpu: on SM8250, pair DSC blocks only with the pingpong of their index | chipset | Display | Roman Kuraev <naoru.desu@gmail.com> |
+| `0191` | media: iris: encode the requested size, not the aligned buffer size | chipset | Video codec | Timo <1788603+darknagel@users.noreply.github.com> |
+| `0192` | usb: typec: tcpm: add an optional power-role-swap callback | mainline | USB-C | Roman Kuraev <naoru.desu@gmail.com> |
+| `0193` | drm/msm/dpu: use CRTC masks and bind primary planes | chipset | Display | unknown <unknown@localhost> |
+| `0194` | media: iris: support decoder display-delay controls on HFI gen1 | chipset | Video codec | Roman Kuraev <naoru.desu@gmail.com> |
+| `0195` | media: iris: fix SM8250 VP9 firmware session and buffer handling | chipset | Video codec | Roman Kuraev <naoru.desu@gmail.com> |
+| `0196` | media: iris: Preserve timestamps on error buffers | chipset | Video codec | Xilin Wu <sophon@radxa.com> |
+| `0197` | typec: complete mux before reporting HPD | mainline | USB-C | test <test@local> |
+| `0198` | usb: typec: displayport: defer instead of failing when the port is not DFP | mainline | USB-C | Jean-Francois Bobier <jean-francois.bobier@laposte.net> |
+| `0199` | clk: qcom: dispcc-sm8250: avoid spurious PLL1 retuning | chipset | Display | unknown <unknown@localhost> |
+| `0200` | iommu: restrict large IOVA alignment workaround to SM8250 Iris | chipset | CPU/GPU/clocks | unknown <unknown@localhost> |
+| `0201` | media: iris: fix Gen1 10-bit capture state and stride | chipset | Video codec | unknown <unknown@localhost> |
+| `0202` | media: iris: boost VPU clock and DDR bandwidth on idle resume and bursts | chipset | Video codec | bhunter <bhunter@local> |
+| `0203` | drm/msm: restore frame completion ordering and devfreq guards | chipset | CPU/GPU/clocks | unknown <unknown@localhost> |
+| `0204` | arm64: dts: qcom: pipa: wire VBUS regulator to Type-C connector | pipa | USB-C | Maaki <maaki@duck.com> |
+| `0205` | arm64: dts: qcom: pm8150: Add nvmem support for PM8150 RTC offset | chipset | Power/RTC | spycat88 <spycat88@users.noreply.github.com> |
+| `0206` | power: supply: qcom_fg: report CHARGE_FULL and CHARGE_NOW | chipset | Power/RTC | shuuri-labs <61762328+shuuri-labs@users.noreply.github.com> |
+| `0207` | power: supply: qcom_pm8150b_charger: report online as 0 or 1 | chipset | Power/RTC | shuuri-labs <61762328+shuuri-labs@users.noreply.github.com> |
+| `0208` | power: supply: qcom_pm8150b_charger: fix wakeirq leak on remove | chipset | Power/RTC | xenocideend (with Claude Opus 5.5) <xenocideend@gmail.com> |
+| `0209` | usb: typec: qcom-pmic-typec: recheck CC and VBUS on resume | chipset | USB-C | shuuri-labs <61762328+shuuri-labs@users.noreply.github.com> |
+| `0210` | clk: qcom: camcc-sm8250: keep the GDSC clock on without a framework vote | chipset | CPU/GPU/clocks | transentient <cliff.judge@gmail.com> |
+| `0211` | drm/msm/dsi/phy: release the AHB clock prepare in runtime suspend | chipset | Display | transentient <cliff.judge@gmail.com> |
+| `0212` | pinctrl: qcom: sm8250-lpass-lpi: force runtime suspend across system sleep | chipset | Audio | Ondřej Herman <herman.ondrej2@gmail.com> |
+| `0213` | drm/msm/dpu: correct the linear danger LUT on sm8250 | chipset | Display | sunshineinabox <aqemail@gmail.com> |
+| `0214` | scsi: ufs: qcom: balance the IRQ disable on host_reset error exits | chipset | UFS/storage | jaewun <jaewun@users.noreply.github.com> |
+| `0215` | scsi: ufs: qcom: disable HW auto-hibern8 with clk-gating hibern8 | chipset | UFS/storage | jaewun <jaewun@users.noreply.github.com> |
+| `0216` | scsi: ufs: qcom: keep M-PHY powered across hibern8 parking on no_phy_retention | chipset | UFS/storage | jaewun <jaewun@users.noreply.github.com> |
+| `0217` | PCI: host-common: let only endpoints veto D3cold | mainline | Platform PM | Armada <noreply@armada.local> |
+| `0218` | drm/msm/a6xx: the HFI IRQ clears only the CM3 fault bit | chipset | CPU/GPU/clocks | gennro <gennro2004@gmail.com> |
+| `0219` | drm/msm/a6xx: bound the GMU's wait for a fault devcoredump | chipset | CPU/GPU/clocks | gennro <gennro2004@gmail.com> |
+| `0220` | drm/msm/a6xx: mask the HFI interrupt before booting the GMU | chipset | CPU/GPU/clocks | Armada <noreply@armada.local> |
+| `0221` | input: pm8941-pwrkey: do not report the press that wakes the system | chipset | Input | shuuri-labs <61762328+shuuri-labs@users.noreply.github.com> |
+| `0222` | soc: qcom: smp2p: reset inbound state only on restart | chipset | Platform PM | Armada <noreply@armada.local> |
+| `0223` | soundwire: qcom: force runtime suspend across system sleep | chipset | Audio | Armada <noreply@armada.local> |
+| `0224` | soc: qcom: ice: unwind clocks on resume failure | chipset | UFS/storage | virtudude <virtudude@protonmail.com> |
+| `0225` | cpufreq: qcom-cpufreq-hw: set suspend frequency | chipset | CPU/GPU/clocks | Neil Armstrong <neil.armstrong@linaro.org> |
+| `0226` | ASoC: codecs: lpass-rx-macro: manage clocks in runtime PM | chipset | Audio | Ajay Kumar Nandam <ajay.nandam@oss.qualcomm.com> |
+| `0227` | ASoC: codecs: lpass-tx-macro: manage clocks in runtime PM | chipset | Audio | Ajay Kumar Nandam <ajay.nandam@oss.qualcomm.com> |
+| `0228` | ASoC: codecs: lpass-va-macro: manage clocks in runtime PM | chipset | Audio | Ajay Kumar Nandam <ajay.nandam@oss.qualcomm.com> |
+| `0229` | ASoC: codecs: lpass-wsa-macro: manage clocks in runtime PM | chipset | Audio | Ajay Kumar Nandam <ajay.nandam@oss.qualcomm.com> |
+| `0230` | ASoC: codecs: lpass-macro: drop PM_CLK dependency | chipset | Audio | Ajay Kumar Nandam <ajay.nandam@oss.qualcomm.com> |
+| `0231` | ASoC: qcom: qdsp6: q6afe: handle LPASS core HW devote response synchronously | chipset | Audio | Ondřej Herman <herman.ondrej2@gmail.com> |
+| `0232` | usb: dwc3: qcom-legacy: skip system resume when already runtime suspended | chipset | USB-C | Ondřej Herman <herman.ondrej2@gmail.com> |

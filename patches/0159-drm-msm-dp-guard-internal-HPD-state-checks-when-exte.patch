@@ -1,9 +1,37 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:59:51 +0530
-Subject: [PATCH 159/204] drm/msm/dp: guard internal HPD state checks when
+From: Gianfranco Mariotti <gianfranco.mariotti94@gmail.com>
+Date: Thu,  3 Dec 2026 00:46:39 +0100
+Subject: [PATCH 159/232] drm/msm/dp: guard internal HPD state checks when
  external HPD is used
 
+When DisplayPort HPD is handled by a downstream bridge (such as USB
+Type-C AltMode or display-connector with hpd-gpios, including behind a
+QMP combo PHY drm_aux_bridge), msm_dp_bridge_hpd_enable() is never
+called and REG_DP_DP_HPD_CTRL remains disabled. As a result,
+msm_dp_aux_is_link_connected() unconditionally reads 0
+(ISR_DISCONNECTED) even while a sink is physically connected:
+
+- In msm_dp_ctrl_on_link(), failing DP_TRAINING_1 or DP_TRAINING_2
+  immediately breaks out of the training loop instead of downshifting
+  the link rate or lane count; in addition, the return value of
+  drm_dp_dpcd_read_link_status() was unchecked, leaving link_status
+  uninitialized on AUX errors.
+- In msm_dp_display_process_hpd_high(), a failed EDID read falsely
+  treats the link as unplugged and aborts with -ETIMEDOUT.
+- In msm_dp_aux_transfer(), AUX timeouts skip msm_dp_aux_reset().
+
+Track whether the controller's internal HPD block is enabled via
+msm_dp_aux_is_hpd_enabled(), gate those internal HPD state checks on it
+(also returning false immediately in msm_dp_display_is_dongle_plugged()
+when internal HPD is enabled and reports ISR_DISCONNECTED), and check
+drm_dp_dpcd_read_link_status() <= 0 in msm_dp_ctrl_on_link(). Keep the
+!priv->plugged && !ret guard in msm_dp_bridge_detect() unconditional so
+USB Type-C connectors using drm_aux_hpd_bridge stay disconnected until
+AltMode mux and orientation setup notify HPD.
+
+Fixes: a8e981ac2d0e ("drm/msm/dp: enable HDP plugin/unplugged interrupts at hpd_enable/disable")
+Fixes: 5043357e75ba ("drm/msm/dp: rework HPD handling")
+Signed-off-by: Gianfranco Mariotti <gianfranco.mariotti94@gmail.com>
 ---
  drivers/gpu/drm/msm/dp/dp_aux.c     | 13 ++++++++++++-
  drivers/gpu/drm/msm/dp/dp_aux.h     |  1 +

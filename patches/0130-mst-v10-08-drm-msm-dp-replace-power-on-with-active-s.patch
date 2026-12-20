@@ -1,9 +1,27 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:57:49 +0530
-Subject: [PATCH 130/204] mst-v10:
- 08-drm-msm-dp-replace-power-on-with-active-stream-mask.patch
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:32 +0800
+Subject: [PATCH 130/232] drm/msm/dp: replace power_on with active_stream_mask
 
+From: Abhinav Kumar <quic_abhinavk@quicinc.com>
+
+The power_on boolean cannot represent DP MST, where multiple streams
+share a single link and its associated resources.
+
+Replace power_on with active_stream_mask, a bitmask of the streams that
+have been successfully enabled, and use it to track the lifetime of the
+shared link. Link initialization is performed when enabling the first
+stream, while link teardown is deferred until the last stream is
+disabled.
+
+A per-stream bit rather than a count is needed because two callers ask
+whether one specific stream is up: msm_dp_display_disable() uses it to
+stay idempotent, and msm_dp_display_disable_helper() uses it to tell
+whether that stream ever made it through .atomic_enable().
+
+Signed-off-by: Abhinav Kumar <quic_abhinavk@quicinc.com>
+Reviewed-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
 ---
  drivers/gpu/drm/msm/dp/dp_audio.c   |  8 ++--
  drivers/gpu/drm/msm/dp/dp_display.c | 63 +++++++++++++----------------

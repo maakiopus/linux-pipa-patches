@@ -1,9 +1,28 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:57:50 +0530
-Subject: [PATCH 134/204] mst-v10:
- 12-drm-msm-dp-introduce-dp-mst-drm-module.patch
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:36 +0800
+Subject: [PATCH 134/232] drm/msm/dp: introduce dp_mst_drm module
 
+Add the dp_mst_drm module and the core MST manager data structures.
+
+Introduce the MST manager object, per-stream encoder state and the
+initialization path for creating a DRM MST topology manager associated
+with a DP controller.
+
+Also add the registration hooks used to initialize the MST manager
+during DP device setup.
+
+The number of streams given to the MST manager is decided by the DPU:
+it is the smaller of the number of streams the DP controller supports
+and the number of DP INTFs the DPU catalog provides for that
+controller. The DP block may describe more streams than the DPU can
+drive, e.g. on SC8180X the INTF of the second stream is shared by DP0
+and DP1 and is not modelled in the catalog. If at most one stream is
+left, the MST manager is not registered and the controller stays SST
+only.
+
+Signed-off-by: Abhinav Kumar <quic_abhinavk@quicinc.com>
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
 ---
  drivers/gpu/drm/msm/Makefile            |  3 +-
  drivers/gpu/drm/msm/disp/dpu1/dpu_kms.c | 41 +++++++++++++-

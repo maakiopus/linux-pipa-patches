@@ -1,9 +1,16 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:58:07 +0530
-Subject: [PATCH 143/204] mst-v10:
- 21-drm-msm-dp-add-HPD-callback-for-dp-MST.patch
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:45 +0800
+Subject: [PATCH 143/232] drm/msm/dp: add HPD callback for dp MST
 
+From: Abhinav Kumar <quic_abhinavk@quicinc.com>
+
+Add HPD callback for the MST module which shall be invoked from the
+dp_display's HPD handler to perform MST specific operations in case
+of HPD. In MST case, route the HPD messages to MST module.
+
+Signed-off-by: Abhinav Kumar <quic_abhinavk@quicinc.com>
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
 ---
  drivers/gpu/drm/msm/dp/dp_display.c | 21 +++++++++---
  drivers/gpu/drm/msm/dp/dp_mst_drm.c | 50 +++++++++++++++++++++++++++++

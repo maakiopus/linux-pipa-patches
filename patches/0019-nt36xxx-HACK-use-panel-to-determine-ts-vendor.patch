@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Arseniy Velikanov <me@adomerle.pw>
 Date: Fri, 27 Dec 2024 00:12:39 +0400
-Subject: [PATCH 019/204] nt36xxx: HACK: use panel to determine ts vendor
+Subject: [PATCH 019/232] nt36xxx: HACK: use panel to determine ts vendor
 
 Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
 (cherry picked from commit 7413bfd350480a6d1eabcab3857d4c3361f0f254)

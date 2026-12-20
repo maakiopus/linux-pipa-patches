@@ -1,8 +1,24 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:58:07 +0530
-Subject: [PATCH 142/204] mst-v10:
- 20-drm-bridge-connector-avoid-detect-based-HPD-notifica.patch
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:44 +0800
+Subject: [PATCH 142/232] drm/bridge_connector: avoid detect-based HPD
+ notifications for DisplayPort
+
+When MST is active, the SST connector reports disconnected even though
+the physical DP link is still connected. drm_bridge_connector_detect()
+forwards this result to the bridge chain as an HPD notification.
+
+On MSM DP, this notification invokes unplug handling and tears down the
+active link and MST topology while the cable is still plugged in.
+
+For DisplayPort connectors with an HPD source, stop notifying the bridge
+chain from the detect path. Plug, unplug and IRQ_HPD notifications remain
+handled through the existing HPD event path.
+
+Preserve detect-based notifications for other connector types and for
+DisplayPort connectors without an HPD source.
+
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
 
 Note: Rebased onto v7.4-rc6 + pipa stack with context fuzz (source: divyam234/dotfiles hosts/lemonades kernel patches, mst-v10/20-drm-bridge-connector-avoid-detect-based-HPD-notifica.patch).
 ---
