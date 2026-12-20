@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Arseniy Velikanov <me@adomerle.pw>
 Date: Sat, 21 Dec 2024 10:31:32 +0400
-Subject: [PATCH 055/213] arm64: dts: qcom: sm8250-xiaomi-pipa: Add sound
+Subject: [PATCH 055/232] arm64: dts: qcom: sm8250-xiaomi-pipa: Add sound
 
 Co-authored-by: domin746826 <ominek.pl91@gmail.com>
 (cherry picked from commit 0be1ec991f3f522bdc4f168cd969b46dd674934b)

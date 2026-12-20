@@ -1,8 +1,28 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:56:59 +0530
-Subject: [PATCH 111/213] dp-prep: 16-b8d3101f58.patch
+From: Jesse Casco <jesse.casco@gmail.com>
+Date: Fri, 20 Nov 2026 14:20:49 -0500
+Subject: [PATCH 111/232] drm/msm/dp: carry the eDP rate-set selection into the
+ link parameters
 
+msm_dp_panel_read_link_caps() picks an eDP 1.4 LINK_RATE_SET index and
+fills panel->link_info.rate_set, use_rate_set and supported_rates, but
+msm_dp_ctrl_on_link() only copies rate and num_lanes into
+ctrl->link->link_params. Link training builds its msm_dp_link_info from
+link_params, so use_rate_set is always false there and
+msm_dp_aux_link_configure() never writes LINK_RATE_SET. The rate-set
+branch of msm_dp_ctrl_link_rate_down_shift() is unreachable for the
+same reason.
+
+Copy the rate-set fields along with the rate, pass them to
+msm_dp_aux_link_configure(), and restore rate_set together with the
+rate when falling back to fewer lanes.
+
+Fixes: ed100aa239be ("drm/msm/dp: Enable support for eDP v1.4+ link rates table")
+Signed-off-by: Jesse Casco <jesse.casco@gmail.com>
+Reviewed-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+Patchwork: https://patchwork.freedesktop.org/patch/771837/
+Link: https://lore.kernel.org/r/20261120192050.73315-2-jesse.casco@gmail.com
+Signed-off-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
 ---
  drivers/gpu/drm/msm/dp/dp_ctrl.c | 9 +++++++++
  1 file changed, 9 insertions(+)

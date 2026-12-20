@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Armandas Kvietkus <armandas.kvietkus@proton.me>
 Date: Thu, 19 Nov 2026 17:20:25 +0100
-Subject: [PATCH 098/213] drm/msm/dp: Use plugged state for audio startup wait
+Subject: [PATCH 098/232] drm/msm/dp: Use plugged state for audio startup wait
 
 Signed-off-by: Armandas Kvietkus <armandas.kvietkus@proton.me>
 ---

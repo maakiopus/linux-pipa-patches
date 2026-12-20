@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Roman Kuraev <naoru.desu@gmail.com>
 Date: Tue, 10 Nov 2026 12:07:46 +0000
-Subject: [PATCH 185/213] drm/msm/dsi: keep the digital top powered for PLL and
+Subject: [PATCH 185/232] drm/msm/dsi: keep the digital top powered for PLL and
  PHY users
 
 Power the digital top before early PLL startup and hold a real bias

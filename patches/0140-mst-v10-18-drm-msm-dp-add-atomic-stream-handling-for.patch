@@ -1,9 +1,27 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:58:06 +0530
-Subject: [PATCH 140/213] mst-v10:
- 18-drm-msm-dp-add-atomic-stream-handling-for-MST.patch
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:42 +0800
+Subject: [PATCH 140/232] drm/msm/dp: add atomic stream handling for MST
 
+Add the atomic check, enable and disable operations for MST streams.
+
+Reserve VC payload bandwidth based on the negotiated link parameters,
+and update the MST payload when enabling or disabling each DP stream.
+Serialize stream updates that access the shared MST link state.
+
+Payload bandwidth is reserved for every enabled CRTC, including one
+that is enabled but not active, as drm_dp_atomic_release_time_slots()
+expects a payload for each of them.
+
+All streams share the main link. It is brought up by the first stream
+that is enabled and torn down when the last one is disabled, unless
+the new state still has an active CRTC on the same MST manager. All
+disables of an atomic commit run before its enables, so without that
+check a connector moving to another CRTC would tear the link down and
+retrain it within the same commit.
+
+Signed-off-by: Abhinav Kumar <quic_abhinavk@quicinc.com>
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
 ---
  drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c |  11 +
  drivers/gpu/drm/msm/dp/dp_display.c         |  34 +--

@@ -1,9 +1,29 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:57:49 +0530
-Subject: [PATCH 131/213] mst-v10:
- 09-drm-msm-dp-factor-out-helper-variants-of-bridge-ops-.patch
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:33 +0800
+Subject: [PATCH 131/232] drm/msm/dp: factor out _helper variants of bridge ops
+ accepting a panel
 
+From: Abhinav Kumar <quic_abhinavk@quicinc.com>
+
+The atomic bridge callbacks (set_mode / enable / disable /
+post_disable) on dp_display currently hard-code dp->panel. For
+DP MST every stream has its own msm_dp_panel that the MST
+encoder owns, so the same enable/disable sequence needs to be
+invokable against an arbitrary panel.
+
+Introduce *_helper variants that take struct msm_dp_panel * and
+reduce the existing atomic_* callbacks to thin wrappers that
+pass dp->panel. No SST-path behaviour change.
+
+Also drop the static qualifier from msm_dp_display_prepare_link()
+and msm_dp_display_unprepare() and change them to take
+struct msm_dp * so the upcoming MST encoder code can drive
+link-level prepare/unprepare uniformly through the public API.
+
+Signed-off-by: Abhinav Kumar <quic_abhinavk@quicinc.com>
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Reviewed-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
 ---
  drivers/gpu/drm/msm/dp/dp_display.c | 111 +++++++++++++++++++---------
  drivers/gpu/drm/msm/dp/dp_display.h |  14 ++++

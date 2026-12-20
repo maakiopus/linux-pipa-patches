@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Roman Kuraev <naoru.desu@gmail.com>
 Date: Mon, 9 Nov 2026 22:50:44 +0000
-Subject: [PATCH 177/213] phy: qcom-qmp-combo: do not drop the pipe clock after
+Subject: [PATCH 177/232] phy: qcom-qmp-combo: do not drop the pipe clock after
  a USB init timeout
 
 qmp_combo_com_init() enables the pipe clock and qmp_combo_com_exit()

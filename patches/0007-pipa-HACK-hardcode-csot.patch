@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Luka Panio <lukapanio@gmail.com>
 Date: Sun, 15 Dec 2024 11:30:38 +0100
-Subject: [PATCH 007/213] pipa: HACK: hardcode csot
+Subject: [PATCH 007/232] pipa: HACK: hardcode csot
 
 (cherry picked from commit 3c707af91eb2245970f88f2f2bdb56619f50a2bf)
 ---

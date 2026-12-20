@@ -1,9 +1,22 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:58:06 +0530
-Subject: [PATCH 139/213] mst-v10:
- 17-drm-msm-dp-move-link-capabilities-to-dp-link.patch
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:41 +0800
+Subject: [PATCH 139/232] drm/msm/dp: move link capabilities to dp_link
 
+Link rate, lane count and VSC SDP support describe capabilities of
+the physical DP link rather than an individual panel.
+
+While SST has only one panel per link, MST creates multiple stream
+panels sharing the same upstream link. Keeping link capabilities in
+struct msm_dp_panel would require each stream panel to maintain a copy
+of the same link state, mixing shared link capabilities with per-panel
+state.
+
+Move the capabilities to struct msm_dp_link so that SST and MST use
+the same link state. Rename link_info to link_caps to distinguish the
+link capabilities from link_params used during link training.
+
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
 ---
  drivers/gpu/drm/msm/dp/dp_ctrl.c    | 14 +++++++-------
  drivers/gpu/drm/msm/dp/dp_debug.c   |  6 +++---

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: vipoll <vipollmail@gmail.com>
 Date: Mon, 6 Oct 2025 01:21:02 +0400
-Subject: [PATCH 067/213] nanosic_803: disable regulators on probe fail
+Subject: [PATCH 067/232] nanosic_803: disable regulators on probe fail
 
 (cherry picked from commit efc4f5a3fd9237fdccf29ed5945d862ce8db407a)
 ---

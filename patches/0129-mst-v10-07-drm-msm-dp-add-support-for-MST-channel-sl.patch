@@ -1,9 +1,24 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:57:04 +0530
-Subject: [PATCH 129/213] mst-v10:
- 07-drm-msm-dp-add-support-for-MST-channel-slot-allocati.patch
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:31 +0800
+Subject: [PATCH 129/232] drm/msm/dp: add support for MST channel slot
+ allocation
 
+From: Abhinav Kumar <quic_abhinavk@quicinc.com>
+
+DP MST streams share 64 MTP slots in a time-multiplexed manner. Add
+support for calculating the rate governor, slot allocation, and slot
+reservation in the DP controller.
+
+The per-stream slot allocation is not tracked by the driver. Callers
+pass in a msm_dp_mst_slot_info table derived from
+drm_dp_mst_topology_state::payloads, which the MST helpers keep up to
+date, and the controller only translates it into the per-stream
+timeslot registers and the rate governor inputs.
+
+Signed-off-by: Abhinav Kumar <quic_abhinavk@quicinc.com>
+Reviewed-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
 ---
  drivers/gpu/drm/msm/dp/dp_ctrl.c    | 146 +++++++++++++++++++++++++++-
  drivers/gpu/drm/msm/dp/dp_ctrl.h    |   4 +-

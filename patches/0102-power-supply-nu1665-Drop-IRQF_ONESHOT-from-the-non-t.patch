@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Armandas Kvietkus <armandas.kvietkus@proton.me>
 Date: Thu, 19 Nov 2026 19:17:45 +0100
-Subject: [PATCH 102/213] power: supply: nu1665: Drop IRQF_ONESHOT from the
+Subject: [PATCH 102/232] power: supply: nu1665: Drop IRQF_ONESHOT from the
  non-threaded IRQ
 
 Signed-off-by: Armandas Kvietkus <armandas.kvietkus@proton.me>

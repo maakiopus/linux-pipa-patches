@@ -1,7 +1,7 @@
 From a48cac11ff66d1f09c873a5628cd5cc5b07f96b3 Mon Sep 17 00:00:00 2001
 From: spycat88 <spycat88@users.noreply.github.com>
 Date: Sun, 7 Dec 2025 11:33:36 +0000
-Subject: [PATCH 205/213] arm64: dts: qcom: pm8150: Add nvmem support for
+Subject: [PATCH 205/232] arm64: dts: qcom: pm8150: Add nvmem support for
  PM8150 RTC offset
 
 ---
@@ -36,4 +36,3 @@ index d2568686a098..793185820f5f 100644
  		pm8150_gpios: gpio@c000 {
 -- 
 2.34.1
-

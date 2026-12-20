@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: vipoll <vipollmail@gmail.com>
 Date: Thu, 9 Oct 2025 13:27:44 +0400
-Subject: [PATCH 077/213] nanosic_803: remove unused constant
+Subject: [PATCH 077/232] nanosic_803: remove unused constant
 
 (cherry picked from commit ea13fc871b5ea40d360b902fedf9796ea4e10124)
 ---

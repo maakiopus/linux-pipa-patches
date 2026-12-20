@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Victor Paul <vipoll@mainlining.org>
 Date: Fri, 31 Jan 2025 02:12:25 +0400
-Subject: [PATCH 048/213] usb: typec: fsa4480: Add chip id read retry loop
+Subject: [PATCH 048/232] usb: typec: fsa4480: Add chip id read retry loop
 
 The first read attempt may fail on some devices (e.g. Xiaomi Pad 6)
 

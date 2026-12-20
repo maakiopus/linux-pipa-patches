@@ -1,9 +1,18 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:57:50 +0530
-Subject: [PATCH 133/213] mst-v10:
- 11-drm-msm-dp-add-msm-dp-display-get-panel-to-initializ.patch
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:35 +0800
+Subject: [PATCH 133/232] drm/msm/dp: add msm_dp_display_get_panel() to
+ initialize DP panel
 
+From: Abhinav Kumar <quic_abhinavk@quicinc.com>
+
+Add an API msm_dp_display_get_panel() to initialize and return a DP
+panel to be used by DP MST module. Since some of the fields of
+DP panel are private, dp_display module needs to initialize these
+parts and return the panel back.
+
+Signed-off-by: Abhinav Kumar <quic_abhinavk@quicinc.com>
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
 ---
  drivers/gpu/drm/msm/dp/dp_ctrl.c    |  9 +++++++++
  drivers/gpu/drm/msm/dp/dp_ctrl.h    |  1 +

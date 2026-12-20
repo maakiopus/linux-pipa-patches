@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: vipoll <vipollmail@gmail.com>
 Date: Sun, 29 Jun 2025 19:00:01 +0400
-Subject: [PATCH 047/213] pipa: add rear camera
+Subject: [PATCH 047/232] pipa: add rear camera
 
 Signed-off-by: Danila Tikhonov <danila@jiaxyga.com>
 (cherry picked from commit 4860296976ae66bb5d1d381b4c22bdf43263670a)

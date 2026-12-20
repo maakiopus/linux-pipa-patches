@@ -1,8 +1,23 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:57:01 +0530
-Subject: [PATCH 118/213] hpd-irq:
- 04-drm-bridge-pass-extra-events-to-the-HPD-callback.patch
+From: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+Date: Sat, 24 Oct 2026 03:35:20 +0300
+Subject: [PATCH 118/232] drm/bridge: pass extra events to the HPD callback
+
+The DisplayPort standard defines a special kind of HPD events called
+IRQ_HPD. These events are used to notify DP Source about the events on
+the Sink side.
+
+Bridge drivers report these events through the
+drm_bridge_hpd_notify_extra(). Pass down the extra status to the HPD
+callback, specified during the drm_bridge_hpd_enable(), letting
+underlying drivers (e.g. drm_bridge_connector) to receive these events.
+
+Acked-by: Francesco Dolcini <francesco.dolcini@toradex.com> # lt8912b
+Reviewed-by: Pengyu Luo <mitltlatltl@gmail.com>
+Acked-by: Heikki Krogerus <heikki.krogerus@linux.intel.com>
+Signed-off-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+Reviewed-by: Luca Ceresoli <luca.ceresoli@bootlin.com>
+Tested-by: Vladislav Poplavskiy <vladislav.poplavskiy2004@gmail.com> # 1-7, SM8250, TCPM DP altmode
 
 Note: Rebased onto v7.4-rc6 + pipa stack with context fuzz (source: divyam234/dotfiles hosts/lemonades kernel patches, hpd-irq-v8/04-drm-bridge-pass-extra-events-to-the-HPD-callback.patch).
 ---

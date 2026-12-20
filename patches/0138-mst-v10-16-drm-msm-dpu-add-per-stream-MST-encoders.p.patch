@@ -1,9 +1,19 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:57:51 +0530
-Subject: [PATCH 138/213] mst-v10:
- 16-drm-msm-dpu-add-per-stream-MST-encoders.patch
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:40 +0800
+Subject: [PATCH 138/232] drm/msm/dpu: add per-stream MST encoders
 
+Unlike SST, where a DP controller is represented by a single encoder,
+MST requires an encoder instance for each stream.
+
+Create one DRM encoder per MST stream, associate it with a stream ID,
+and initialize it with MST-specific encoder helper callbacks.
+
+This establishes the per-stream encoder infrastructure required for DP
+MST support.
+
+Signed-off-by: Abhinav Kumar <quic_abhinavk@quicinc.com>
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
 ---
  drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c | 23 ++++++++++++++++++++-
  drivers/gpu/drm/msm/disp/dpu1/dpu_kms.c     | 15 ++++++++++++++

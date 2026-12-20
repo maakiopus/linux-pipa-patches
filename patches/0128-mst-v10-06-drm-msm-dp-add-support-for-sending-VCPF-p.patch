@@ -1,9 +1,21 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:57:04 +0530
-Subject: [PATCH 128/213] mst-v10:
- 06-drm-msm-dp-add-support-for-sending-VCPF-packets-in-D.patch
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:30 +0800
+Subject: [PATCH 128/232] drm/msm/dp: add support for sending VCPF packets in
+ DP controller
 
+From: Abhinav Kumar <quic_abhinavk@quicinc.com>
+
+The VC Payload Fill (VCPF) sequence is inserted by the DP controller
+when stream symbols are absent, typically before a stream is disabled.
+Add support for triggering the VCPF sequence in the MSM DP controller.
+
+VCPF completion events for streams 2 and 3 are reported in STATUS7,
+while streams 0 and 1 use STATUS5.
+
+Signed-off-by: Abhinav Kumar <quic_abhinavk@quicinc.com>
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Reviewed-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
 ---
  drivers/gpu/drm/msm/dp/dp_ctrl.c    | 86 +++++++++++++++++++++++++++++
  drivers/gpu/drm/msm/dp/dp_ctrl.h    |  1 +

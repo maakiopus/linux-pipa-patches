@@ -1,9 +1,15 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:58:09 +0530
-Subject: [PATCH 149/213] mst-v10:
- 27-drm-msm-dp-ignore-IRQ-HPD-latched-together-with-an-u.patch
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:51 +0800
+Subject: [PATCH 149/232] drm/msm/dp: ignore IRQ HPD latched together with an
+ unplug
 
+IRQ HPD can be reported with a plug or unplug event.
+
+For unplug + IRQ HPD, ignore the IRQ because the link is being torn
+down and the IRQ may be stale.
+
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
 ---
  drivers/gpu/drm/msm/dp/dp_display.c | 5 ++++-
  1 file changed, 4 insertions(+), 1 deletion(-)

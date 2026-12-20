@@ -1,9 +1,36 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:58:07 +0530
-Subject: [PATCH 141/213] mst-v10:
- 19-drm-bridge-connector-suppress-hotplug-for-IRQ-HPD-wi.patch
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:43 +0800
+Subject: [PATCH 141/232] drm/bridge_connector: suppress hotplug for IRQ_HPD
+ without status changes
 
+DP IRQ_HPD does not necessarily indicate a display connection change.
+It can also signal link status changes or pending MST messages, which
+need bridge-side handling but do not necessarily require userspace to
+reprobe the connector.
+
+Currently, the HPD handler sends a hotplug event for every notification,
+without distinguishing ordinary HPD from IRQ_HPD. This causes IRQ_HPD
+notifications with no connection change to trigger unnecessary connector
+reprobes.
+
+However, filtering out all IRQ_HPD notifications would also discard
+hotplug events for downstream display connection changes on a DP branch,
+where upstream HPD can remain asserted. The decision therefore needs to
+use the actual connector status after handling the notification, rather
+than the raw HPD status reported by the event.
+
+Pass the event to the bridge chain first, then call the bridge .detect()
+callback to update connector->status. Fall back to the reported status
+when no .detect() callback is available. For IRQ_HPD, send a hotplug event
+only when the connector status changes, suppressing IRQ-only notifications
+while preserving notifications for downstream connection changes.
+
+Keep hotplug events unconditional for ordinary HPD notifications. An
+earlier detect may already have updated the connection status before
+subsequent plug handling reads the EDID, so a reprobe is still needed.
+
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
 ---
  drivers/gpu/drm/display/drm_bridge_connector.c | 18 ++++++++++++++----
  1 file changed, 14 insertions(+), 4 deletions(-)

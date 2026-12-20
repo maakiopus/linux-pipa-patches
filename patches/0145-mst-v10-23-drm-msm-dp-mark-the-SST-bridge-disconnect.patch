@@ -1,9 +1,19 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:58:08 +0530
-Subject: [PATCH 145/213] mst-v10:
- 23-drm-msm-dp-mark-the-SST-bridge-disconnected-when-mst.patch
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:47 +0800
+Subject: [PATCH 145/232] drm/msm/dp: mark the SST bridge disconnected when mst
+ is active
 
+From: Abhinav Kumar <quic_abhinavk@quicinc.com>
+
+The bridge detect function is only applicable for SST. In MST mode,
+connector detection is handled by MST bridges. Skip detection for the
+SST bridge when MST is active, matching the behavior of other DP MST
+implementations.
+
+Signed-off-by: Abhinav Kumar <quic_abhinavk@quicinc.com>
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Reviewed-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
 ---
  drivers/gpu/drm/msm/dp/dp_display.c | 4 ++++
  1 file changed, 4 insertions(+)

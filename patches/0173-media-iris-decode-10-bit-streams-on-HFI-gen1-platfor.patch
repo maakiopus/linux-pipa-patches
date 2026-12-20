@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
 Date: Sun, 6 Dec 2026 01:09:48 +0200
-Subject: [PATCH 173/213] media: iris: decode 10-bit streams on HFI gen1
+Subject: [PATCH 173/232] media: iris: decode 10-bit streams on HFI gen1
  platforms
 
 The HFI gen1 platforms (SM8250 and the SoCs falling back to it, such as

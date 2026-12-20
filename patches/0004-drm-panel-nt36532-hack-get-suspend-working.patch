@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Luka Panio <lukapanio@gmail.com>
 Date: Thu, 26 Dec 2024 14:15:44 +0100
-Subject: [PATCH 004/213] drm: panel: nt36532: hack, get suspend working
+Subject: [PATCH 004/232] drm: panel: nt36532: hack, get suspend working
 
 (cherry picked from commit 71c353ebf0c28a6247585cb8e6c7bafc4ef4b6ab)
 ---

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Arseniy Velikanov <me@adomerle.pw>
 Date: Mon, 7 Jul 2025 22:20:33 +0400
-Subject: [PATCH 080/213] nanosic_803: Fix compilation in linux-next
+Subject: [PATCH 080/232] nanosic_803: Fix compilation in linux-next
 
 Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
 (cherry picked from commit f793664155db3697494fb053ef67590f0c8b0344)

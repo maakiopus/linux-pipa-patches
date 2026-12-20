@@ -1,9 +1,17 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:57:04 +0530
-Subject: [PATCH 126/213] mst-v10:
- 04-drm-msm-dp-no-need-to-update-tu-calculation-for-mst.patch
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:28 +0800
+Subject: [PATCH 126/232] drm/msm/dp: no need to update tu calculation for mst
 
+From: Abhinav Kumar <quic_abhinavk@quicinc.com>
+
+DP stream is transmitted in transfer units only for SST
+case, there is no need to calculate and program TU parameters
+for MST case. Skip the TU programming for MST cases.
+
+Signed-off-by: Abhinav Kumar <quic_abhinavk@quicinc.com>
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Reviewed-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
 ---
  drivers/gpu/drm/msm/dp/dp_ctrl.c | 3 ++-
  1 file changed, 2 insertions(+), 1 deletion(-)

@@ -1,9 +1,18 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:57:04 +0530
-Subject: [PATCH 127/213] mst-v10:
- 05-drm-msm-dp-always-program-MST-FIFO-CONSTANT-FILL-for.patch
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:29 +0800
+Subject: [PATCH 127/232] drm/msm/dp: always program MST_FIFO_CONSTANT_FILL for
+ MST use cases
 
+From: Abhinav Kumar <quic_abhinavk@quicinc.com>
+
+As per the hardware programming guide, MST_FIFO_CONSTANT_FILL must
+always be programmed when operating in MST mode. Ensure the register
+is configured accordingly.
+
+Signed-off-by: Abhinav Kumar <quic_abhinavk@quicinc.com>
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Reviewed-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
 ---
  drivers/gpu/drm/msm/dp/dp_ctrl.c  |  2 ++
  drivers/gpu/drm/msm/dp/dp_panel.c | 12 ++++++++++++

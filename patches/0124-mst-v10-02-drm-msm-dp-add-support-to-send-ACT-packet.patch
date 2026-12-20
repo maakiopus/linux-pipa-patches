@@ -1,9 +1,22 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:57:03 +0530
-Subject: [PATCH 124/213] mst-v10:
- 02-drm-msm-dp-add-support-to-send-ACT-packets-for-MST.patch
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:26 +0800
+Subject: [PATCH 124/232] drm/msm/dp: add support to send ACT packets for MST
 
+From: Abhinav Kumar <quic_abhinavk@quicinc.com>
+
+Whenever virtual channel slot allocation changes, the DP
+source must send the action control trigger sequence to notify
+the sink about the same. This would be applicable during the
+start and stop of the pixel stream. Add the infrastructure
+to be able to send ACT packets for the DP controller when
+operating in MST mode.
+
+Add REG_DP_MST_ACT, the ACT trigger register used by this sequence.
+
+Signed-off-by: Abhinav Kumar <quic_abhinavk@quicinc.com>
+Reviewed-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
 ---
  drivers/gpu/drm/msm/dp/dp_ctrl.c    | 50 +++++++++++++++++++++++++++--
  drivers/gpu/drm/msm/dp/dp_ctrl.h    |  5 ++-

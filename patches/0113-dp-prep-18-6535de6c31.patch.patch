@@ -1,8 +1,31 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:56:59 +0530
-Subject: [PATCH 113/213] dp-prep: 18-6535de6c31.patch
+From: Ian Rogers <irogers@google.com>
+Date: Tue, 1 Dec 2026 09:42:06 -0800
+Subject: [PATCH 113/232] drm/msm/dp: Return MODE_ERROR in dp_display and drop
+ dead eDP check
 
+msm_dp_display_mode_valid() and msm_edp_bridge_mode_valid() return
+enum drm_mode_status, yet both returned -EINVAL (-22) on an invalid
+parameter check for !dp || !mode_pclk_khz || !dp->connector.
+
+Today neither check can trigger because drm_mode_validate_basic()
+rejects mode->clock == 0 before bridge .mode_valid() runs, and dp and
+dp->connector are initialized before mode validation. Keep the guard in
+the shared msm_dp_display_mode_valid() helper but return MODE_ERROR
+instead of -EINVAL, and drop the unreachable check from the static
+msm_edp_bridge_mode_valid() callback.
+
+Found with Clang's -Wassign-enum on an x86_64 allyesconfig build; Gemini
+helped analyze the callers and prepare the patch and commit message.
+Compile-tested on dp_display.o and dp_drm.o with LLVM=1 W=1 (-Werror)
+and -Wassign-enum; not runtime-tested because Qualcomm Snapdragon
+DP/eDP hardware is not available.
+
+Signed-off-by: Ian Rogers <irogers@google.com>
+Reviewed-by: Guodong Xu <guodong.xu@oss.qualcomm.com>
+Patchwork: https://patchwork.freedesktop.org/patch/774973/
+Link: https://lore.kernel.org/r/20261201174206.1431879-1-irogers@google.com
+Signed-off-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
 ---
  drivers/gpu/drm/msm/dp/dp_display.c | 2 +-
  drivers/gpu/drm/msm/dp/dp_drm.c     | 5 -----

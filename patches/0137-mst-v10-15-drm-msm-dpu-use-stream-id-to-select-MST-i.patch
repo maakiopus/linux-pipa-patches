@@ -1,9 +1,20 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:57:51 +0530
-Subject: [PATCH 137/213] mst-v10:
- 15-drm-msm-dpu-use-stream-id-to-select-MST-interfaces.patch
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:39 +0800
+Subject: [PATCH 137/232] drm/msm/dpu: use stream_id to select MST interfaces
 
+For MST, multiple streams can share the same DP controller, making
+(controller_id, intf_type) insufficient to uniquely identify a DPU
+interface.
+
+Add stream_id to msm_display_info and use it to select the matching
+interface for a stream.
+
+For DSI, eDP and SST configurations, stream_id remains zero and
+behavior is unchanged.
+
+Signed-off-by: Abhinav Kumar <quic_abhinavk@quicinc.com>
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
 ---
  drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c | 7 ++++---
  drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.h | 4 +++-

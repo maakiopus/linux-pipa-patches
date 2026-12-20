@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: vipoll <vipollmail@gmail.com>
 Date: Thu, 25 Sep 2025 11:35:39 +0400
-Subject: [PATCH 070/213] arm64: dts: sm8250-xiaomi-pipa: add nanosic pinctrl
+Subject: [PATCH 070/232] arm64: dts: sm8250-xiaomi-pipa: add nanosic pinctrl
 
 (cherry picked from commit 80f8f74ca794789bace23ff63929dff75026502b)
 ---

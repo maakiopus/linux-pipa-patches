@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: shuuri-labs <61762328+shuuri-labs@users.noreply.github.com>
 Date: Tue, 27 Oct 2026 23:14:03 +0000
-Subject: [PATCH 206/213] power: supply: qcom_fg: report CHARGE_FULL and
+Subject: [PATCH 206/232] power: supply: qcom_fg: report CHARGE_FULL and
  CHARGE_NOW
 
 The gauge exposes CAPACITY and CHARGE_FULL_DESIGN but no charge level, so

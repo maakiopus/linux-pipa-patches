@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Xi Zhang <xz.ca.cn@gmail.com>
 Date: Mon, 26 Oct 2026 17:25:45 -0300
-Subject: [PATCH 189/213] drm/msm/dpu: Match setup_dither cleanup to the way it
+Subject: [PATCH 189/232] drm/msm/dpu: Match setup_dither cleanup to the way it
  was set up
 
 Cleanup hw_pp->ops.setup_dither with NULL for all PINGPONGs,

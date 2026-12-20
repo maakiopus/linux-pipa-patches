@@ -1,9 +1,24 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:59:03 +0530
-Subject: [PATCH 157/213] 0005: avoid synchronous runtime PM put from HPD IRQ
- thread
+From: Gianfranco Mariotti <gianfranco.mariotti94@gmail.com>
+Date: Thu,  3 Dec 2026 00:46:34 +0100
+Subject: [PATCH 157/232] drm/msm/dp: avoid synchronous runtime PM put from HPD
+ IRQ thread
 
+msm_dp_pm_runtime_suspend() calls disable_irq(dp->irq). When
+msm_dp_hpd_unplug_handle() or msm_dp_bridge_hpd_notify() executes from
+msm_dp_display_irq_thread() (i.e. inside dp->irq's own threaded IRQ
+handler) and drops the last runtime PM reference via
+pm_runtime_put_sync(), runtime suspend runs synchronously on the IRQ
+thread and deadlocks in disable_irq(dp->irq) waiting for the currently
+executing IRQ thread to finish.
+
+Use asynchronous pm_runtime_put() in msm_dp_hpd_unplug_handle() and
+msm_dp_bridge_hpd_notify().
+
+Fixes: 3ea2d1c3d154 ("drm/msm/dp: turn link_ready into plugged")
+Fixes: 5043357e75ba ("drm/msm/dp: rework HPD handling")
+Tested-by: Jens Glathe <jens.glathe@oldschoolsolutions.biz> # x1p42100-lenovo-ideacentre-mini
+Signed-off-by: Gianfranco Mariotti <gianfranco.mariotti94@gmail.com>
 ---
  drivers/gpu/drm/msm/dp/dp_display.c | 4 ++--
  1 file changed, 2 insertions(+), 2 deletions(-)

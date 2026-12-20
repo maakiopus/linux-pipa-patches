@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Luka Panio <lukapanio@gmail.com>
 Date: Sat, 28 Dec 2024 22:16:35 +0100
-Subject: [PATCH 040/213] pm8150b: HACK: Treat all ports as DCP
+Subject: [PATCH 040/232] pm8150b: HACK: Treat all ports as DCP
 
 (cherry picked from commit c9734b496c415960e5c68fcfd8a35278127b312c)
 ---

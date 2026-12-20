@@ -1,9 +1,27 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: test <test@local>
-Date: Thu, 17 Dec 2026 19:58:09 +0530
-Subject: [PATCH 150/213] mst-v10:
- 28-drm-msm-dp-select-MST-stream-bpp-during-atomic-check.patch
+From: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
+Date: Tue, 08 Dec 2026 19:05:52 +0800
+Subject: [PATCH 150/232] drm/msm/dp: select MST stream bpp during atomic check
 
+MST streams share one link, so each stream reserves a share of the
+link's time slots during the atomic check, sized from the bpp the stream
+will be driven at. That size was derived from the sink's bit depth,
+without checking that it fits the bandwidth of the MST port or the time
+slots left on the link. When it does not fit, the modeset fails rather
+than driving the stream at a lower bpp.
+
+Try 30, 24 and 18 bpp in turn and take the first one that fits. This is
+the sequence msm_dp_panel_get_supported_bpp() already walks for SST,
+where the whole link belongs to a single stream. Carry the selected bpp
+in a connector state subclass so the commit programs the bpp the
+reservation was sized for.
+
+drm_dp_atomic_find_time_slots() only records the request and does not
+report a full link, so compare the time slots it returns against the
+ones the link has. The aggregate limits are verified later by
+drm_dp_mst_atomic_check().
+
+Signed-off-by: Yongxing Mou <yongxing.mou@oss.qualcomm.com>
 ---
  drivers/gpu/drm/msm/dp/dp_display.c |  22 ++---
  drivers/gpu/drm/msm/dp/dp_display.h |   3 +-

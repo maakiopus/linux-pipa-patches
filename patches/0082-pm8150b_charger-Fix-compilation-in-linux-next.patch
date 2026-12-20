@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Arseniy Velikanov <me@adomerle.pw>
 Date: Mon, 7 Jul 2025 22:19:24 +0400
-Subject: [PATCH 082/213] pm8150b_charger: Fix compilation in linux-next
+Subject: [PATCH 082/232] pm8150b_charger: Fix compilation in linux-next
 
 Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
 (cherry picked from commit 5b93876dd5542e88546f99d863f9e6a2a5efb1d0)
