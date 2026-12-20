@@ -202,3 +202,5 @@ patches/0201-media-iris-fix-Gen1-10-bit-capture-state-and-stride.patch
 patches/0202-media-iris-boost-VPU-clock-and-DDR-bandwidth-on-idle.patch
 patches/0203-drm-msm-restore-frame-completion-ordering-and-devfre.patch
 patches/0204-arm64-dts-qcom-pipa-wire-VBUS-regulator-to-Type-C-co.patch
+patches/0205-media-i2c-cn3927-add-Chipnext-CN3927-lens-actuator.patch
+patches/0206-arm64-dts-qcom-pipa-add-rear-camera-autofocus.patch

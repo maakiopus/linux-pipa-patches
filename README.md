@@ -27,7 +27,7 @@ patch must match its intended context. The patches are also standard
 
 ## What is in the series
 
-There are 204 patches, exported in application order from the maintained
+There are 206 patches, exported in application order from the maintained
 `pipa/7.4-rc7` development branch:
 
 1. **Pipa SM8250 support (103 patches)** — Xiaomi Pad 6 panel, touchscreen,
@@ -39,7 +39,7 @@ There are 204 patches, exported in application order from the maintained
    The stack was originally rebased onto `v7.4-rc6` and is now rebased onto
    `v7.4-rc7`.
 
-2. **PKGBUILDs-pipa local patches (4 patches)** — carried from the pipa
+2. **PKGBUILDs-pipa local patches (6 patches)** — carried from the pipa
    packaging tree:
    - `kbuild: optimize kernel and host tools with -O3` (originally imported
      from the vipao dev branch into `linux-pipa-dev/0013-optimize_harder_O3.patch`)
@@ -48,6 +48,10 @@ There are 204 patches, exported in application order from the maintained
      (Armandas Kvietkus)
    - `arm64: dts: qcom: pipa: wire VBUS regulator to Type-C connector`
      (Maaki; enables pm8150b_vbus for USB-C source/DisplayPort altmode)
+   - `media: i2c: cn3927: add Chipnext CN3927 lens actuator` (Maaki;
+     pending upstream CN3927 driver adapted for pipa, appended as `0205`)
+   - `arm64: dts: qcom: pipa: add rear camera autofocus` (Maaki; CN3927
+     VCM on CCI0 wired to the OV13B10 rear sensor, appended as `0206`)
 
 3. **Lemonades/SM8250 patches (97 patches)** — ported from
    [divyam234/dotfiles](https://github.com/divyam234/dotfiles)
