@@ -1,16 +1,14 @@
 # linux-pipa-patches
 
-Patch series for the Xiaomi Pad 6 (pipa, Qualcomm SM8250) Linux kernel,
-maintained in lockstep with the `linux-pipa-dev` PKGBUILD in
-[`maakiopus/PKGBUILDs-pipa`](https://github.com/maakiopus/PKGBUILDs-pipa).
+Kernel patches for the Xiaomi Pad 6 (pipa, Qualcomm SM8250), applied to
+Linux v7.4-rc7. The `linux-pipa-dev` PKGBUILD in
+[`maakiopus/PKGBUILDs-pipa`](https://github.com/maakiopus/PKGBUILDs-pipa)
+builds from this series.
 
-The patches are applied on top of a plain upstream Linux build. The current
-base is:
-
-- **Base tag:** `v7.4-rc7`
-- **Base commit:** `0c2bc7e77f8a46125d6da37a048612fe7dd4be24`
-- **Tarball:** `https://git.kernel.org/torvalds/t/linux-7.4-rc7.tar.gz`
-- **SHA-512:** `11b83a501a3c617ddf7945d95ddda1b292babe59690eb515d0b40a8594aaa42a07e3365560dd24299087c29d89ba6e149c0087d932febcaa37b7af4c74174468`
+- Base tag: `v7.4-rc7`
+- Base commit: `0c2bc7e77f8a46125d6da37a048612fe7dd4be24`
+- Tarball: `https://git.kernel.org/torvalds/t/linux-7.4-rc7.tar.gz`
+- SHA-512: `11b83a501a3c617ddf7945d95ddda1b292babe59690eb515d0b40a8594aaa42a07e3365560dd24299087c29d89ba6e149c0087d932febcaa37b7af4c74174468`
 
 ## Applying
 
@@ -21,138 +19,131 @@ tar -xzf linux-7.4-rc7.tar.gz
 ./apply.sh linux-7.4-rc7
 ```
 
-`apply.sh` applies `series` in order with GNU patch at `--fuzz=0` so every
-patch must match its intended context. The patches are also standard
-`git format-patch` files and can be applied with `git am` or `git apply`.
+`apply.sh` reads `series`, applies each patch in order with GNU patch at
+`--fuzz=0`, and fails on the first mismatch. The files use
+`git format-patch` format, so `git am` and `git apply` work too.
 
-## What is in the series
+## Patchsets
 
-There are **234 patches**, exported in application order from the maintained
-`pipa/7.4-rc7` development branch.
+There are 234 patches. `series` runs them in numeric order, and the files
+are grouped under `patches/` by source:
 
-### By source
+- `patches/pipa-sm8250/` (`0001`–`0103`, 103 patches)
+  Xiaomi Pad 6 panel, touchscreen, USB/Type-C, charger, audio, cameras,
+  sensors and DTS support, imported from
+  [rmuxnet/linux](https://gitlab.com/rmuxnet/linux) `pipa/7.4-rc3`
+  (`d0cd2c556f0b9d108b70c58f9b0951f859304aff`). Original authors and
+  sign-offs are kept. The stack started on `v7.4-rc6` and is rebased onto
+  `v7.4-rc7`.
 
-1. **Pipa SM8250 support (103 patches, `0001`–`0103`)** — Xiaomi Pad 6 panel,
-   touchscreen, USB/Type-C, charger, audio, cameras, sensors and DTS support.
-   Credit: [rmuxnet/linux](https://gitlab.com/rmuxnet/linux) `pipa/7.4-rc3`
-   (`d0cd2c556f0b9d108b70c58f9b0951f859304aff`, 103 commits) by rmuxnet and
-   contributors (Armandas Kvietkus, Arseniy Velikanov, vipoll, Luka Panio,
-   and others; original authors and sign-offs are preserved in each patch).
-   The stack was originally rebased onto `v7.4-rc6` and is now rebased onto
-   `v7.4-rc7`.
+- `patches/pipa-local/` (`0104`–`0106`, `0204`, `0233`, `0234`, 6 patches)
+  Local patches carried from the pipa packaging tree:
+  - `0104` `kbuild: optimize kernel and host tools with -O3` (from the
+    vipao dev branch, `linux-pipa-dev/0013-optimize_harder_O3.patch`)
+  - `0105` `arm64: dts: qcom: pipa: enlarge ramoops dmesg record` (Maaki)
+  - `0106` `Input: nt36xxx - Stop the panel follower callbacks at shutdown`
+    (Armandas Kvietkus)
+  - `0204` `arm64: dts: qcom: pipa: wire VBUS regulator to Type-C connector`
+    (Maaki)
+  - `0233` `media: i2c: cn3927: add Chipnext CN3927 lens actuator` (Maaki)
+  - `0234` `arm64: dts: qcom: pipa: add rear camera autofocus` (Maaki)
 
-2. **PKGBUILDs-pipa local patches (6 patches)** — carried from the pipa
-   packaging tree:
-   - `0104` `kbuild: optimize kernel and host tools with -O3` (originally
-     imported from the vipao dev branch into
-     `linux-pipa-dev/0013-optimize_harder_O3.patch`)
-   - `0105` `arm64: dts: qcom: pipa: enlarge ramoops dmesg record` (Maaki)
-   - `0106` `Input: nt36xxx - Stop the panel follower callbacks at shutdown`
-     (Armandas Kvietkus)
-   - `0204` `arm64: dts: qcom: pipa: wire VBUS regulator to Type-C connector`
-     (Maaki; enables pm8150b_vbus for USB-C source/DisplayPort altmode)
-   - `0233` `media: i2c: cn3927: add Chipnext CN3927 lens actuator` (Maaki;
-     pending upstream CN3927 driver adapted for pipa; V4L2 focus actuator)
-   - `0234` `arm64: dts: qcom: pipa: add rear camera autofocus` (Maaki;
-     CN3927 VCM on CCI0 wired to the OV13B10 rear sensor via `lens-focus`)
+- `patches/lemonades-sm8250/` (`0107`–`0203`, 97 patches)
+  Ported from [divyam234/dotfiles](https://github.com/divyam234/dotfiles)
+  `hosts/lemonades/kernel/patches`, built on the Nura SM8250 7.3.0 kernel
+  (`gitlab.nura.eco/soc/qualcomm-sm8250/linux`,
+  `b483ab5235518cada49a23867023f47ded7aae94`). It includes upstream work
+  by Dmitry Baryshkov, Roman Kuraev, Jean-Francois Bobier, bhunter and
+  others, plus these upstream series and fixes:
+  - `0107`–`0114`: DP fixes. `0107` is Dmitry Baryshkov,
+    `drm/msm/dp: don't take extra references on multiple plug events`
+    (hpd-irq-v8/06, also msm-next `c354a5ff0c`). `0108`–`0110` are
+    Jean-Francois Bobier (msm-next `1356a1657b`, `ba77f0680e`,
+    `d0fa875da6`). `0111`–`0112` are Jesse Casco (msm-next
+    `b8d3101f58`, `5719429301`). `0113` is Ian Rogers (msm-next
+    `6535de6c31`). `0114` is Burke Cates (msm-next `190629f1cd`).
+  - `0115`–`0122`: Dmitry Baryshkov's hpd-irq-v8 01–05 and 07–09
+    (06 is `0107`), from
+    `20261024-hpd-irq-events-v8-0-6ee949e7a384@oss.qualcomm.com`.
+  - `0123`–`0153`: Yongxing Mou's 31-patch Qualcomm msm-dp-mst-v10 series,
+    from `20261208-msm-dp-mst-v10-0-22c4606f51ac@oss.qualcomm.com`.
+  - `0154`–`0159`: six patches (v3 01, 03, 04, 05, 09, 10) from Gianfranco
+    Mariotti's DP hotplug/link/PHY series,
+    `20261202234640.9379-1-gianfranco.mariotti94@gmail.com`.
+  - Iris HFI Gen1 VPU fixes: `0160`–`0176`, `0191`, `0194`–`0196`,
+    `0201`–`0202`.
+  - USB Type-C, DisplayPort and PHY fixes: `0177`–`0183`, `0192`,
+    `0197`–`0198`.
+  - DSI/DPU fixes: `0184`–`0190`, `0193`, `0199`–`0200`, `0203`.
 
-3. **Lemonades/SM8250 patches (97 patches, `0107`–`0203`)** — ported from
-   [divyam234/dotfiles](https://github.com/divyam234/dotfiles)
-   `hosts/lemonades/kernel/patches`. That series is built on the Nura SM8250
-   7.3.0 kernel (`gitlab.nura.eco/soc/qualcomm-sm8250/linux`, commit
-   `b483ab5235518cada49a23867023f47ded7aae94`) and contains upstream work by
-   Dmitry Baryshkov, Roman Kuraev, Jean-Francois Bobier, bhunter and others,
-   plus the following upstream-series imports:
-   - **msm-next DP fixes (`0107`–`0114`)**: `0107` = Dmitry Baryshkov,
-     `drm/msm/dp: don't take extra references on multiple plug events`
-     (also hpd-irq-v8/06); `0108`–`0110` = Jean-Francois Bobier (msm-next
-     commits `1356a1657b`, `ba77f0680e`, `d0fa875da6`); `0111`–`0112` =
-     Jesse Casco (msm-next `b8d3101f58`, `5719429301`); `0113` = Ian Rogers
-     (msm-next `6535de6c31`); `0114` = Burke Cates (msm-next `190629f1cd`).
-   - **IRQ_HPD propagation (`0115`–`0122`)**: hpd-irq-v8/01–05,07–09 by
-     Dmitry Baryshkov (the missing 06 is `0107`), upstream mbox
-     `20261024-hpd-irq-events-v8-0-6ee949e7a384@oss.qualcomm.com`.
-   - **Qualcomm MSM DP MST v10 (`0123`–`0153`)**: 31 patches by Yongxing Mou,
-     upstream post `20261208-msm-dp-mst-v10-0-22c4606f51ac@oss.qualcomm.com`.
-   - **DP hotplug/link/PHY fixes (`0154`–`0159`)**: subset (v3 01,03,04,05,
-     09,10) of Gianfranco Mariotti's series
-     `20261202234640.9379-1-gianfranco.mariotti94@gmail.com`.
-   - **Iris HFI Gen1 VPU fixes**: `0160`–`0176`, `0191`, `0194`–`0196`,
-     `0201`–`0202` (decode VP8/MPEG1/MPEG2/10-bit, encode
-     VP8/NV21/10-bit/P010/QC10C, VP9 SM8250 session handling, display-delay
-     controls, buffer sizing, VPU clock boost).
-   - **USB Type-C/DisplayPort/PHY fixes**: `0177`–`0183`, `0192`,
-     `0197`–`0198`.
-   - **DSI/DPU fixes**: `0184`–`0190`, `0193`, `0199`–`0200`, `0203`.
-   - **local DP/Type-C fixes**: `0197`–`0198` (Type-C altmode/DP probe fixes).
+  Commit messages note context rebases. Some still mention `v7.4-rc6`
+  because the stack was first ported onto rc6 and then rebased onto rc7.
 
-   Individual commit messages note context rebases; some note `v7.4-rc6`
-   because the series was first ported onto rc6 and then cleanly rebased
-   onto `v7.4-rc7`.
+- `patches/pocknix-sm8250/` (`0205`–`0213`, 9 patches)
+  From [`shuuri-labs/pocknix-os`](https://github.com/shuuri-labs/pocknix-os)
+  `kernel/sm8250/patches`:
 
-4. **Pocknix SM8250 fixes (9 patches, `0205`–`0213`)** — imported from
-   [`shuuri-labs/pocknix-os`](https://github.com/shuuri-labs/pocknix-os)
-   `kernel/sm8250/patches`:
+  | Patch | Source | Author | Purpose |
+  |---|---|---|---|
+  | `0205` | `30-sm8250/0102` | spycat88 | PM8150 RTC nvmem offset in SDAM2 (`rtc_offset@bc`) |
+  | `0206` | `30-sm8250/1084` | shuuri-labs | `qcom_fg`: report `CHARGE_FULL` and `CHARGE_NOW` |
+  | `0207` | `30-sm8250/1085` | shuuri-labs | `qcom_pm8150b_charger`: report `ONLINE` as 0 or 1 |
+  | `0208` | `30-sm8250/1070` | xenocideend | `qcom_pm8150b_charger`: fix wakeirq leak on remove |
+  | `0209` | `30-sm8250/1120` | shuuri-labs | `qcom-pmic-typec`: recheck CC and VBUS on resume |
+  | `0210` | `30-sm8250/1097` | transentient | `camcc-sm8250`: keep GDSC clock on without XO vote |
+  | `0211` | `30-sm8250/1098` | transentient | `dsi/phy`: release AHB clock prepare in runtime suspend |
+  | `0212` | `30-sm8250/1150` | Ondřej Herman | `sm8250-lpass-lpi` pinctrl: force runtime suspend across sleep |
+  | `0213` | `20-version/0015` | sunshineinabox | `dpu`: correct SM8250 linear danger LUT |
 
-   | Patch | Pocknix path | Author / source | Purpose |
-   |---|---|---|---|
-   | `0205` | `30-sm8250/0102` | spycat88 | PM8150 RTC nvmem offset in SDAM2 (`rtc_offset@bc`) so `rtc-pm8xxx` keeps wall-clock time across boots |
-   | `0206` | `30-sm8250/1084` | shuuri-labs | `qcom_fg`: report `CHARGE_FULL` and `CHARGE_NOW` for UPower runtime/energy |
-   | `0207` | `30-sm8250/1085` | shuuri-labs | `qcom_pm8150b_charger`: report `ONLINE` as 0/1 |
-   | `0208` | `30-sm8250/1070` | xenocideend | `qcom_pm8150b_charger`: fix wakeirq leak on remove (devm) |
-   | `0209` | `30-sm8250/1120` | shuuri-labs | `qcom-pmic-typec`: recheck CC/VBUS on resume (unplug during s2idle) |
-   | `0210` | `30-sm8250/1097` | transentient | `camcc-sm8250`: keep GDSC clock on without framework XO vote |
-   | `0211` | `30-sm8250/1098` | transentient | `dsi/phy`: release AHB clock prepare in runtime suspend (XO vote) |
-   | `0212` | `30-sm8250/1150` | Ondřej Herman | `sm8250-lpass-lpi` pinctrl: force runtime suspend across system sleep |
-   | `0213` | `20-version/0015` | sunshineinabox | `dpu`: correct SM8250 linear danger LUT |
+- `patches/pocknix-common/` (`0214`–`0232`, 19 patches)
+  Selected from
+  [`kernel/common/patches`](https://github.com/shuuri-labs/pocknix-os/tree/main/kernel/common/patches).
+  Sources are from pocknix `PATCHES.md`:
 
-5. **Pocknix common fixes (19 patches, `0214`–`0232`)** — selected from
-   [`kernel/common/patches`](https://github.com/shuuri-labs/pocknix-os/tree/main/kernel/common/patches);
-   source notes below are from pocknix `PATCHES.md`:
+  | Patch | Source | Author / source | Purpose |
+  |---|---|---|---|
+  | `0214` | `1001` | jaewun | UFS qcom: balance IRQ disable on host_reset error exits |
+  | `0215` | `1008` | jaewun | UFS qcom: disable HW auto-hibern8 with clk-gating hibern8 |
+  | `0216` | `1010` | jaewun | UFS qcom: keep M-PHY powered on hibern8 park when `no_phy_retention` |
+  | `0217` | `1054` | armada 0522 | PCI host-common: only endpoints veto D3cold |
+  | `0218` | `1076` | gennro (kettlelinux 1350, armada 0620) | a6xx: HFI IRQ clears only the CM3 fault bit |
+  | `0219` | `1077` | gennro (kettlelinux 1351, armada 0621) | a6xx: bound GMU wait for fault devcoredump |
+  | `0220` | `1078` | armada 0622 | a6xx: mask HFI IRQ before booting the GMU |
+  | `0221` | `1080` | pocknix | `pm8941-pwrkey`: drop wake press and release within 1 s of resume |
+  | `0222` | `1099` | armada 0569 | `smp2p`: reset inbound state only on remote restart |
+  | `0223` | `1108` | armada 0564 (PR #759), rebased | `soundwire/qcom`: force runtime suspend across sleep on clock-stop buses |
+  | `0224` | `1110` | virtudude (armada 0510) | qcom ICE: unwind clocks on resume failure |
+  | `0225` | `1135` | Neil Armstrong (Linaro, Valve `a1190a326d84`) | `qcom-cpufreq-hw`: set suspend frequency |
+  | `0226` | `1140` | Ajay Kumar Nandam, LKML 2026-09-28 | LPASS RX macro: manage clocks in runtime PM |
+  | `0227` | `1141` | Ajay Kumar Nandam, LKML 2026-09-28 | LPASS TX macro: manage clocks in runtime PM |
+  | `0228` | `1142` | Ajay Kumar Nandam, LKML 2026-09-28, rebased | LPASS VA macro: manage clocks in runtime PM |
+  | `0229` | `1143` | Ajay Kumar Nandam, LKML 2026-09-28 | LPASS WSA macro: manage clocks in runtime PM |
+  | `0230` | `1144` | Ajay Kumar Nandam, LKML 2026-09-28 | LPASS macros: drop `PM_CLK` dependency |
+  | `0231` | `1146` | Ondřej Herman | `q6afe`: handle LPASS core HW devote response synchronously |
+  | `0232` | `1147` | Ondřej Herman, rebased | `dwc3-qcom-legacy`: skip system resume when already runtime suspended |
 
-   | Patch | Pocknix ID | Author / source | Purpose |
-   |---|---|---|---|
-   | `0214` | `1001` | jaewun | UFS qcom: balance IRQ disable depth on host_reset error exits |
-   | `0215` | `1008` | jaewun | UFS qcom: disable HW auto-hibern8 when SW clk-gating hibern8 is used |
-   | `0216` | `1010` | jaewun | UFS qcom: keep M-PHY powered across hibern8 parking on `no_phy_retention` |
-   | `0217` | `1054` | armada 0522 | PCI host-common: only endpoints veto D3cold (s2idle power-down) |
-   | `0218` | `1076` | gennro (kettlelinux 1350 / armada 0620) | a6xx: HFI IRQ clears only the CM3 fault bit |
-   | `0219` | `1077` | gennro (kettlelinux 1351 / armada 0621) | a6xx: bound GMU wait for fault devcoredump (2 s) |
-   | `0220` | `1078` | armada 0622 | a6xx: mask HFI IRQ before booting the GMU |
-   | `0221` | `1080` | pocknix (ours) | `pm8941-pwrkey`: drop wake press/release within 1 s of resume |
-   | `0222` | `1099` | armada 0569 | `smp2p`: reset inbound state only on detected remote restart |
-   | `0223` | `1108` | armada 0564 (PR #759); rebased | `soundwire/qcom`: force runtime suspend across system sleep (clock-stop buses only) |
-   | `0224` | `1110` | virtudude (armada 0510) | qcom ICE: unwind clocks on resume failure |
-   | `0225` | `1135` | Neil Armstrong (Linaro; Valve a1190a326d84) | `qcom-cpufreq-hw`: set suspend frequency |
-   | `0226` | `1140` | Ajay Kumar Nandam, LKML 2026-09-28 | LPASS RX macro: manage clocks in runtime PM |
-   | `0227` | `1141` | Ajay Kumar Nandam, LKML 2026-09-28 | LPASS TX macro: manage clocks in runtime PM |
-   | `0228` | `1142` | Ajay Kumar Nandam, LKML 2026-09-28; rebased | LPASS VA macro: manage clocks in runtime PM (keeps `0057` retry loop) |
-   | `0229` | `1143` | Ajay Kumar Nandam, LKML 2026-09-28 | LPASS WSA macro: manage clocks in runtime PM |
-   | `0230` | `1144` | Ajay Kumar Nandam, LKML 2026-09-28 | LPASS macros: drop `PM_CLK` dependency |
-   | `0231` | `1146` | pocknix (ours; Ondřej Herman) | `q6afe`: handle LPASS core HW devote response synchronously |
-   | `0232` | `1147` | pocknix (ours; Ondřej Herman); rebased | `dwc3-qcom-legacy`: skip system resume when already runtime suspended |
+  Patches from pocknix common that are already in v7.4-rc7 or skipped:
+  `1016`–`1018`, `1029`, `1101`–`1106`, `1131`–`1133`, `1145`,
+  `1187`–`1193`, plus sm8550, ath12k, fan and FEX patches.
 
-   Already present in v7.4-rc7 or skipped from pocknix common: `1016`–`1018`,
-   `1029`, `1101`–`1106`, `1131`–`1133`, `1145`, `1187`–`1193` (already in base),
-   plus board-only/sm8550/ath12k/fan/FEX patches.
+rmuxnet's `build.sh` helper is in patch `0089` unchanged.
 
-The pipa stack also carries rmuxnet's kernel-tree `build.sh` helper (patch
-`0089` in this export) unchanged from the source branch.
+## Scope and functional areas
 
-## Scope filters and functional categories
+Each patch has one scope and one area.
 
-Every patch is assigned one **scope** and one **functional area**:
+Pipa-specific covers the board DTS, pipa-only hardware drivers (NT36532
+panel, NT36xxx touch and pen, Nanosic keyboard, Awinic amps, bq25970 and
+NU1665 chargers, CN3927 wiring), pipa config quirks and local build helpers.
 
-- **Pipa-specific** — board/device wiring, pipa-exclusive hardware drivers
-  (NT36532 panel, NT36xxx touch/pen, Nanosic keyboard, Awinic AMPS, bq25970 /
-  NU1665 chargers, CN3927 VCM wiring), pipa DTS/config quirks and local
-  build helpers.
-- **SM8250/chipset-specific** — Qualcomm SoC/PMIC/driver changes shared with
-  other SM8250-class devices (MSM DP/DPU/DSI, Adreno/a6xx, LPASS/WCD, Iris
-  video codec, QCOM UFS/ICE/PCIe/PHY, SM8250 DPU catalog).
-- **Mainline/generic** — subsystem/core or generic driver changes not tied to
-  pipa or SM8250-specific registers (DRM connector/bridge core, USB Type-C/DP
-  altmode/TCPM, generic sensor/lens drivers, PCI host-common, generic build).
+SM8250/chipset-specific covers Qualcomm SoC, PMIC and driver changes shared
+with other SM8250 boards: MSM DP/DPU/DSI, Adreno a6xx, LPASS/WCD, Iris,
+QCOM UFS/ICE/PCIe/PHY and the SM8250 DPU catalog.
+
+Mainline/generic covers subsystem and generic driver changes that are not
+tied to pipa or SM8250 registers: DRM connector and bridge core, USB Type-C
+and DP altmode/TCPM, generic sensor and lens drivers, PCI host-common, and
+generic build changes.
 
 | Scope | Patches |
 |---|---:|
@@ -160,105 +151,89 @@ Every patch is assigned one **scope** and one **functional area**:
 | SM8250/chipset-specific | 134 |
 | Mainline/generic | 17 |
 
-<details>
-<summary><b>Pipa-specific patch numbers</b></summary>
+### Scope lists
 
-0002–0024, 0026, 0027, 0032–0036, 0039–0045, 0047, 0049, 0050, 0052–0055, 0059–0081, 0084, 0086, 0089–0091, 0093, 0095, 0097, 0099, 0101–0103, 0105, 0106, 0204, 0234
+Pipa-specific (83): 0002–0024, 0026, 0027, 0032–0036, 0039–0045, 0047, 0049, 0050, 0052–0055, 0059–0081, 0084, 0086, 0089–0091, 0093, 0095, 0097, 0099, 0101–0103, 0105, 0106, 0204, 0234
 
-</details>
+SM8250/chipset-specific (134): 0001, 0025, 0028–0031, 0037, 0038, 0051, 0056–0058, 0082, 0083, 0085, 0087, 0088, 0092, 0094, 0098, 0100, 0107–0114, 0120, 0121, 0123–0140, 0143–0191, 0193–0196, 0199–0203, 0205–0216, 0218–0232
 
-<details>
-<summary><b>SM8250/chipset-specific patch numbers</b></summary>
+Mainline/generic (17): 0046, 0048, 0096, 0104, 0115–0119, 0122, 0141, 0142, 0192, 0197, 0198, 0217, 0233
 
-0001, 0025, 0028–0031, 0037, 0038, 0051, 0056–0058, 0082, 0083, 0085, 0087, 0088, 0092, 0094, 0098, 0100, 0107–0114, 0120, 0121, 0123–0140, 0143–0191, 0193–0196, 0199–0203, 0205–0216, 0218–0232
+### Categories by scope
 
-</details>
-
-<details>
-<summary><b>Mainline/generic patch numbers</b></summary>
-
-0046, 0048, 0096, 0104, 0115–0119, 0122, 0141, 0142, 0192, 0197, 0198, 0217, 0233
-
-</details>
-
-### Category × scope counts
-
-| Functional area | Pipa | Chipset | Mainline | Total |
+| Area | Pipa | Chipset | Mainline | Total |
 |---|---:|---:|---:|---:|
-| Display: panel, DSI & DPU | 7 | 13 | 0 | 20 |
-| Touchscreen, pen & panel follower | 13 | 0 | 0 | 13 |
-| Input: keyboard, touchpad, hall & power key | 20 | 1 | 0 | 21 |
-| Audio: speakers, mics, LPASS & DP audio | 5 | 12 | 0 | 17 |
-| Power: battery, chargers, PMIC & RTC | 14 | 13 | 0 | 27 |
-| USB-C, Type-C & USB PHY | 2 | 9 | 4 | 15 |
-| Wi-Fi & Bluetooth | 1 | 1 | 0 | 2 |
-| Cameras & flashlight | 4 | 0 | 3 | 7 |
-| DisplayPort: MST, HPD & link | 0 | 45 | 8 | 53 |
-| Video codec: Iris & Venus | 0 | 24 | 0 | 24 |
-| CPU, GPU, IOMMU, clocks & perf | 3 | 9 | 0 | 12 |
-| UFS, storage & ICE | 0 | 4 | 0 | 4 |
-| Suspend & platform PM | 0 | 1 | 1 | 2 |
-| Build, config, compat & scripts | 14 | 2 | 1 | 17 |
+| Display: panel, DSI and DPU | 7 | 13 | 0 | 20 |
+| Touchscreen, pen and panel follower | 13 | 0 | 0 | 13 |
+| Input: keyboard, touchpad, hall sensor and power key | 20 | 1 | 0 | 21 |
+| Audio: speakers, mics, LPASS and DP audio | 5 | 12 | 0 | 17 |
+| Power: battery, chargers, PMIC and RTC | 14 | 13 | 0 | 27 |
+| USB-C, Type-C and USB PHY | 2 | 9 | 4 | 15 |
+| Wi-Fi and Bluetooth | 1 | 1 | 0 | 2 |
+| Cameras and flashlight | 4 | 0 | 3 | 7 |
+| DisplayPort: MST, HPD and link | 0 | 45 | 8 | 53 |
+| Video codec: Iris and Venus | 0 | 24 | 0 | 24 |
+| CPU, GPU, IOMMU, clocks and perf | 3 | 9 | 0 | 12 |
+| UFS, storage and ICE | 0 | 4 | 0 | 4 |
+| Suspend and platform PM | 0 | 1 | 1 | 2 |
+| Build, config, compat and scripts | 14 | 2 | 1 | 17 |
 
 ### Pipa-specific (83 patches)
 
-- **Display: panel, DSI & DPU (7)**: 0002–0007, 0097
-- **Touchscreen, pen & panel follower (13)**: 0011, 0012, 0014–0022, 0101, 0106
-- **Input: keyboard, touchpad, hall & power key (20)**: 0044, 0045, 0052, 0062–0078
-- **Audio: speakers, mics, LPASS & DP audio (5)**: 0053–0055, 0059, 0086
-- **Power: battery, chargers, PMIC & RTC (14)**: 0032–0035, 0039–0043, 0060, 0061, 0084, 0095, 0102
-- **USB-C, Type-C & USB PHY (2)**: 0023, 0204
-- **Wi-Fi & Bluetooth (1)**: 0026
-- **Cameras & flashlight (4)**: 0047, 0049, 0090, 0234
-- **CPU, GPU, IOMMU, clocks & perf (3)**: 0050, 0091, 0103
-- **Build, config, compat & scripts (14)**: 0008–0010, 0013, 0024, 0027, 0036, 0079–0081, 0089, 0093, 0099, 0105
+- Display (7): 0002–0007, 0097
+- Touch/pen (13): 0011, 0012, 0014–0022, 0101, 0106
+- Input (20): 0044, 0045, 0052, 0062–0078
+- Audio (5): 0053–0055, 0059, 0086
+- Power/RTC (14): 0032–0035, 0039–0043, 0060, 0061, 0084, 0095, 0102
+- USB-C (2): 0023, 0204
+- Wi-Fi/BT (1): 0026
+- Cameras (4): 0047, 0049, 0090, 0234
+- CPU/GPU/clocks (3): 0050, 0091, 0103
+- Build/config (14): 0008–0010, 0013, 0024, 0027, 0036, 0079–0081, 0089, 0093, 0099, 0105
 
 ### SM8250/chipset-specific (134 patches)
 
-- **Display: panel, DSI & DPU (13)**: 0001, 0100, 0184–0190, 0193, 0199, 0211, 0213
-- **Input: keyboard, touchpad, hall & power key (1)**: 0221
-- **Audio: speakers, mics, LPASS & DP audio (12)**: 0057, 0058, 0087, 0098, 0212, 0223, 0226–0231
-- **Power: battery, chargers, PMIC & RTC (13)**: 0028–0031, 0037, 0038, 0056, 0092, 0094, 0205–0208
-- **USB-C, Type-C & USB PHY (9)**: 0177–0183, 0209, 0232
-- **Wi-Fi & Bluetooth (1)**: 0025
-- **DisplayPort: MST, HPD & link (45)**: 0107–0114, 0120, 0121, 0123–0140, 0143–0159
-- **Video codec: Iris & Venus (24)**: 0088, 0160–0176, 0191, 0194–0196, 0201, 0202
-- **CPU, GPU, IOMMU, clocks & perf (9)**: 0051, 0085, 0200, 0203, 0210, 0218–0220, 0225
-- **UFS, storage & ICE (4)**: 0214–0216, 0224
-- **Suspend & platform PM (1)**: 0222
-- **Build, config, compat & scripts (2)**: 0082, 0083
+- Display (13): 0001, 0100, 0184–0190, 0193, 0199, 0211, 0213
+- Input (1): 0221
+- Audio (12): 0057, 0058, 0087, 0098, 0212, 0223, 0226–0231
+- Power/RTC (13): 0028–0031, 0037, 0038, 0056, 0092, 0094, 0205–0208
+- USB-C (9): 0177–0183, 0209, 0232
+- Wi-Fi/BT (1): 0025
+- DisplayPort (45): 0107–0114, 0120, 0121, 0123–0140, 0143–0159
+- Video codec (24): 0088, 0160–0176, 0191, 0194–0196, 0201, 0202
+- CPU/GPU/clocks (9): 0051, 0085, 0200, 0203, 0210, 0218–0220, 0225
+- UFS/storage (4): 0214–0216, 0224
+- Platform PM (1): 0222
+- Build/config (2): 0082, 0083
 
 ### Mainline/generic (17 patches)
 
-- **USB-C, Type-C & USB PHY (4)**: 0048, 0192, 0197, 0198
-- **Cameras & flashlight (3)**: 0046, 0096, 0233
-- **DisplayPort: MST, HPD & link (8)**: 0115–0119, 0122, 0141, 0142
-- **Suspend & platform PM (1)**: 0217
-- **Build, config, compat & scripts (1)**: 0104
+- USB-C (4): 0048, 0192, 0197, 0198
+- Cameras (3): 0046, 0096, 0233
+- DisplayPort (8): 0115–0119, 0122, 0141, 0142
+- Platform PM (1): 0217
+- Build/config (1): 0104
 
 ## Attribution notes
 
-Real authors and sign-offs are preserved where the source patches had them.
-Upstream attribution was restored in the patch headers for `0107`–`0159`:
-see the msm-next commit hashes and upstream mailing-list series links in the
-Lemonades section above. `0198` now uses Jean-Francois Bobier's upstream
-email. Remaining placeholder identities from source exports are:
+Authors and sign-offs from the source patches are kept. Patch headers for
+`0107`–`0159` now carry the upstream authors and subjects from msm-next,
+hpd-irq-v8, mst-v10 and Gianfranco Mariotti's series. `0198` uses
+Jean-Francois Bobier's email. Remaining placeholders from source exports:
 
-- `test <test@local>`: patch `0197` only (`typec: complete mux before
-  reporting HPD`; Lemonades export, no upstream source located).
-- `bhunter <bhunter@local>`: patch `0202` — credit: divyam234/dotfiles
+- `test <test@local>`: `0197` (`typec: complete mux before reporting HPD`,
+  Lemonades export, no upstream source found).
+- `bhunter <bhunter@local>`: `0202`, from divyam234/dotfiles
   `hosts/lemonades/kernel/patches`.
-- `patch-port <patch-port@local>`: patch `0104` (`-O3` carried from
-  `PKGBUILDs-pipa/linux-pipa-dev/0013-optimize_harder_O3.patch`, originally
-  imported from the vipao dev branch).
-- `unknown <unknown@localhost>`: patches `0193`, `0199`, `0200`, `0201`,
-  `0203` — provenance: Lemonades patch set; original author names are
-  preserved in commit bodies where available.
-- `Armada <noreply@armada.local>` on `0217`, `0220`, `0222`, `0223` are the
-  source pocknix/armada labels; upstream source IDs are recorded in the
-  Pocknix common table above.
+- `patch-port <patch-port@local>`: `0104`, from
+  `PKGBUILDs-pipa/linux-pipa-dev/0013-optimize_harder_O3.patch`.
+- `unknown <unknown@localhost>`: `0193`, `0199`, `0200`, `0201`, `0203`,
+  from the Lemonades patch set. Original author names are in commit bodies
+  where available.
+- `Armada <noreply@armada.local>` on `0217`, `0220`, `0222`, `0223` is the
+  source label from pocknix/armada; source IDs are in the common table.
 
-All patch contents retain their original licenses (GPL-2.0 for kernel code,
+All patch contents keep their original licenses (GPL-2.0 for kernel code
 unless a patch says otherwise).
 
 ## Patch index
