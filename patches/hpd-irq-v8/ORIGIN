@@ -1,4 +1,7 @@
-tag: hpd-irq-v8
-source: https://lore.kernel.org/r/20261024-hpd-irq-events-v8-0-6ee949e7a384@oss.qualcomm.com
+tag: nura-sm8250
+patchset: hpd-irq-v8
+source: https://gitlab.nura.eco/soc/qualcomm-sm8250/linux
+commit: b483ab5235518cada49a23867023f47ded7aae94
+upstream: https://lore.kernel.org/r/20261024-hpd-irq-events-v8-0-6ee949e7a384@oss.qualcomm.com
 patches: 0115-0122
 notes: Dmitry Baryshkov's hpd-irq-v8 patches 01-05 and 07-09; patch 06 is 0107.

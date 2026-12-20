@@ -1,4 +1,7 @@
-tag: nura-sm8250-local
-source: Nura SM8250 / Lemonades local tree
+tag: nura-sm8250
+patchset: nura-sm8250-local
+source: https://gitlab.nura.eco/soc/qualcomm-sm8250/linux
+commit: b483ab5235518cada49a23867023f47ded7aae94
+upstream: Nura SM8250 / Lemonades local tree
 patches: 0193, 0197, 0199-0200, 0203
 notes: Local DPU, Type-C, display clock and IOMMU work imported through divyam234/dotfiles. 0193 and 0197 lack an upstream author in the export.

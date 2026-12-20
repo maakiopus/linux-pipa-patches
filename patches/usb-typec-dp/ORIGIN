@@ -1,4 +1,7 @@
-tag: usb-typec-dp
-source: https://lkml.rescloud.iu.edu/2610.0/08543.html
+tag: nura-sm8250
+patchset: usb-typec-dp
+source: https://gitlab.nura.eco/soc/qualcomm-sm8250/linux
+commit: b483ab5235518cada49a23867023f47ded7aae94
+upstream: https://lkml.rescloud.iu.edu/2610.0/08543.html
 patches: 0198
 notes: Jean-Francois Bobier, defer DP altmode probe until the port is host.

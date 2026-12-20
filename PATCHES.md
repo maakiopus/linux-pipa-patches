@@ -16,17 +16,17 @@ are grouped under `patches/` by source.
 | Folder | Origin tag | Import source |
 |---|---|---|
 | `patches/pipa-sm8250/` | `rmuxnet-pipa` | rmuxnet/linux `pipa/7.4-rc3` (`d0cd2c556f0b9d108b70c58f9b0951f859304aff`) |
-| `patches/msm-next-dp/` | `msm-next-dp` | msm-next / LKML |
-| `patches/hpd-irq-v8/` | `hpd-irq-v8` | lore `20261024-hpd-irq-events-v8-0-6ee949e7a384@oss.qualcomm.com` |
-| `patches/msm-dp-mst-v10/` | `msm-dp-mst-v10` | lore `20261208-msm-dp-mst-v10-0-22c4606f51ac@oss.qualcomm.com` |
-| `patches/dp-hotplug-v3/` | `dp-hotplug-v3` | lore `20261202234640.9379-1-gianfranco.mariotti94@gmail.com` |
-| `patches/iris-gen1/` | `iris-gen1` | LKML / Nura SM8250 / OnePlusOSS |
-| `patches/qcom-usb-dp-phy/` | `qcom-usb-dp-phy` | Roman Kuraev / LKML |
-| `patches/msm-dpu-res-clean-v2/` | `msm-dpu-res-clean-v2` | lore `20261026-msm-dpu-res-clean-v2-1-3d864435186e@gmail.com` |
-| `patches/qcom-dpu-sm8250/` | `qcom-dpu-sm8250` | Roman Kuraev |
-| `patches/usb-typec-tcpm-prswap/` | `usb-typec-tcpm-prswap` | Roman Kuraev |
-| `patches/usb-typec-dp/` | `usb-typec-dp` | Jean-Francois Bobier, LKML `20261005125645.17899-1-jean-francois.bobier@laposte.net` |
-| `patches/nura-sm8250-local/` | `nura-sm8250-local` | Nura SM8250 / Lemonades local tree |
+| `patches/msm-next-dp/` | `nura-sm8250` | Nura SM8250 kernel (`b483ab5235518cada49a23867023f47ded7aae94`); msm-next / LKML |
+| `patches/hpd-irq-v8/` | `nura-sm8250` | Nura SM8250 kernel (`b483ab5235518cada49a23867023f47ded7aae94`); lore `20261024-hpd-irq-events-v8-0-6ee949e7a384@oss.qualcomm.com` |
+| `patches/msm-dp-mst-v10/` | `nura-sm8250` | Nura SM8250 kernel (`b483ab5235518cada49a23867023f47ded7aae94`); lore `20261208-msm-dp-mst-v10-0-22c4606f51ac@oss.qualcomm.com` |
+| `patches/dp-hotplug-v3/` | `nura-sm8250` | Nura SM8250 kernel (`b483ab5235518cada49a23867023f47ded7aae94`); lore `20261202234640.9379-1-gianfranco.mariotti94@gmail.com` |
+| `patches/iris-gen1/` | `nura-sm8250` | Nura SM8250 kernel (`b483ab5235518cada49a23867023f47ded7aae94`); LKML / Nura SM8250 / OnePlusOSS |
+| `patches/qcom-usb-dp-phy/` | `nura-sm8250` | Nura SM8250 kernel (`b483ab5235518cada49a23867023f47ded7aae94`); Roman Kuraev / LKML |
+| `patches/msm-dpu-res-clean-v2/` | `nura-sm8250` | Nura SM8250 kernel (`b483ab5235518cada49a23867023f47ded7aae94`); lore `20261026-msm-dpu-res-clean-v2-1-3d864435186e@gmail.com` |
+| `patches/qcom-dpu-sm8250/` | `nura-sm8250` | Nura SM8250 kernel (`b483ab5235518cada49a23867023f47ded7aae94`); Roman Kuraev |
+| `patches/usb-typec-tcpm-prswap/` | `nura-sm8250` | Nura SM8250 kernel (`b483ab5235518cada49a23867023f47ded7aae94`); Roman Kuraev |
+| `patches/usb-typec-dp/` | `nura-sm8250` | Nura SM8250 kernel (`b483ab5235518cada49a23867023f47ded7aae94`); Jean-Francois Bobier, LKML `20261005125645.17899-1-jean-francois.bobier@laposte.net` |
+| `patches/nura-sm8250-local/` | `nura-sm8250` | Nura SM8250 kernel (`b483ab5235518cada49a23867023f47ded7aae94`); Nura SM8250 / Lemonades local tree |
 | `patches/pipa-local/` | `pipa-local` | maakiopus/PKGBUILDs-pipa and local pipa work |
 | `patches/pocknix-sm8250/` | `pocknix-sm8250` | shuuri-labs/pocknix-os `kernel/sm8250/patches` |
 | `patches/pocknix-common/` | `pocknix-common` | shuuri-labs/pocknix-os `kernel/common/patches` |
@@ -56,11 +56,12 @@ Each patchset folder also contains an `ORIGIN` file with its tag and source.
   - `0234` `arm64: dts: qcom: pipa: add rear camera autofocus` (Maaki)
 
 - Lemonades-derived patchsets (`0107`–`0203`, 97 patches)
-  Import copy: [divyam234/dotfiles](https://github.com/divyam234/dotfiles)
-  `hosts/lemonades/kernel/patches`. Original base: Nura SM8250 7.3.0
-  (`gitlab.nura.eco/soc/qualcomm-sm8250/linux`,
-  `b483ab5235518cada49a23867023f47ded7aae94`). Each folder has its own
-  `ORIGIN` file with the upstream source refs:
+  All eleven folders come from the Nura SM8250 kernel
+  (`https://gitlab.nura.eco/soc/qualcomm-sm8250/linux`, commit
+  `b483ab5235518cada49a23867023f47ded7aae94`); the import copy is
+  divyam234/dotfiles `hosts/lemonades/kernel/patches`. Their origin tag is
+  `nura-sm8250`, and each folder carries its patchset name plus any upstream
+  series reference in `ORIGIN`:
 
   - `patches/msm-next-dp/` (`0107`–`0114`): msm-next fixes by Dmitry
     Baryshkov (`0107`), Jean-Francois Bobier (`0108`–`0110`), Jesse Casco

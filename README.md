@@ -23,7 +23,7 @@ Patch files live under `patches/` by source or patchset:
 
 - `patches/pipa-sm8250/`: Xiaomi Pad 6 board support (`0001`–`0103`)
 - `patches/pipa-local/`: packaging and camera patches (`0104`–`0106`, `0204`, `0233`, `0234`)
-- Lemonades-derived patches (`0107`–`0203`) are split by upstream patchset:
+- Nura SM8250-derived patches (`0107`–`0203`) are split by patchset:
   `msm-next-dp`, `hpd-irq-v8`, `msm-dp-mst-v10`, `dp-hotplug-v3`,
   `iris-gen1`, `qcom-usb-dp-phy`, `msm-dpu-res-clean-v2`,
   `qcom-dpu-sm8250`, `usb-typec-tcpm-prswap`, `usb-typec-dp`,
@@ -31,7 +31,7 @@ Patch files live under `patches/` by source or patchset:
 - `patches/pocknix-sm8250/`: Pocknix SM8250 fixes (`0205`–`0213`)
 - `patches/pocknix-common/`: selected Pocknix common fixes (`0214`–`0232`)
 
-Each folder has an `ORIGIN` file with its tag and source.
+Each folder has an `ORIGIN` file with its tag, patchset name, and source.
 
 `series` lists all 234 patches in apply order. See [PATCHES.md](PATCHES.md) for
 sources, attribution, scope and category breakdowns, and the full patch index.

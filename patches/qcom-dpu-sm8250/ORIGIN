@@ -1,4 +1,7 @@
-tag: qcom-dpu-sm8250
-source: Roman Kuraev
+tag: nura-sm8250
+patchset: qcom-dpu-sm8250
+source: https://gitlab.nura.eco/soc/qualcomm-sm8250/linux
+commit: b483ab5235518cada49a23867023f47ded7aae94
+upstream: Roman Kuraev
 patches: 0190
 notes: Pair SM8250 DSC blocks with the pingpong of their index.

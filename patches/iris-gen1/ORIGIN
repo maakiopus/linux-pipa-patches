@@ -1,4 +1,7 @@
-tag: iris-gen1
-source: LKML / Nura SM8250 / OnePlusOSS
+tag: nura-sm8250
+patchset: iris-gen1
+source: https://gitlab.nura.eco/soc/qualcomm-sm8250/linux
+commit: b483ab5235518cada49a23867023f47ded7aae94
+upstream: LKML / Nura SM8250 / OnePlusOSS
 patches: 0160-0176, 0191, 0194-0196, 0201-0202
 notes: Iris Gen1 decoder and encoder fixes by Dmitry Baryshkov, Roman Kuraev, Timo, Xilin Wu and bhunter. 0194 links LKML 20261029-iris-va-fixes-v1 and OnePlusOSS msm_vdec.c.

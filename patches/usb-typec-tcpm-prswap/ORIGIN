@@ -1,4 +1,7 @@
-tag: usb-typec-tcpm-prswap
-source: Roman Kuraev
+tag: nura-sm8250
+patchset: usb-typec-tcpm-prswap
+source: https://gitlab.nura.eco/soc/qualcomm-sm8250/linux
+commit: b483ab5235518cada49a23867023f47ded7aae94
+upstream: Roman Kuraev
 patches: 0192
 notes: Optional power-role-swap callback for tcpm.
