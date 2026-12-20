@@ -11,9 +11,18 @@ Patchset sources, scope, attribution, and the full patch index for
 ## Patchsets
 
 There are 234 patches. `series` runs them in numeric order, and the files
-are grouped under `patches/` by source:
+are grouped under `patches/` by source.
+
+| Folder | Origin tag | Import source |
+|---|---|---|
+| `patches/pipa-sm8250/` | `rmuxnet-pipa` | rmuxnet/linux `pipa/7.4-rc3` (`d0cd2c556f0b9d108b70c58f9b0951f859304aff`) |
+| `patches/lemonades-sm8250/` | mixed; tags per group below | divyam234/dotfiles `hosts/lemonades/kernel/patches` (Nura SM8250 7.3.0 base) |
+| `patches/pipa-local/` | `pipa-local` | maakiopus/PKGBUILDs-pipa and local pipa work |
+| `patches/pocknix-sm8250/` | `pocknix-sm8250` | shuuri-labs/pocknix-os `kernel/sm8250/patches` |
+| `patches/pocknix-common/` | `pocknix-common` | shuuri-labs/pocknix-os `kernel/common/patches` |
 
 - `patches/pipa-sm8250/` (`0001`–`0103`, 103 patches)
+  Origin tag: `rmuxnet-pipa`.
   Xiaomi Pad 6 panel, touchscreen, USB/Type-C, charger, audio, cameras,
   sensors and DTS support, imported from
   [rmuxnet/linux](https://gitlab.com/rmuxnet/linux) `pipa/7.4-rc3`
@@ -22,6 +31,7 @@ are grouped under `patches/` by source:
   `v7.4-rc7`.
 
 - `patches/pipa-local/` (`0104`–`0106`, `0204`, `0233`, `0234`, 6 patches)
+  Origin tag: `pipa-local`.
   Local patches carried from the pipa packaging tree:
   - `0104` `kbuild: optimize kernel and host tools with -O3` (from the
     vipao dev branch, `linux-pipa-dev/0013-optimize_harder_O3.patch`)
@@ -66,6 +76,7 @@ are grouped under `patches/` by source:
   mention `v7.4-rc6` because the stack was first ported onto rc6.
 
 - `patches/pocknix-sm8250/` (`0205`–`0213`, 9 patches)
+  Origin tag: `pocknix-sm8250`.
   From [`shuuri-labs/pocknix-os`](https://github.com/shuuri-labs/pocknix-os)
   `kernel/sm8250/patches`:
 
@@ -82,6 +93,7 @@ are grouped under `patches/` by source:
   | `0213` | `20-version/0015` | sunshineinabox | `dpu`: correct SM8250 linear danger LUT |
 
 - `patches/pocknix-common/` (`0214`–`0232`, 19 patches)
+  Origin tag: `pocknix-common`.
   Selected from
   [`kernel/common/patches`](https://github.com/shuuri-labs/pocknix-os/tree/main/kernel/common/patches).
   Sources are from pocknix `PATCHES.md`:
