@@ -15,8 +15,8 @@ diff --git a/drivers/pinctrl/qcom/pinctrl-lpass-lpi.c b/drivers/pinctrl/qcom/pin
 index 679a7d35de8f..37d0acd9f29b 100644
 --- a/drivers/pinctrl/qcom/pinctrl-lpass-lpi.c
 +++ b/drivers/pinctrl/qcom/pinctrl-lpass-lpi.c
-@@ -12,6 +12,7 @@
- #include <linux/platform_device.h>
+@@ -13,6 +13,7 @@
+ #include <linux/property.h>
  #include <linux/seq_file.h>
  #include <linux/cleanup.h>
 +#include <linux/delay.h>

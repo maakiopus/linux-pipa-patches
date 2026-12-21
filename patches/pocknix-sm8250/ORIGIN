@@ -1,4 +1,4 @@
 tag: pocknix-sm8250
 source: https://github.com/shuuri-labs/pocknix-os/tree/main/kernel/sm8250/patches
-patches: 0205-0213
+patches: 0206–0213
 notes: Pocknix SM8250 fixes imported as-is. See PATCHES.md for per-patch Pocknix paths and authors.

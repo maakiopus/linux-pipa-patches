@@ -1,0 +1,62 @@
+From b4478c794a6855cfe17e3bd9608e7791f4dd0132 Mon Sep 17 00:00:00 2001
+From: Maaki <maaki@duck.com>
+Date: Mon, 21 Dec 2026 08:30:46 +0530
+Subject: [PATCH 235/236] ASoC: codecs: aw88261: enable Pipa IV2CH TDM feedback
+ slots
+
+Use CFSEL=3 IV sense with slot-parity CHSEL and put the amp in TDM8s
+IV2CH special mode. TX_SLOTVLD moves to 2 * slot_num so current and
+voltage occupy a pair of consecutive TDM slots (0/1, 2/3, 4/5, 6/7)
+while playback RX stays on slots 0..3.
+
+Signed-off-by: Maaki <maaki@duck.com>
+---
+ sound/soc/codecs/aw88261.c | 20 +++++++++++++++-----
+ 1 file changed, 15 insertions(+), 5 deletions(-)
+
+diff --git a/sound/soc/codecs/aw88261.c b/sound/soc/codecs/aw88261.c
+index e77fd92..aed3427 100644
+--- a/sound/soc/codecs/aw88261.c
++++ b/sound/soc/codecs/aw88261.c
+@@ -409,6 +409,9 @@ static int aw88261_dev_reg_update(struct aw88261 *aw88261,
+ 	u8 reg_addr;
+ 	u32 slot_num = aw_dev->channel;
+ 
++	if (aw88261_is_pipa())
++		of_property_read_u32(np, "rx_slot", &slot_num);
++
+ 	if (!len || !data) {
+ 		dev_err(aw_dev->dev, "reg data is null or len is 0");
+ 		return -EINVAL;
+@@ -489,16 +492,23 @@ static int aw88261_dev_reg_update(struct aw88261 *aw88261,
+ 			reg_val |= AW88261_I2STXEN_DISABLE_VALUE;
+ 		}
+ 
+-		if (aw88261_is_pipa() && reg_addr == AW88261_I2SCTRL1_REG)
+-			reg_val = 0x04e8;
++		if (aw88261_is_pipa() && reg_addr == AW88261_I2SCTRL1_REG) {
++			/* CFSEL=3 (IV sense), CHSEL left/right per slot parity */
++			reg_val = 0x30e8 | ((slot_num & 1) ? 0x0800 : 0x0400);
++		}
+ 
+ 		if (aw88261_is_pipa() && reg_addr == AW88261_I2SCTRL2_REG) {
+-			of_property_read_u32(np, "rx_slot", &slot_num);
+-			reg_val = 0x5000 | (slot_num << 4) | slot_num;
++			/*
++			 * TDM8s: RX audio stays in slot 0..3, while IV2CH
++			 * special mode transmits current+voltage as a pair
++			 * of slots starting at 2 * slot_num.
++			 */
++			reg_val = 0x5000 | ((slot_num * 2) << 8) |
++				  (slot_num << 4) | slot_num;
+ 		}
+ 
+ 		if (aw88261_is_pipa() && reg_addr == AW88261_I2SCTRL3_REG)
+-			reg_val = 0x00f6;
++			reg_val = 0x00fe | (slot_num & 1);
+ 
+ 		if (reg_addr == AW88261_SYSCTRL2_REG) {
+ 			read_vol = (reg_val & (~AW88261_VOL_MASK)) >>
+-- 
+2.56.1
+

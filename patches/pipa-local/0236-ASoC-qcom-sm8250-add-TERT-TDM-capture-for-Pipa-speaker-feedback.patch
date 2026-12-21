@@ -1,0 +1,332 @@
+From 38ca4c80b167aa1a5515b5dad8e9eb4c85f1dcde Mon Sep 17 00:00:00 2001
+From: Maaki <maaki@duck.com>
+Date: Mon, 21 Dec 2026 08:30:46 +0530
+Subject: [PATCH 236/236] ASoC: qcom: sm8250: add TERT TDM capture for Pipa speaker
+ feedback
+
+Parse TERT TDM TX_0 capture properties, allow a codec-less DPCM backend
+with no-pcm, raise q6asm capture limits to 8 channels / 16 KiB periods,
+and fix capture setup error handling so the stream is not marked running.
+Expose TERTIARY_TDM_TX_0 as 8-channel S16_LE capture (with full 24-bit
+4-channel fallback) using the same 8x32-bit TDM framing as playback, and
+add the Pipa capture DAI link.
+
+Signed-off-by: Maaki <maaki@duck.com>
+---
+ .../boot/dts/qcom/sm8250-xiaomi-pipa.dts      |  23 ++++
+ sound/soc/qcom/common.c                       |   6 +
+ sound/soc/qcom/qdsp6/q6afe-dai.c              |   3 +
+ sound/soc/qcom/qdsp6/q6afe.c                  |   3 +
+ sound/soc/qcom/qdsp6/q6afe.h                  |   3 +
+ sound/soc/qcom/qdsp6/q6asm-dai.c              |  22 ++--
+ sound/soc/qcom/sm8250.c                       | 106 +++++++++---------
+ 7 files changed, 107 insertions(+), 59 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+index daa6c23..9f692f0 100644
+--- a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
++++ b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+@@ -1045,6 +1045,16 @@
+ 		qcom,tdm-data-align = <0>;    /* No special alignment needed */
+ 	};
+ 
++	dai@57 {
++		reg = <TERTIARY_TDM_TX_0>;
++		qcom,tdm-sync-mode = <1>;
++		qcom,tdm-sync-src = <1>;
++		qcom,tdm-data-out = <0>;
++		qcom,tdm-invert-sync = <0>;
++		qcom,tdm-data-delay = <1>;
++		qcom,tdm-data-align = <0>;
++	};
++
+ 	dai@113 {
+ 		reg = <RX_CODEC_DMA_RX_0>;
+ 	};
+@@ -1179,6 +1189,19 @@
+ 		};
+ 	};
+ 
++	speaker-capture-dai-link {
++		link-name = "Tertiary TDM Capture";
++		no-pcm;
++
++		cpu {
++			sound-dai = <&q6afedai TERTIARY_TDM_TX_0>;
++		};
++
++		platform {
++			sound-dai = <&q6routing>;
++		};
++	};
++
+ 	wcd-playback-dai-link {
+ 		link-name = "WCD Playback";
+ 
+diff --git a/sound/soc/qcom/common.c b/sound/soc/qcom/common.c
+index 5dc954d..7f065b1 100644
+--- a/sound/soc/qcom/common.c
++++ b/sound/soc/qcom/common.c
+@@ -301,6 +301,12 @@ int qcom_snd_parse_of(struct snd_soc_card *card)
+ 				link->no_pcm = 1;
+ 				link->ignore_pmdown_time = 1;
+ 			}
++		} else if (platform && of_property_read_bool(np, "no-pcm")) {
++			/* DPCM backend without a codec DAI (AFE feedback capture) */
++			link->codecs	 = &snd_soc_dummy_dlc;
++			link->num_codecs = 1;
++			link->no_pcm = 1;
++			link->ignore_pmdown_time = 1;
+ 		} else {
+ 			/* DPCM frontend */
+ 			link->codecs	 = &snd_soc_dummy_dlc;
+diff --git a/sound/soc/qcom/qdsp6/q6afe-dai.c b/sound/soc/qcom/qdsp6/q6afe-dai.c
+index ddcae0c..e65a924 100644
+--- a/sound/soc/qcom/qdsp6/q6afe-dai.c
++++ b/sound/soc/qcom/qdsp6/q6afe-dai.c
+@@ -278,6 +278,9 @@ static int q6tdm_hw_params(struct snd_pcm_substream *substream,
+ 	tdm->data_align_type = dai_data->priv[dai->id].data_align;
+ 	tdm->sync_src = dai_data->priv[dai->id].sync_src;
+ 	tdm->sync_mode = dai_data->priv[dai->id].sync_mode;
++	tdm->ctrl_data_out_enable = dai_data->priv[dai->id].data_out_enable;
++	tdm->ctrl_invert_sync_pulse = dai_data->priv[dai->id].invert_sync;
++	tdm->ctrl_sync_data_delay = dai_data->priv[dai->id].data_delay;
+ 
+ 	return 0;
+ }
+diff --git a/sound/soc/qcom/qdsp6/q6afe.c b/sound/soc/qcom/qdsp6/q6afe.c
+index 21117f9..f17eb5d 100644
+--- a/sound/soc/qcom/qdsp6/q6afe.c
++++ b/sound/soc/qcom/qdsp6/q6afe.c
+@@ -1428,6 +1428,9 @@ void q6afe_tdm_port_prepare(struct q6afe_port *port,
+ 
+ 	pcfg->tdm_cfg.slot_width = cfg->slot_width;
+ 	pcfg->tdm_cfg.slot_mask = cfg->slot_mask;
++	pcfg->tdm_cfg.ctrl_data_out_enable = cfg->ctrl_data_out_enable;
++	pcfg->tdm_cfg.ctrl_invert_sync_pulse = cfg->ctrl_invert_sync_pulse;
++	pcfg->tdm_cfg.ctrl_sync_data_delay = cfg->ctrl_sync_data_delay;
+ 	port->scfg = kzalloc_obj(*port->scfg);
+ 	if (!port->scfg)
+ 		return;
+diff --git a/sound/soc/qcom/qdsp6/q6afe.h b/sound/soc/qcom/qdsp6/q6afe.h
+index 0b8c3ec..d0c3472 100644
+--- a/sound/soc/qcom/qdsp6/q6afe.h
++++ b/sound/soc/qcom/qdsp6/q6afe.h
+@@ -194,6 +194,9 @@ struct q6afe_tdm_cfg {
+ 	u16	slot_mask;
+ 	u32	data_align_type;
+ 	u16	ch_mapping[AFE_MAX_CHAN_COUNT];
++	u16	ctrl_data_out_enable;
++	u16	ctrl_invert_sync_pulse;
++	u16	ctrl_sync_data_delay;
+ };
+ 
+ struct q6afe_cdc_dma_cfg {
+diff --git a/sound/soc/qcom/qdsp6/q6asm-dai.c b/sound/soc/qcom/qdsp6/q6asm-dai.c
+index 173d947..f108f55 100644
+--- a/sound/soc/qcom/qdsp6/q6asm-dai.c
++++ b/sound/soc/qcom/qdsp6/q6asm-dai.c
+@@ -30,7 +30,7 @@
+ #define PLAYBACK_MIN_PERIOD_SIZE    128
+ #define CAPTURE_MIN_NUM_PERIODS     2
+ #define CAPTURE_MAX_NUM_PERIODS     8
+-#define CAPTURE_MAX_PERIOD_SIZE     4096
++#define CAPTURE_MAX_PERIOD_SIZE     16384
+ #define CAPTURE_MIN_PERIOD_SIZE     320
+ #define SID_MASK_DEFAULT	0xF
+ 
+@@ -95,7 +95,7 @@ static const struct snd_pcm_hardware q6asm_dai_hardware_capture = {
+ 	.rate_min =             8000,
+ 	.rate_max =             48000,
+ 	.channels_min =         1,
+-	.channels_max =         4,
++	.channels_max =         8,
+ 	.buffer_bytes_max =     CAPTURE_MAX_NUM_PERIODS *
+ 				CAPTURE_MAX_PERIOD_SIZE,
+ 	.period_bytes_min =	CAPTURE_MIN_PERIOD_SIZE,
+@@ -153,7 +153,7 @@ static const struct snd_pcm_hardware q6asm_dai_hardware_playback = {
+ 			.formats = (SNDRV_PCM_FMTBIT_S16_LE |		\
+ 				    SNDRV_PCM_FMTBIT_S24_LE),		\
+ 			.channels_min = 1,				\
+-			.channels_max = 4,				\
++			.channels_max = 8,				\
+ 			.rate_min =     8000,				\
+ 			.rate_max =	48000,				\
+ 		},							\
+@@ -291,16 +291,22 @@ static int q6asm_dai_prepare(struct snd_soc_component *component,
+ 							   runtime->rate,
+ 							   runtime->channels,
+ 							   prtd->bits_per_sample);
++		if (ret < 0) {
++			dev_err(dev, "%s: CMD Format block failed\n", __func__);
++			q6asm_cmd(prtd->audio_client, prtd->stream_id, CMD_CLOSE);
++			goto open_err;
++		}
+ 
+ 		/* Queue the buffers */
+ 		for (i = 0; i < runtime->periods; i++)
+ 			q6asm_read(prtd->audio_client, prtd->stream_id);
+-
+ 	}
+-	if (ret < 0)
+-		dev_info(dev, "%s: CMD Format block failed\n", __func__);
+-	else
+-		prtd->state = Q6ASM_STREAM_RUNNING;
++	if (ret < 0) {
++		dev_err(dev, "%s: format setup failed: %d\n", __func__, ret);
++		q6asm_cmd(prtd->audio_client, prtd->stream_id, CMD_CLOSE);
++		goto open_err;
++	}
++	prtd->state = Q6ASM_STREAM_RUNNING;
+ 
+ 	return ret;
+ 
+diff --git a/sound/soc/qcom/sm8250.c b/sound/soc/qcom/sm8250.c
+index 5f785f2..19dc43a 100644
+--- a/sound/soc/qcom/sm8250.c
++++ b/sound/soc/qcom/sm8250.c
+@@ -43,6 +43,8 @@ static int sm8250_snd_init(struct snd_soc_pcm_runtime *rtd)
+ 	case USB_RX:
+ 		return qcom_snd_usb_offload_jack_setup(rtd, &data->usb_offload_jack,
+ 						       &data->usb_offload_jack_setup);
++	case TERTIARY_TDM_TX_0:
++		return 0;
+ 	case RX_CODEC_DMA_RX_0:
+ 		/*
+ 		 * The RX macro digital gain goes up to +40 dB. Userspace that
+@@ -74,54 +76,40 @@ static int sm8250_tdm_snd_hw_params(struct snd_pcm_substream *substream,
+ {
+ 	struct snd_soc_pcm_runtime *rtd = snd_soc_substream_to_rtd(substream);
+ 	struct snd_soc_dai *cpu_dai = snd_soc_rtd_to_cpu(rtd, 0);
++	int channels = params_channels(params);
++	int ret;
+ 
+-	int ret = 0;
+-	int channels, slots, slot_width;
+-
+-	channels = params_channels(params);
+-	slots = 8;
+-	slot_width = 32;
+-
+-	if (substream->stream == SNDRV_PCM_STREAM_PLAYBACK) {
+-		ret = snd_soc_dai_set_tdm_slot(cpu_dai, 0, 0x0f, slots,
+-					       slot_width);
+-		if (ret < 0) {
+-			dev_err(rtd->dev,
+-				"%s: failed to set tdm slot, err:%d\n",
+-				__func__, ret);
+-			goto end;
+-		}
+-
+-		ret = snd_soc_dai_set_channel_map(cpu_dai, 0, NULL, channels,
+-						  tdm_slot_offset);
+-		if (ret < 0) {
+-			dev_err(rtd->dev,
+-				"%s: failed to set channel map, err:%d\n",
+-				__func__, ret);
+-			goto end;
+-		}
+-	} else {
+-		ret = snd_soc_dai_set_tdm_slot(cpu_dai, 0xf, 0, slots,
+-					       slot_width);
+-		if (ret < 0) {
+-			dev_err(rtd->dev,
+-				"%s: failed to set tdm slot, err:%d\n",
+-				__func__, ret);
+-			goto end;
++	if (substream->stream == SNDRV_PCM_STREAM_CAPTURE &&
++	    cpu_dai->id == TERTIARY_TDM_TX_0) {
++		if (params_width(params) == 16 && channels == 8) {
++			ret = snd_soc_dai_set_tdm_slot(cpu_dai, 0xff, 0, 8, 32);
++			if (ret < 0)
++				return ret;
++			return snd_soc_dai_set_channel_map(cpu_dai, channels,
++							    tdm_slot_offset, 0, NULL);
+ 		}
++		if (params_width(params) != 24 || channels != 4)
++			return -EINVAL;
++		ret = snd_soc_dai_set_tdm_slot(cpu_dai, 0xf, 0, 8, 32);
++		if (ret < 0)
++			return ret;
++		return snd_soc_dai_set_channel_map(cpu_dai, channels,
++						    tdm_slot_offset, 0, NULL);
++	}
+ 
+-		ret = snd_soc_dai_set_channel_map(cpu_dai, channels,
+-						  tdm_slot_offset, 0, NULL);
+-		if (ret < 0) {
+-			dev_err(rtd->dev,
+-				"%s: failed to set channel map, err:%d\n",
+-				__func__, ret);
+-			goto end;
+-		}
++	if (substream->stream == SNDRV_PCM_STREAM_PLAYBACK) {
++		ret = snd_soc_dai_set_tdm_slot(cpu_dai, 0, 0x0f, 8, 32);
++		if (ret < 0)
++			return ret;
++		return snd_soc_dai_set_channel_map(cpu_dai, 0, NULL, channels,
++						    tdm_slot_offset);
+ 	}
+ 
+-end:
+-	return ret;
++	ret = snd_soc_dai_set_tdm_slot(cpu_dai, 0xf, 0, 8, 32);
++	if (ret < 0)
++		return ret;
++	return snd_soc_dai_set_channel_map(cpu_dai, channels,
++					    tdm_slot_offset, 0, NULL);
+ }
+ 
+ static int sm8250_be_hw_params_fixup(struct snd_soc_pcm_runtime *rtd,
+@@ -133,17 +121,27 @@ static int sm8250_be_hw_params_fixup(struct snd_soc_pcm_runtime *rtd,
+ 	struct snd_interval *channels = hw_param_interval(params,
+ 					SNDRV_PCM_HW_PARAM_CHANNELS);
+ 	struct snd_mask *fmt = hw_param_mask(params, SNDRV_PCM_HW_PARAM_FORMAT);
++	unsigned int width = params_width(params);
++	unsigned int req_channels = params_channels(params);
+ 
+ 	rate->min = rate->max = 48000;
+-	switch (cpu_dai->id) {
+-	case PRIMARY_TDM_RX_0 ... QUINARY_TDM_TX_7:
+-		channels->min = channels->max = 4;
+-		break;
+-	default:
+-		channels->min = channels->max = 2;
+-		break;
++	if (cpu_dai->id == TERTIARY_TDM_TX_0) {
++		snd_mask_none(fmt);
++		if (width == 16 && req_channels == 8) {
++			channels->min = channels->max = 8;
++			snd_mask_set_format(fmt, SNDRV_PCM_FORMAT_S16_LE);
++		} else {
++			channels->min = channels->max = 4;
++			snd_mask_set_format(fmt, SNDRV_PCM_FORMAT_S24_LE);
++		}
++	} else {
++		if (cpu_dai->id >= PRIMARY_TDM_RX_0 &&
++		    cpu_dai->id <= QUINARY_TDM_TX_7)
++			channels->min = channels->max = 4;
++		else
++			channels->min = channels->max = 2;
++		snd_mask_set_format(fmt, SNDRV_PCM_FORMAT_S16_LE);
+ 	}
+-	snd_mask_set_format(fmt, SNDRV_PCM_FORMAT_S16_LE);
+ 
+ 	return 0;
+ }
+@@ -232,6 +230,12 @@ static int sm8250_snd_startup(struct snd_pcm_substream *substream)
+ 			}
+ 		}
+ 		break;
++	case TERTIARY_TDM_TX_0:
++		snd_soc_dai_set_sysclk(cpu_dai,
++				       Q6AFE_LPASS_CLK_ID_TER_TDM_IBIT,
++				       TDM_BCLK_RATE,
++				       SNDRV_PCM_STREAM_CAPTURE);
++		break;
+ 	default:
+ 		break;
+ 	}
+-- 
+2.56.1
+

@@ -17,16 +17,15 @@ mode, qcom_dwc3_resume_irq() ignores wakeup interrupts while pm_suspended
 is set, so request a runtime resume of the xHCI device to pick up a connect
 event that woke the system.
 
-Note: Rebased onto v7.4-rc7 + pipa stack (pipe_clk_lock guard in pm_resume).
+Note: Rebased onto Linux 7.4 + pipa stack without the dropped dwc3 mux patch.
 ---
 diff --git a/drivers/usb/dwc3/dwc3-qcom-legacy.c b/drivers/usb/dwc3/dwc3-qcom-legacy.c
 --- a/drivers/usb/dwc3/dwc3-qcom-legacy.c
 +++ b/drivers/usb/dwc3/dwc3-qcom-legacy.c
-@@ -1070,6 +1070,29 @@
+@@ -883,6 +883,28 @@
+ 	bool wakeup = device_may_wakeup(dev);
  	int ret;
  
- 	guard(mutex)(&qcom->pipe_clk_lock);
-+
 +	/*
 +	 * If the glue was already runtime suspended when system sleep began,
 +	 * dwc3_qcom_pm_suspend() was a no-op. Leave the hardware suspended:
