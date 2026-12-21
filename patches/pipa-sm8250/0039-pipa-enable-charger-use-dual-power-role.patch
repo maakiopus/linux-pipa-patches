@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Luka Panio <lukapanio@gmail.com>
 Date: Sat, 28 Dec 2024 22:15:40 +0100
-Subject: [PATCH 039/234] pipa: enable charger, use "dual" power role
+Subject: [PATCH] pipa: enable charger, use "dual" power role
 
 (cherry picked from commit 010d72a85366108bb9f0a7547e4961006a19d164)
 ---

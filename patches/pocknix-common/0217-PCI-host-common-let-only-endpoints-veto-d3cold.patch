@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Armada <noreply@armada.local>
 Date: Sun, 11 Oct 2026 18:36:07 +0000
-Subject: [PATCH 217/234] PCI: host-common: let only endpoints veto D3cold
+Subject: [PATCH] PCI: host-common: let only endpoints veto D3cold
 
 The root port is still in D0 when the host controller suspends, so
 pci_host_common_d3cold_possible() refuses D3cold and the controller, PHY

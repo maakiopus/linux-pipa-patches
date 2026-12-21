@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Xi Zhang <xz.ca.cn@gmail.com>
 Date: Mon, 26 Oct 2026 17:25:44 -0300
-Subject: [PATCH 188/234] drm/msm/dpu: use common helper cleanup function in
+Subject: [PATCH] drm/msm/dpu: use common helper cleanup function in
  cmd mode disable
 
 cmd mode encoder previously did not clean up dsc, or LMs during

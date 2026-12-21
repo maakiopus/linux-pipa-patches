@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Arseniy Velikanov <me@adomerle.pw>
 Date: Sun, 15 Dec 2024 08:03:28 +0400
-Subject: [PATCH 027/234] arm64: configs: sm8250: Enable WLAN & Bluetooth
+Subject: [PATCH] arm64: configs: sm8250: Enable WLAN & Bluetooth
 
 Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
 (cherry picked from commit e830343c373866ea6c64b78340e6c55ca5745679)

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: shuuri-labs <61762328+shuuri-labs@users.noreply.github.com>
 Date: Tue, 27 Oct 2026 23:14:03 +0000
-Subject: [PATCH 207/234] power: supply: qcom_pm8150b_charger: report online as
+Subject: [PATCH] power: supply: qcom_pm8150b_charger: report online as
  0 or 1
 
 ONLINE returned the raw USBIN_PLUGIN_RT_STS bit, so a plugged-in charger

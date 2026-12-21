@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: vipoll <vipollmail@gmail.com>
 Date: Sat, 8 Feb 2025 19:39:56 +0400
-Subject: [PATCH 025/234] power: sequencing: qcom-wcn: add vddasd
+Subject: [PATCH] power: sequencing: qcom-wcn: add vddasd
 
 (cherry picked from commit 6e4d0ded84a93faedd94a8db7a5507de083d6548)
 ---

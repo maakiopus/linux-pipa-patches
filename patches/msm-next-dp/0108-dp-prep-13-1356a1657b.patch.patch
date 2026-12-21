@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Jean-Francois Bobier <jean-francois.bobier@laposte.net>
 Date: Mon, 5 Oct 2026 15:14:30 +0200
-Subject: [PATCH 108/234] drm/msm/dp: don't gate link-training fallback on the
+Subject: [PATCH] drm/msm/dp: don't gate link-training fallback on the
  controller's HPD block
 
 msm_dp_ctrl_on_link()'s retry loop is what implements DP link

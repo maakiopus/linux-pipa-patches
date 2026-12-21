@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Roman Kuraev <naoru.desu@gmail.com>
 Date: Mon, 16 Nov 2026 16:30:12 +0000
-Subject: [PATCH 195/234] media: iris: fix SM8250 VP9 firmware session and
+Subject: [PATCH] media: iris: fix SM8250 VP9 firmware session and
  buffer handling
 
 Declare non-secure VP9 sessions before registering buffers, provide the stock
