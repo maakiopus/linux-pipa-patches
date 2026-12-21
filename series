@@ -163,7 +163,6 @@ patches/usb-typec-dp/0198-usb-typec-displayport-defer-instead-of-failing-when-.p
 patches/nura-sm8250-local/0199-clk-qcom-dispcc-sm8250-avoid-spurious-PLL1-retuning.patch
 patches/nura-sm8250-local/0200-iommu-restrict-large-IOVA-alignment-workaround-to-SM.patch
 patches/iris-gen1/0201-media-iris-fix-Gen1-10-bit-capture-state-and-stride.patch
-patches/nura-sm8250-local/0203-drm-msm-restore-frame-completion-ordering-and-devfre.patch
 patches/pipa-local/0204-arm64-dts-qcom-pipa-wire-VBUS-regulator-to-Type-C-co.patch
 patches/pocknix-sm8250/0206-power-supply-qcom_fg-report-charge-full-and-now.patch
 patches/pocknix-sm8250/0207-power-supply-qcom-pm8150b-charger-report-online-as-0-or-1.patch
@@ -195,3 +194,4 @@ patches/pipa-local/0235-ASoC-codecs-aw88261-enable-Pipa-IV2CH-TDM-feedback-slots
 patches/pipa-local/0236-ASoC-qcom-sm8250-add-TERT-TDM-capture-for-Pipa-speaker-feedback.patch
 patches/pipa-local/0237-arm64-dts-qcom-pipa-drop-conflicting-bias-from-txon-pinctrl.patch
 patches/pipa-local/0238-drm-msm-dsi-silence-the-deferred-PHY-probe-log.patch
+patches/pipa-local/0239-ASoC-qcom-qdsp6-q6afe-end-the-LPASS-vote-wait-on-the-DSP-response.patch
