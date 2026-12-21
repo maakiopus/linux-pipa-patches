@@ -42,7 +42,7 @@ Each patchset folder also contains an `ORIGIN` file with its tag and source.
   sign-offs are kept. The stack started on `v7.4-rc6` and is rebased onto
   Linux 7.4.
 
-- `patches/pipa-local/` (`0104–0106, 0204, 0233–0238`, 10 patches)
+- `patches/pipa-local/` (`0104–0106, 0204, 0233–0239`, 11 patches)
   Origin tag: `pipa-local`.
   Local patches carried from the pipa packaging tree:
   - `0104` `kbuild: optimize kernel and host tools with -O3` (from the
@@ -61,8 +61,10 @@ Each patchset folder also contains an `ORIGIN` file with its tag and source.
   - `0237` `arm64: dts: qcom: pipa: drop conflicting bias from txon
     pinctrl` (Maaki)
   - `0238` `drm/msm/dsi: silence the deferred PHY probe log` (Maaki)
+  - `0239` `ASoC: qcom: qdsp6: q6afe: end the LPASS vote wait on the DSP
+    response` (Maaki)
 
-- Lemonades-derived patchsets (`0107–0110, 0114–0123, 0154, 0157–0179, 0181–0201, 0203`, 60 patches)
+- Lemonades-derived patchsets (`0107–0110, 0114–0123, 0154, 0157–0179, 0181–0201`, 59 patches)
   All eleven folders come from the Nura SM8250 kernel
   (`https://gitlab.nura.eco/soc/qualcomm-sm8250/linux`, commit
   `b483ab5235518cada49a23867023f47ded7aae94`); the import copy is
@@ -91,7 +93,7 @@ Each patchset folder also contains an `ORIGIN` file with its tag and source.
     power-role-swap callback.
   - `patches/usb-typec-dp/` (`0198`): Jean-Francois Bobier, defer DP
     alternate-mode probe until the port is host.
-  - `patches/nura-sm8250-local/` (`0193, 0197, 0199, 0200, 0203`):
+  - `patches/nura-sm8250-local/` (`0193, 0197, 0199, 0200`):
     local DPU, Type-C, display clock and IOMMU work from the Nura tree.
 
   Commit messages note context rebases; some still mention `v7.4-rc6`
@@ -183,14 +185,14 @@ Mainline/generic (15): 0046, 0048, 0096, 0104, 0115–0119, 0122, 0192, 0197, 01
 | Display: panel, DSI and DPU | 8 | 13 | 1 | 22 |
 | Touchscreen, pen and panel follower | 13 | 0 | 0 | 13 |
 | Input: keyboard, touchpad, hall sensor and power key | 20 | 0 | 0 | 20 |
-| Audio: speakers, mics, LPASS and DP audio | 7 | 12 | 0 | 19 |
+| Audio: speakers, mics, LPASS and DP audio | 7 | 13 | 0 | 20 |
 | Power: battery, chargers, PMIC and RTC | 14 | 12 | 0 | 26 |
 | USB-C, Type-C and USB PHY | 2 | 8 | 4 | 14 |
 | Wi-Fi and Bluetooth | 1 | 1 | 0 | 2 |
 | Cameras and flashlight | 4 | 0 | 3 | 7 |
 | DisplayPort: MST, HPD and link | 0 | 12 | 6 | 18 |
 | Video codec: Iris and Venus | 0 | 23 | 0 | 23 |
-| CPU, GPU, IOMMU, clocks and perf | 3 | 9 | 0 | 12 |
+| CPU, GPU, IOMMU, clocks and perf | 3 | 8 | 0 | 11 |
 | UFS, storage and ICE | 0 | 2 | 0 | 2 |
 | Suspend and platform PM | 0 | 1 | 1 | 2 |
 | Build, config, compat and scripts | 14 | 2 | 1 | 17 |
@@ -211,13 +213,13 @@ Mainline/generic (15): 0046, 0048, 0096, 0104, 0115–0119, 0122, 0192, 0197, 01
 ### SM8250/chipset-specific (95 patches)
 
 - Display (13): 0001, 0100, 0184–0190, 0193, 0199, 0211, 0213
-- Audio (12): 0057, 0058, 0087, 0098, 0212, 0223, 0226–0231
+- Audio (13): 0057, 0058, 0087, 0098, 0212, 0223, 0226–0231, 0239
 - Power/RTC (12): 0028–0031, 0037, 0038, 0056, 0092, 0094, 0206–0208
 - USB-C (8): 0177–0179, 0181–0183, 0209, 0232
 - Wi-Fi/BT (1): 0025
 - DisplayPort (12): 0107–0110, 0114, 0120, 0121, 0123, 0154, 0157–0159
 - Video codec (23): 0088, 0160–0176, 0191, 0194–0196, 0201
-- CPU/GPU/clocks (9): 0051, 0085, 0200, 0203, 0210, 0218–0220, 0225
+- CPU/GPU/clocks (8): 0051, 0085, 0200, 0210, 0218–0220, 0225
 - UFS/storage (2): 0214, 0215
 - Platform PM (1): 0222
 - Build/config (2): 0082, 0083
@@ -418,7 +420,6 @@ unless a patch says otherwise).
 | `0199` | clk: qcom: dispcc-sm8250: avoid spurious PLL1 retuning | chipset | Display | unknown <unknown@localhost> |
 | `0200` | iommu: restrict large IOVA alignment workaround to SM8250 Iris | chipset | CPU/GPU/clocks | unknown <unknown@localhost> |
 | `0201` | media: iris: fix Gen1 10-bit capture state and stride | chipset | Video codec | unknown <unknown@localhost> |
-| `0203` | drm/msm: restore frame completion ordering and devfreq guards | chipset | CPU/GPU/clocks | unknown <unknown@localhost> |
 | `0204` | arm64: dts: qcom: pipa: wire VBUS regulator to Type-C connector | pipa | USB-C | Maaki <maaki@duck.com> |
 | `0206` | power: supply: qcom_fg: report CHARGE_FULL and CHARGE_NOW | chipset | Power/RTC | shuuri-labs <61762328+shuuri-labs@users.noreply.github.com> |
 | `0207` | power: supply: qcom_pm8150b_charger: report online as 0 or 1 | chipset | Power/RTC | shuuri-labs <61762328+shuuri-labs@users.noreply.github.com> |
@@ -450,3 +451,4 @@ unless a patch says otherwise).
 | `0236` | ASoC: qcom: sm8250: add TERT TDM capture for Pipa speaker feedback | pipa | Audio | Maaki <maaki@duck.com> |
 | `0237` | arm64: dts: qcom: pipa: drop conflicting bias from txon pinctrl | pipa | Display | Maaki <maaki@duck.com> |
 | `0238` | drm/msm/dsi: silence the deferred PHY probe log | mainline | Display | Maaki <maaki@duck.com> |
+| `0239` | ASoC: qcom: qdsp6: q6afe: end the LPASS vote wait on the DSP response | chipset | Audio | Maaki <maaki@duck.com> |

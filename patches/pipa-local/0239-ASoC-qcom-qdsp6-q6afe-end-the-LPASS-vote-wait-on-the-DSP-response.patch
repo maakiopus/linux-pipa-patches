@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Maaki <maaki@duck.com>
+Date: Mon, 21 Dec 2026 18:55:00 +0530
+Subject: [PATCH] ASoC: qcom: qdsp6: q6afe: end the LPASS vote wait on the DSP
+ response
+
+The LPASS core vote is sent with AFE_CMD_REMOTE_LPASS_CORE_HW_VOTE_REQUEST,
+but the DSP answers it with an APR basic response carrying that same request
+opcode. q6afe_callback() does not handle it, so afe_apr_send_pkt() waits for
+AFE_CMD_RSP_REMOTE_LPASS_CORE_HW_VOTE_REQUEST until the 3 s timeout, logs
+"Unknown cmd 0x100f4", and the clock vote fails with "AFE failed to vote".
+
+Map the basic response onto the expected vote response opcode and wake the
+waiter with the DSP status. A rejected vote still returns an error, but
+immediately and with the real status.
+---
+ sound/soc/qcom/qdsp6/q6afe.c | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/sound/soc/qcom/qdsp6/q6afe.c b/sound/soc/qcom/qdsp6/q6afe.c
+--- a/sound/soc/qcom/qdsp6/q6afe.c
++++ b/sound/soc/qcom/qdsp6/q6afe.c
+@@ -1051,6 +1051,17 @@
+ 				wake_up(&afe->wait);
+ 			}
+ 			break;
++		case AFE_CMD_REMOTE_LPASS_CORE_HW_VOTE_REQUEST:
++			/*
++			 * The DSP answers the vote with a basic response that
++			 * carries the request opcode, while the caller waits for
++			 * the vote response opcode. Map it so the wait ends with
++			 * the DSP status instead of a timeout.
++			 */
++			afe->result.opcode = AFE_CMD_RSP_REMOTE_LPASS_CORE_HW_VOTE_REQUEST;
++			afe->result.status = res->status;
++			wake_up(&afe->wait);
++			break;
+ 		case AFE_CMD_REMOTE_LPASS_CORE_HW_DEVOTE_REQUEST:
+ 			afe->result = *res;
+ 			wake_up(&afe->wait);
