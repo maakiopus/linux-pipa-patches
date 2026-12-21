@@ -33,5 +33,5 @@ Patch files live under `patches/` by source or patchset:
 
 Each folder has an `ORIGIN` file with its tag, patchset name, and source.
 
-`series` lists all 197 patches in apply order. See [PATCHES.md](PATCHES.md) for
+`series` lists all 195 patches in apply order. See [PATCHES.md](PATCHES.md) for
 sources, attribution, scope and category breakdowns, and the full patch index.
