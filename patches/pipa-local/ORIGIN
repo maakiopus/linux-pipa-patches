@@ -1,4 +1,4 @@
 tag: pipa-local
 source: maakiopus/PKGBUILDs-pipa and local pipa work
-patches: 0104-0106, 0204, 0233, 0234
+patches: 0104–0106, 0204, 0233–0236
 notes: Local packaging, DTS, CN3927 VCM and rear camera autofocus patches.

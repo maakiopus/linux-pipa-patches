@@ -3,5 +3,5 @@ patchset: msm-dp-mst-v10
 source: https://gitlab.nura.eco/soc/qualcomm-sm8250/linux
 commit: b483ab5235518cada49a23867023f47ded7aae94
 upstream: https://lore.kernel.org/r/20261208-msm-dp-mst-v10-0-22c4606f51ac@oss.qualcomm.com
-patches: 0123-0153
-notes: Yongxing Mou's 31-patch Qualcomm MSM DP MST v10 series.
+patches: 0123
+notes: Kept only patch 0123 (generic sink-request guard while mainlink clocks are off) from Yongxing Mou's MSM DP MST v10 series.

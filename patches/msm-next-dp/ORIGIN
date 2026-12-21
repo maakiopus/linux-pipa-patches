@@ -3,5 +3,5 @@ patchset: msm-next-dp
 source: https://gitlab.nura.eco/soc/qualcomm-sm8250/linux
 commit: b483ab5235518cada49a23867023f47ded7aae94
 upstream: msm-next / LKML
-patches: 0107-0114
-notes: DP fixes by Dmitry Baryshkov, Jean-Francois Bobier, Jesse Casco, Ian Rogers and Burke Cates. Commits c354a5ff0c, 1356a1657b, ba77f0680e, d0fa875da6, b8d3101f58, 5719429301, 6535de6c31, 190629f1cd.
+patches: 0107–0110, 0114
+notes: DP fixes by Dmitry Baryshkov (0107), Jean-Francois Bobier (0108-0110) and Burke Cates (0114). Commits c354a5ff0c, 1356a1657b, ba77f0680e, d0fa875da6, 190629f1cd.

@@ -3,5 +3,5 @@ patchset: qcom-usb-dp-phy
 source: https://gitlab.nura.eco/soc/qualcomm-sm8250/linux
 commit: b483ab5235518cada49a23867023f47ded7aae94
 upstream: Roman Kuraev / LKML
-patches: 0177-0185
-notes: USB/DP combo PHY, dwc3-qcom-legacy and DSI PHY fixes. 0180 links LKML 20261107021208.934-1-26rote@gmail.com.
+patches: 0177–0179, 0181–0185
+notes: USB/DP combo PHY and DSI PHY fixes by Roman Kuraev.

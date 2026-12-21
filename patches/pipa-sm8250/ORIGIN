@@ -2,5 +2,5 @@ tag: rmuxnet-pipa
 source: https://gitlab.com/rmuxnet/linux
 branch: pipa/7.4-rc3
 commit: d0cd2c556f0b9d108b70c58f9b0951f859304aff
-patches: 0001-0103
-notes: Xiaomi Pad 6 SM8250 board support. Original authors and sign-offs are kept in each patch. Rebased onto v7.4-rc7.
+patches: 0001–0103
+notes: Xiaomi Pad 6 SM8250 board support. Original authors and sign-offs are kept in each patch. Rebased onto Linux 7.4.

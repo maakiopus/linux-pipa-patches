@@ -30,16 +30,16 @@ diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_dis
 index 803541ef7ae0..b84cf9b5994c 100644
 --- a/drivers/gpu/drm/msm/dp/dp_display.c
 +++ b/drivers/gpu/drm/msm/dp/dp_display.c
-@@ -333,7 +333,8 @@ static int msm_dp_display_process_hpd_high(struct msm_dp_display_private *dp)
- 		drm_edid_connector_update(connector, drm_edid);
+@@ -300,7 +300,8 @@ static int msm_dp_display_process_hpd_high(struct msm_dp_display_private *dp)
+ 	drm_edid_connector_update(connector, drm_edid);
  
- 		if (!drm_edid) {
--			DRM_ERROR("panel edid read failed\n");
-+			if (connector->force != DRM_FORCE_OFF)
-+				DRM_ERROR("panel edid read failed\n");
- 			/* check edid read fail is due to unplug */
- 			if (!msm_dp_aux_is_link_connected(dp->aux))
- 				return -ETIMEDOUT;
+ 	if (!drm_edid) {
+-		DRM_ERROR("panel edid read failed\n");
++		if (connector->force != DRM_FORCE_OFF)
++			DRM_ERROR("panel edid read failed\n");
+ 		/* check edid read fail is due to unplug */
+ 		if (!msm_dp_aux_is_link_connected(dp->aux))
+ 			return -ETIMEDOUT;
 @@ -960,6 +961,7 @@ enum drm_mode_status msm_dp_display_mode_valid(struct msm_dp *dp,
  int msm_dp_display_get_modes(struct msm_dp *dp)
  {
