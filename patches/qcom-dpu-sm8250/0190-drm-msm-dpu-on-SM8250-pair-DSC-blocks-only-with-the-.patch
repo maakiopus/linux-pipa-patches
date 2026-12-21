@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Roman Kuraev <naoru.desu@gmail.com>
 Date: Sat, 14 Nov 2026 16:40:00 +0000
-Subject: [PATCH 190/234] drm/msm/dpu: on SM8250, pair DSC blocks only with the
+Subject: [PATCH] drm/msm/dpu: on SM8250, pair DSC blocks only with the
  pingpong of their index
 
 On SM8250 (DPU 6.0) the command-mode DSI panel of the OnePlus 8 Pro uses

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Roman Kuraev <naoru.desu@gmail.com>
 Date: Mon, 16 Nov 2026 16:30:13 +0000
-Subject: [PATCH 194/234] media: iris: support decoder display-delay controls
+Subject: [PATCH] media: iris: support decoder display-delay controls
  on HFI gen1
 
 Adapt Xilin Wu's "media: iris: support decode-order output on HFI gen2"

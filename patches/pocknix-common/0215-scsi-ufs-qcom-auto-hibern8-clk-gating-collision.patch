@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: jaewun <jaewun@users.noreply.github.com>
 Date: Sun, 11 Oct 2026 18:36:07 +0000
-Subject: [PATCH 215/234] scsi: ufs: qcom: disable HW auto-hibern8 with
+Subject: [PATCH] scsi: ufs: qcom: disable HW auto-hibern8 with
  clk-gating hibern8
 
 The qcom host sets UFSHCD_CAP_HIBERN8_WITH_CLK_GATING, so ufshcd_gate_work()

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Maaki <maaki@duck.com>
 Date: Sun, 20 Dec 2026 15:05:00 +0530
-Subject: [PATCH 234/234] arm64: dts: qcom: pipa: add rear camera autofocus
+Subject: [PATCH] arm64: dts: qcom: pipa: add rear camera autofocus
 
 Wire the ChipNext CN3927 VCM on CCI0 to the rear OV13B10 sensor through
 lens-focus.  The VCM uses the sensor I/O rail (vreg_l1c_1p8) as vio and

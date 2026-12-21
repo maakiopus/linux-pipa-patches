@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: domin746826 <ominek.pl91@gmail.com>
 Date: Mon, 14 Jul 2025 14:38:56 +0200
-Subject: [PATCH 059/234] arm64: dts: sm8250-xiaomi-pipa: Add WCD9380
+Subject: [PATCH] arm64: dts: sm8250-xiaomi-pipa: Add WCD9380
  microphones
 
 (cherry picked from commit 129497d935a106b9747c94897c82a4bfd1fde461)

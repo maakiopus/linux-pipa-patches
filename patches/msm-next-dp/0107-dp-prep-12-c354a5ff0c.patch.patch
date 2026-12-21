@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
 Date: Sat, 24 Oct 2026 03:35:22 +0300
-Subject: [PATCH 107/234] drm/msm/dp: don't take extra references on multiple
+Subject: [PATCH] drm/msm/dp: don't take extra references on multiple
  plug events
 
 The upper layers might signal multiple sequential HPD plug events. Don't

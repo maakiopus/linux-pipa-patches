@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Armandas Kvietkus <armandas.kvietkus@proton.me>
 Date: Thu, 19 Nov 2026 17:20:25 +0100
-Subject: [PATCH 099/234] arm64: configs: sm8250: Use pipa NT36532 panel symbol
+Subject: [PATCH] arm64: configs: sm8250: Use pipa NT36532 panel symbol
 
 Signed-off-by: Armandas Kvietkus <armandas.kvietkus@proton.me>
 ---

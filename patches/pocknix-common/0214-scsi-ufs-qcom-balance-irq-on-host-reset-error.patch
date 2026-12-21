@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: jaewun <jaewun@users.noreply.github.com>
 Date: Sun, 11 Oct 2026 18:36:07 +0000
-Subject: [PATCH 214/234] scsi: ufs: qcom: balance the IRQ disable on
+Subject: [PATCH] scsi: ufs: qcom: balance the IRQ disable on
  host_reset error exits
 
 ufs_qcom_host_reset() snapshots whether the IRQ was enabled, calls

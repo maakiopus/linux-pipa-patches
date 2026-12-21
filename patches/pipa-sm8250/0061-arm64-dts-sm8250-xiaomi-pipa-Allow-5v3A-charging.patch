@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Arseniy Velikanov <me@adomerle.pw>
 Date: Sat, 5 Jul 2025 21:16:37 +0400
-Subject: [PATCH 061/234] arm64: dts: sm8250-xiaomi-pipa: Allow 5v3A charging
+Subject: [PATCH] arm64: dts: sm8250-xiaomi-pipa: Allow 5v3A charging
 
 Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
 (cherry picked from commit f4d57dc0ecbd0aff9f2297495cb9da8c763aa2db)

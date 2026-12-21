@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Maaki <maaki@duck.com>
+Date: Mon, 21 Dec 2026 18:20:00 +0530
+Subject: [PATCH] drm/msm/dsi: silence the deferred PHY probe log
+
+The DSI host returns -EPROBE_DEFER while its PHY has not probed yet, but
+logs it at error level, so every boot prints a scary error that resolves
+itself. Use dev_err_probe(), which stays quiet for -EPROBE_DEFER and
+records other errors normally.
+
+---
+ drivers/gpu/drm/msm/dsi/dsi.c | 11 +++++------
+ 1 file changed, 5 insertions(+), 6 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/dsi/dsi.c b/drivers/gpu/drm/msm/dsi/dsi.c
+--- a/drivers/gpu/drm/msm/dsi/dsi.c
++++ b/drivers/gpu/drm/msm/dsi/dsi.c
+@@ -44,14 +44,13 @@
+ 
+ 	of_node_put(phy_node);
+ 
+-	if (!phy_pdev) {
+-		DRM_DEV_ERROR(&pdev->dev, "%s: phy driver is not ready\n", __func__);
+-		return -EPROBE_DEFER;
+-	}
++	if (!phy_pdev)
++		return dev_err_probe(&pdev->dev, -EPROBE_DEFER,
++				     "phy driver is not ready\n");
+ 	if (!msm_dsi->phy) {
+ 		put_device(&phy_pdev->dev);
+-		DRM_DEV_ERROR(&pdev->dev, "%s: phy driver is not ready\n", __func__);
+-		return -EPROBE_DEFER;
++		return dev_err_probe(&pdev->dev, -EPROBE_DEFER,
++				     "phy driver is not ready\n");
+ 	}
+ 
+ 	return 0;

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: vipoll <vipollmail@gmail.com>
 Date: Mon, 6 Oct 2025 00:43:36 +0400
-Subject: [PATCH 066/234] nanosic_803: _wakeup(): disable 1.8V regulator if
+Subject: [PATCH] nanosic_803: _wakeup(): disable 1.8V regulator if
  failed to enable 3.3V
 
 (cherry picked from commit f2882e28dabaf80ed593b19cf4541ba3e538731d)

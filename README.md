@@ -22,7 +22,7 @@ tar -xJf linux-7.4.tar.xz
 Patch files live under `patches/` by source or patchset:
 
 - `patches/pipa-sm8250/`: Xiaomi Pad 6 board support (`0001`–`0103`)
-- `patches/pipa-local/`: packaging, camera and TDM capture patches (`0104`–`0106`, `0204`, `0233`–`0236`)
+- `patches/pipa-local/`: packaging, camera and TDM capture patches (`0104`–`0106`, `0204`, `0233`–`0238`)
 - Nura SM8250-derived patches (`0107`–`0110`, `0114`–`0123`, `0154`, `0157`–`0179`, `0181`–`0201`, `0203`) are split by patchset:
   `msm-next-dp`, `hpd-irq-v8`, `msm-dp-mst-v10`, `dp-hotplug-v3`,
   `iris-gen1`, `qcom-usb-dp-phy`, `msm-dpu-res-clean-v2`,

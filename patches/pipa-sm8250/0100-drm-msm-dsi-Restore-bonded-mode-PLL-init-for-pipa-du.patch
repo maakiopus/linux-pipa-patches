@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Armandas Kvietkus <armandas.kvietkus@proton.me>
 Date: Thu, 19 Nov 2026 19:12:33 +0100
-Subject: [PATCH 100/234] drm/msm/dsi: Restore bonded mode PLL init for pipa
+Subject: [PATCH] drm/msm/dsi: Restore bonded mode PLL init for pipa
  dual-DSI
 
 Signed-off-by: Armandas Kvietkus <armandas.kvietkus@proton.me>

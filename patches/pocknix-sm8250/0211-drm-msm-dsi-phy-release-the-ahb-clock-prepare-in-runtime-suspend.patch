@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: transentient <cliff.judge@gmail.com>
 Date: Fri, 16 Oct 2026 15:00:00 +0900
-Subject: [PATCH 211/234] drm/msm/dsi/phy: release the AHB clock prepare in
+Subject: [PATCH] drm/msm/dsi/phy: release the AHB clock prepare in
  runtime suspend
 
 The DSI PHY manages its "iface" (MDSS AHB) clock with pm_clk.  pm_clk

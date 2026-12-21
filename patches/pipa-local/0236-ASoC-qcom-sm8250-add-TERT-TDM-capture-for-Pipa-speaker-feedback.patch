@@ -1,7 +1,7 @@
 From 38ca4c80b167aa1a5515b5dad8e9eb4c85f1dcde Mon Sep 17 00:00:00 2001
 From: Maaki <maaki@duck.com>
 Date: Mon, 21 Dec 2026 08:30:46 +0530
-Subject: [PATCH 236/236] ASoC: qcom: sm8250: add TERT TDM capture for Pipa speaker
+Subject: [PATCH] ASoC: qcom: sm8250: add TERT TDM capture for Pipa speaker
  feedback
 
 Parse TERT TDM TX_0 capture properties, allow a codec-less DPCM backend

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: shuuri-labs <61762328+shuuri-labs@users.noreply.github.com>
 Date: Tue, 10 Nov 2026 01:11:03 +0000
-Subject: [PATCH 209/234] usb: typec: qcom-pmic-typec: recheck CC and VBUS on
+Subject: [PATCH] usb: typec: qcom-pmic-typec: recheck CC and VBUS on
  resume
 
 The pm8150b Type-C interrupts (cc-state-change, attach-detach,

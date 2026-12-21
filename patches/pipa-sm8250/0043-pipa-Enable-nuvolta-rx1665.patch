@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Luka Panio <lukapanio@gmail.com>
 Date: Sun, 29 Dec 2024 22:55:08 +0100
-Subject: [PATCH 043/234] pipa: Enable nuvolta rx1665
+Subject: [PATCH] pipa: Enable nuvolta rx1665
 
 (cherry picked from commit 16877ad7f58df069530f9c25c724a768917f57fe)
 ---

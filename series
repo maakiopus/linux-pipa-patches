@@ -193,3 +193,5 @@ patches/pipa-local/0233-media-i2c-cn3927-add-Chipnext-CN3927-lens-actuator.patch
 patches/pipa-local/0234-arm64-dts-qcom-pipa-add-rear-camera-autofocus.patch
 patches/pipa-local/0235-ASoC-codecs-aw88261-enable-Pipa-IV2CH-TDM-feedback-slots.patch
 patches/pipa-local/0236-ASoC-qcom-sm8250-add-TERT-TDM-capture-for-Pipa-speaker-feedback.patch
+patches/pipa-local/0237-arm64-dts-qcom-pipa-drop-conflicting-bias-from-txon-pinctrl.patch
+patches/pipa-local/0238-drm-msm-dsi-silence-the-deferred-PHY-probe-log.patch

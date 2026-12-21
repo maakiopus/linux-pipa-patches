@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Arseniy Velikanov <me@adomerle.pw>
 Date: Fri, 27 Dec 2024 00:29:48 +0400
-Subject: [PATCH 020/234] nt36xxx: get display_maker only on 1st prepare
+Subject: [PATCH] nt36xxx: get display_maker only on 1st prepare
 
 Signed-off-by: Arseniy Velikanov <me@adomerle.pw>
 (cherry picked from commit 13aa59843ea106e22d59932a4b470134d68d55c9)

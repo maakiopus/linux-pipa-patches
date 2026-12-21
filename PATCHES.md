@@ -10,7 +10,7 @@ Patchset sources, scope, attribution, and the full patch index for
 
 ## Patchsets
 
-There are 195 patches. `series` runs them in numeric order, and the files
+There are 197 patches. `series` runs them in numeric order, and the files
 are grouped under `patches/` by source.
 
 | Folder | Origin tag | Import source |
@@ -42,7 +42,7 @@ Each patchset folder also contains an `ORIGIN` file with its tag and source.
   sign-offs are kept. The stack started on `v7.4-rc6` and is rebased onto
   Linux 7.4.
 
-- `patches/pipa-local/` (`0104–0106, 0204, 0233–0236`, 8 patches)
+- `patches/pipa-local/` (`0104–0106, 0204, 0233–0238`, 10 patches)
   Origin tag: `pipa-local`.
   Local patches carried from the pipa packaging tree:
   - `0104` `kbuild: optimize kernel and host tools with -O3` (from the
@@ -58,6 +58,9 @@ Each patchset folder also contains an `ORIGIN` file with its tag and source.
     (Maaki)
   - `0236` `ASoC: qcom: sm8250: add TERT TDM capture for Pipa speaker
     feedback` (Maaki)
+  - `0237` `arm64: dts: qcom: pipa: drop conflicting bias from txon
+    pinctrl` (Maaki)
+  - `0238` `drm/msm/dsi: silence the deferred PHY probe log` (Maaki)
 
 - Lemonades-derived patchsets (`0107–0110, 0114–0123, 0154, 0157–0179, 0181–0201, 0203`, 60 patches)
   All eleven folders come from the Nura SM8250 kernel
@@ -161,13 +164,13 @@ generic build changes.
 
 | Scope | Patches |
 |---|---:|
-| Pipa-specific | 85 |
+| Pipa-specific | 86 |
 | SM8250/chipset-specific | 95 |
-| Mainline/generic | 15 |
+| Mainline/generic | 16 |
 
 ### Scope lists
 
-Pipa-specific (85): 0002–0024, 0026, 0027, 0032–0036, 0039–0045, 0047, 0049, 0050, 0052–0055, 0059–0081, 0084, 0086, 0089–0091, 0093, 0095, 0097, 0099, 0101–0103, 0105, 0106, 0204, 0234–0236
+Pipa-specific (86): 0002–0024, 0026, 0027, 0032–0036, 0039–0045, 0047, 0049, 0050, 0052–0055, 0059–0081, 0084, 0086, 0089–0091, 0093, 0095, 0097, 0099, 0101–0103, 0105, 0106, 
 
 SM8250/chipset-specific (95): 0001, 0025, 0028–0031, 0037, 0038, 0051, 0056–0058, 0082, 0083, 0085, 0087, 0088, 0092, 0094, 0098, 0100, 0107–0110, 0114, 0120, 0121, 0123, 0154, 0157–0179, 0181–0191, 0193–0196, 0199–0201, 0203, 0205–0215, 0218–0223, 0225–0232
 
@@ -177,7 +180,7 @@ Mainline/generic (15): 0046, 0048, 0096, 0104, 0115–0119, 0122, 0192, 0197, 01
 
 | Area | Pipa | Chipset | Mainline | Total |
 |---|---:|---:|---:|---:|
-| Display: panel, DSI and DPU | 7 | 13 | 0 | 20 |
+| Display: panel, DSI and DPU | 8 | 13 | 1 | 22 |
 | Touchscreen, pen and panel follower | 13 | 0 | 0 | 13 |
 | Input: keyboard, touchpad, hall sensor and power key | 20 | 0 | 0 | 20 |
 | Audio: speakers, mics, LPASS and DP audio | 7 | 12 | 0 | 19 |
@@ -194,7 +197,7 @@ Mainline/generic (15): 0046, 0048, 0096, 0104, 0115–0119, 0122, 0192, 0197, 01
 
 ### Pipa-specific (85 patches)
 
-- Display (7): 0002–0007, 0097
+- Display (8): 0002–0007, 0097, 0237
 - Touch/pen (13): 0011, 0012, 0014–0022, 0101, 0106
 - Input (20): 0044, 0045, 0052, 0062–0078
 - Audio (7): 0053–0055, 0059, 0086, 0235, 0236
@@ -445,3 +448,5 @@ unless a patch says otherwise).
 | `0234` | arm64: dts: qcom: pipa: add rear camera autofocus | pipa | Cameras | Maaki <maaki@duck.com> |
 | `0235` | ASoC: codecs: aw88261: enable Pipa IV2CH TDM feedback slots | pipa | Audio | Maaki <maaki@duck.com> |
 | `0236` | ASoC: qcom: sm8250: add TERT TDM capture for Pipa speaker feedback | pipa | Audio | Maaki <maaki@duck.com> |
+| `0237` | arm64: dts: qcom: pipa: drop conflicting bias from txon pinctrl | pipa | Display | Maaki <maaki@duck.com> |
+| `0238` | drm/msm/dsi: silence the deferred PHY probe log | mainline | Display | Maaki <maaki@duck.com> |
