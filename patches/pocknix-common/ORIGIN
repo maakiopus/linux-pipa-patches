@@ -1,4 +1,4 @@
 tag: pocknix-common
 source: https://github.com/shuuri-labs/pocknix-os/tree/main/kernel/common/patches
-patches: 0214, 0215, 0217–0220, 0222–0232
+patches: 0214, 0215, 0217–0220, 0222, 0223, 0225–0232
 notes: Selected Pocknix common fixes. Patches 0223, 0228 and 0232 were rebased onto the pipa tree.
