@@ -1,0 +1,333 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Maaki <maaki@duck.com>
+Date: Tue, 22 Dec 2026 22:15:00 +0530
+Subject: [PATCH] input: nanosic_803: keep the MCU powered across suspend
+
+The Android driver keeps the keyboard MCU supplied during system suspend,
+parks it through the sleep line, and uses the dedicated status line
+(gpio46) as a wake IRQ that reports KEY_WAKEUP. The mainline driver instead
+cuts both regulators in suspend, so the folio cannot wake the tablet.
+
+Port the state machine: keep the regulators on and park the MCU in suspend,
+arm the keyboard and status IRQs with enable_irq_wake(), report KEY_WAKEUP
+from the status IRQ while the panel is off, send the Android screen on/off
+command so the MCU knows the panel state, and idle the MCU after 20 s of
+inactivity while waking it before I2C transfers.
+
+Keep the keyboard IRQ explicitly edge-triggered: without the trigger flag
+the line is treated as level-high and releasing it after every read
+retriggers the interrupt in a loop.
+
+The status GPIO is optional so boards without it keep working.
+---
+diff --git a/drivers/input/keyboard/nanosic_803.c b/drivers/input/keyboard/nanosic_803.c
+--- a/drivers/input/keyboard/nanosic_803.c
++++ b/drivers/input/keyboard/nanosic_803.c
+@@ -24,11 +24,15 @@
+ #include <linux/debugfs.h>
+ #include <linux/uaccess.h>
+ #include <linux/ctype.h>
++#include <linux/jiffies.h>
++#include <linux/pm_wakeup.h>
++#include <linux/workqueue.h>
+ 
+ #define I2C_DATA_LENGTH_READ (68)
+ #define I2C_DATA_LENGTH_WRITE (66)
+ 
+ #define TOUCH_TIMEOUT_MS 75
++#define SLEEP_TIMEOUT_MS 20000
+ 
+ static char *command_name[] = {
+ 	[0x01] = "Get version ()",
+@@ -210,14 +214,19 @@
+ 	struct gpio_desc *sleep_gpio;
+ 	struct gpio_desc *vdd_gpio;
+ 	struct gpio_desc *irq_gpio;
++	struct gpio_desc *status_gpio;
+ 	struct regulator *vdd_1v8;
+ 	struct regulator *vdd_3v3;
+ 	struct workqueue_struct	*wq;
+ 	struct work_struct led_work;
+ 	struct delayed_work led_blink_work;
++	struct delayed_work sleep_work;
+ 	struct timer_list finger_timer;
+ 	struct mutex i2c_mutex;
+ 	unsigned int irq_number;
++	int status_irq;
++	bool panel_on;
++	bool status_wakeup;
+ 	char last_pressed_key[5];
+ 	char last_modifier_state;
+ 	char last_fn_key;
+@@ -253,6 +262,8 @@
+ 	print_hex_dump_debug(prefix, DUMP_PREFIX_NONE, 32, 1, buf, len, true);
+ }
+ 
++static bool nanosic_pm_wakeup(struct nanosic_803_priv *nanosic_dev);
++
+ /*
+  * Nanosic command format:
+  *  byte 0: Header (0x32 for outgoing messages, ignored by checksum)
+@@ -268,7 +279,7 @@
+  */
+ static int nanosic_send_command(struct nanosic_803_priv *nanosic_dev, char *cmd, size_t cmd_size)
+ {
+-	char cmd_buf[I2C_DATA_LENGTH_WRITE];
++	char cmd_buf[I2C_DATA_LENGTH_WRITE] = {0};
+ 	char *cmd_name;
+ 	int checksum = 0;
+ 	int i = 0;
+@@ -281,6 +292,9 @@
+ 		return -EINVAL;
+ 	}
+ 
++	if (nanosic_pm_wakeup(nanosic_dev))
++		usleep_range(20000, 25000);
++
+ 	length_total = 8 + message_header->data_length + 1;
+ 
+ 	cmd_name = command_name[message_header->cmd_id];
+@@ -349,9 +363,60 @@
+ 	}
+ }
+ 
++static void nanosic_sleep_work(struct work_struct *work)
++{
++	struct nanosic_803_priv *nanosic_dev =
++		container_of(to_delayed_work(work), struct nanosic_803_priv, sleep_work);
++
++	mutex_lock(&nanosic_dev->i2c_mutex);
++	if (nanosic_dev->panel_on &&
++	    !gpiod_get_value_cansleep(nanosic_dev->sleep_gpio))
++		gpiod_set_value_cansleep(nanosic_dev->sleep_gpio, 1);
++	mutex_unlock(&nanosic_dev->i2c_mutex);
++}
++
++/*
++ * The MCU stays powered but parks itself after 20 s of inactivity, like the
++ * Android driver. Returns true if the MCU had to be woken.
++ */
++static bool nanosic_pm_wakeup(struct nanosic_803_priv *nanosic_dev)
++{
++	bool was_asleep;
++
++	if (!nanosic_dev->panel_on)
++		return false;
++
++	was_asleep = gpiod_get_value_cansleep(nanosic_dev->sleep_gpio);
++	if (was_asleep)
++		gpiod_set_value_cansleep(nanosic_dev->sleep_gpio, 0);
++
++	mod_delayed_work(system_percpu_wq, &nanosic_dev->sleep_work,
++			 msecs_to_jiffies(SLEEP_TIMEOUT_MS));
++
++	return was_asleep;
++}
++
++static int nanosic_set_screen_state(struct nanosic_803_priv *nanosic_dev, bool on)
++{
++	char cmd[] = { 0x32, 0x00, 0x4E, 0x31, 0x80, 0x38, 0x25, 0x01, on };
++	int ret;
++
++	mutex_lock(&nanosic_dev->i2c_mutex);
++	nanosic_pm_wakeup(nanosic_dev);
++	ret = nanosic_send_command(nanosic_dev, cmd, sizeof(cmd));
++	mutex_unlock(&nanosic_dev->i2c_mutex);
++
++	return ret;
++}
++
+ static int nanosic_i2c_read(struct nanosic_803_priv *nanosic_dev, void *buf, size_t len)
+ {
+-	int ret = i2c_master_recv(nanosic_dev->client, buf, len);
++	int ret;
++
++	if (nanosic_pm_wakeup(nanosic_dev))
++		usleep_range(20000, 25000);
++
++	ret = i2c_master_recv(nanosic_dev->client, buf, len);
+ 
+ 	// nanosic_803_wakeup(nanosic_dev);
+ 
+@@ -1057,6 +1122,37 @@
+ 	debugfs_remove_recursive(nanosic_dev->debugfs_root);
+ }
+ 
++static irqreturn_t nanosic_status_irq_handler(int irq, void *dev_id)
++{
++	struct nanosic_803_priv *nanosic_dev = dev_id;
++
++	WRITE_ONCE(nanosic_dev->status_wakeup, !READ_ONCE(nanosic_dev->panel_on));
++	return IRQ_WAKE_THREAD;
++}
++
++static irqreturn_t nanosic_status_irq_thread(int irq, void *dev_id)
++{
++	struct nanosic_803_priv *nanosic_dev = dev_id;
++
++	if (!READ_ONCE(nanosic_dev->status_wakeup))
++		return IRQ_HANDLED;
++
++	WRITE_ONCE(nanosic_dev->status_wakeup, false);
++	pm_wakeup_event(nanosic_dev->dev, 1000);
++
++	if (!nanosic_dev->keyboard_input_dev)
++		nanosic_register_keyboard(nanosic_dev);
++
++	if (nanosic_dev->keyboard_input_dev) {
++		input_report_key(nanosic_dev->keyboard_input_dev, KEY_WAKEUP, 1);
++		input_sync(nanosic_dev->keyboard_input_dev);
++		input_report_key(nanosic_dev->keyboard_input_dev, KEY_WAKEUP, 0);
++		input_sync(nanosic_dev->keyboard_input_dev);
++	}
++
++	return IRQ_HANDLED;
++}
++
+ static int nanosic_803_probe(struct i2c_client *client)
+ {
+ 	struct nanosic_803_priv *nanosic_dev;
+@@ -1074,6 +1170,7 @@
+ 	nanosic_dev->wq = create_singlethread_workqueue("nanosic_wq");
+ 	INIT_WORK(&nanosic_dev->led_work, nanosic_sync_caps_led);
+ 	INIT_DELAYED_WORK(&nanosic_dev->led_blink_work, nanosic_led_blink_worker);
++	INIT_DELAYED_WORK(&nanosic_dev->sleep_work, nanosic_sleep_work);
+ 
+ 	// Get GPIOs
+ 	nanosic_dev->reset_gpio = devm_gpiod_get(dev, "reset", GPIOD_OUT_LOW);
+@@ -1163,13 +1260,33 @@
+ 
+ 	ret = request_threaded_irq(nanosic_dev->irq_number,
+ 		nanosic_irq_handler, nanosic_interrupt_thread_fn,
+-		0x6001, "nanosic_irq", nanosic_dev);
++		IRQF_ONESHOT | IRQF_TRIGGER_RISING, "nanosic_irq", nanosic_dev);
+ 
+ 	if (ret) {
+ 		dev_err(nanosic_dev->dev, "Failed to request IRQ %d: %d\n", nanosic_dev->irq_number, ret);
+ 		return ret;
+ 	}
+ 
++	nanosic_dev->status_gpio = devm_gpiod_get_optional(dev, "status", GPIOD_IN);
++	if (nanosic_dev->status_gpio) {
++		nanosic_dev->status_irq = gpiod_to_irq(nanosic_dev->status_gpio);
++		if (nanosic_dev->status_irq < 0) {
++			dev_err(dev, "Failed to get status IRQ\n");
++			return nanosic_dev->status_irq;
++		}
++
++		ret = devm_request_threaded_irq(dev, nanosic_dev->status_irq,
++				nanosic_status_irq_handler, nanosic_status_irq_thread,
++				IRQF_ONESHOT, "nanosic_status", nanosic_dev);
++		if (ret) {
++			dev_err(dev, "Failed to request status IRQ %d: %d\n",
++				nanosic_dev->status_irq, ret);
++			return ret;
++		}
++	}
++
++	device_init_wakeup(dev, true);
++
+ 	// Set up touchpad in-activity tracking
+ 	for (int i = 0; i < 3; i++) {
+ 		nanosic_dev->slot_mapping[i] = -1;
+@@ -1180,6 +1297,9 @@
+ 
+ 	nanosic_debugfs_init(nanosic_dev);
+ 
++	nanosic_dev->panel_on = true;
++	nanosic_pm_wakeup(nanosic_dev);
++
+ 	return 0;
+ 
+ err_regulator_disable:
+@@ -1192,6 +1312,8 @@
+ {
+ 	struct nanosic_803_priv *nanosic_dev = i2c_get_clientdata(client);
+ 
++	cancel_delayed_work_sync(&nanosic_dev->sleep_work);
++
+ 	free_irq(nanosic_dev->irq_number, nanosic_dev);
+ 
+ 	nanosic_debugfs_remove(nanosic_dev);
+@@ -1215,6 +1337,8 @@
+ 		input_unregister_device(nanosic_dev->keyboard_input_dev);
+ 	if (nanosic_dev->touchpad_input_dev)
+ 		input_unregister_device(nanosic_dev->touchpad_input_dev);
++
++	device_init_wakeup(&client->dev, false);
+ }
+ 
+ static int nanosic_803_suspend(struct device *dev)
+@@ -1222,51 +1346,40 @@
+ 	struct nanosic_803_priv *nanosic_dev = dev_get_drvdata(dev);
+ 	int ret;
+ 
+-	// Actually de-init device
+-	gpiod_set_value(nanosic_dev->reset_gpio, 1);
+-	gpiod_set_value(nanosic_dev->sleep_gpio, 1);
++	/*
++	 * Tell the MCU that the panel is off, then park it without cutting
++	 * its supplies: the status line has to stay powered to wake us.
++	 */
++	nanosic_set_screen_state(nanosic_dev, false);
++
++	nanosic_dev->panel_on = false;
++	cancel_delayed_work_sync(&nanosic_dev->sleep_work);
++	gpiod_set_value_cansleep(nanosic_dev->sleep_gpio, 1);
+ 
+-	gpiod_set_value(nanosic_dev->vdd_gpio, 0);
++	ret = enable_irq_wake(nanosic_dev->irq_number);
++	if (ret)
++		dev_warn(dev, "Failed to enable keyboard IRQ wake: %d\n", ret);
+ 
+-	// Turn the regulators off
+-	ret = regulator_disable(nanosic_dev->vdd_1v8);
+-	if (ret) {
+-		dev_err(dev, "Failed to disable 1.8V regulator\n");
+-		return ret;
++	if (nanosic_dev->status_gpio) {
++		ret = enable_irq_wake(nanosic_dev->status_irq);
++		if (ret)
++			dev_warn(dev, "Failed to enable status IRQ wake: %d\n", ret);
+ 	}
+ 
+-	ret = regulator_disable(nanosic_dev->vdd_3v3);
+-	if (ret) {
+-		dev_err(dev, "Failed to disable 3.3V regulator\n");
+-		return ret;
+-	}
+ 	return 0;
+ }
+ 
+ static int nanosic_803_resume(struct device *dev)
+ {
+ 	struct nanosic_803_priv *nanosic_dev = dev_get_drvdata(dev);
+-	int ret;
+ 
+-	// Turn the regulators on
+-	ret = regulator_enable(nanosic_dev->vdd_1v8);
+-	if (ret) {
+-		dev_err(dev, "Failed to enable 1.8V regulator\n");
+-		return ret;
+-	}
++	disable_irq_wake(nanosic_dev->irq_number);
++	if (nanosic_dev->status_gpio)
++		disable_irq_wake(nanosic_dev->status_irq);
+ 
+-	ret = regulator_enable(nanosic_dev->vdd_3v3);
+-	if (ret) {
+-		dev_err(dev, "Failed to enable 3.3V regulator\n");
+-		regulator_disable(nanosic_dev->vdd_1v8);
+-		return ret;
+-	}
+-
+-	// Reset the chip
+-	nanosic_803_reset(nanosic_dev);
+-
+-	// Wake up the chip
++	nanosic_dev->panel_on = true;
+ 	nanosic_803_wakeup(nanosic_dev);
++	nanosic_set_screen_state(nanosic_dev, true);
+ 
+ 	return 0;
+ }
