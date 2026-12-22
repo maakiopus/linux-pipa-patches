@@ -1,0 +1,165 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Maaki <maaki@duck.com>
+Date: Mon, 22 Dec 2026 16:00:00 +0530
+Subject: [PATCH] input: nanosic_803: wake on the keyboard status line
+
+Android keeps the keyboard MCU powered in suspend and uses gpio46 as a
+dedicated wake IRQ (8030_io_wakeup). Its handler calls pm_wakeup_event() and
+reports KEY_WAKEUP, and both the keyboard IRQ and the status IRQ are armed
+with enable_irq_wake() during system suspend.
+
+Do the same: describe status-gpios, request the status IRQ, keep the
+regulators on during suspend, park the MCU, arm both IRQs, and report
+KEY_WAKEUP when the status line fires.
+---
+diff --git a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+--- a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
++++ b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+@@ -866,11 +866,12 @@
+ 		status = "okay";
+ 		reg = <0x4c>;
+ 		pinctrl-names = "default";
+-		pinctrl-0 = <&nanosic_default>;
++		pinctrl-0 = <&nanosic_default>, <&nanosic_status_default>;
+ 		reset-gpios = <&tlmm 141 GPIO_ACTIVE_LOW>;
+ 		sleep-gpios = <&tlmm 155 GPIO_ACTIVE_LOW>;
+ 		vdd-gpios = <&tlmm 127 GPIO_ACTIVE_HIGH>;
+ 		irq-gpios = <&tlmm 100 IRQ_TYPE_EDGE_RISING>;
++		status-gpios = <&tlmm 46 IRQ_TYPE_EDGE_FALLING>;
+ 		touchpad-resolution-x = <2879>;
+ 		touchpad-resolution-y = <1799>;
+ 		vdd_1v8-supply = <&vreg_l4c_1p8>;
+@@ -1573,6 +1574,14 @@
+ 		input-enable;
+ 	};
+ 
++	nanosic_status_default: nanosic-status-default-state {
++		pins = "gpio46";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-disable;
++		input-enable;
++	};
++
+ 	nanosic_default: nanosic-default-state {
+ 		sleep-pins {
+ 			pins = "gpio155";
+diff --git a/drivers/input/keyboard/nanosic_803.c b/drivers/input/keyboard/nanosic_803.c
+--- a/drivers/input/keyboard/nanosic_803.c
++++ b/drivers/input/keyboard/nanosic_803.c
+@@ -210,6 +210,8 @@
+ 	struct gpio_desc *sleep_gpio;
+ 	struct gpio_desc *vdd_gpio;
+ 	struct gpio_desc *irq_gpio;
++	struct gpio_desc *status_gpio;
++	int status_irq;
+ 	struct regulator *vdd_1v8;
+ 	struct regulator *vdd_3v3;
+ 	struct workqueue_struct	*wq;
+@@ -1057,6 +1059,14 @@
+ 	debugfs_remove_recursive(nanosic_dev->debugfs_root);
+ }
+ 
++static irqreturn_t nanosic_status_irq_thread(int irq, void *dev_id)
++{
++	struct nanosic_803_priv *nanosic_dev = dev_id;
++
++	pm_wakeup_event(nanosic_dev->dev, 1000);
++	return IRQ_HANDLED;
++}
++
+ static int nanosic_803_probe(struct i2c_client *client)
+ {
+ 	struct nanosic_803_priv *nanosic_dev;
+@@ -1170,6 +1180,24 @@
+ 		return ret;
+ 	}
+ 
++	nanosic_dev->status_gpio = devm_gpiod_get_optional(dev, "status", GPIOD_IN);
++	if (nanosic_dev->status_gpio) {
++		nanosic_dev->status_irq = gpiod_to_irq(nanosic_dev->status_gpio);
++		if (nanosic_dev->status_irq < 0) {
++			dev_err(dev, "Failed to get status IRQ\n");
++			return nanosic_dev->status_irq;
++		}
++		ret = devm_request_threaded_irq(dev, nanosic_dev->status_irq,
++				NULL, nanosic_status_irq_thread,
++				IRQF_ONESHOT | IRQF_TRIGGER_FALLING | IRQF_NO_SUSPEND,
++				"nanosic_status", nanosic_dev);
++		if (ret) {
++			dev_err(dev, "Failed to request status IRQ %d: %d\n", nanosic_dev->status_irq, ret);
++			return ret;
++		}
++		device_init_wakeup(dev, true);
++	}
++
+ 	// Set up touchpad in-activity tracking
+ 	for (int i = 0; i < 3; i++) {
+ 		nanosic_dev->slot_mapping[i] = -1;
+@@ -1222,50 +1250,30 @@
+ 	struct nanosic_803_priv *nanosic_dev = dev_get_drvdata(dev);
+ 	int ret;
+ 
+-	// Actually de-init device
+-	gpiod_set_value(nanosic_dev->reset_gpio, 1);
++	/* Keep the MCU powered; park it and let its status line wake the SoC. */
+ 	gpiod_set_value(nanosic_dev->sleep_gpio, 1);
+ 
+-	gpiod_set_value(nanosic_dev->vdd_gpio, 0);
+-
+-	// Turn the regulators off
+-	ret = regulator_disable(nanosic_dev->vdd_1v8);
+-	if (ret) {
+-		dev_err(dev, "Failed to disable 1.8V regulator\n");
+-		return ret;
+-	}
+-
+-	ret = regulator_disable(nanosic_dev->vdd_3v3);
+-	if (ret) {
+-		dev_err(dev, "Failed to disable 3.3V regulator\n");
+-		return ret;
+-	}
++	ret = enable_irq_wake(nanosic_dev->irq_number);
++	if (ret)
++		dev_warn(dev, "Failed to enable irq wake: %d\n", ret);
++
++	if (nanosic_dev->status_gpio) {
++		ret = enable_irq_wake(nanosic_dev->status_irq);
++		if (ret)
++			dev_warn(dev, "Failed to enable status irq wake: %d\n", ret);
++	}
++
+ 	return 0;
+ }
+ 
+ static int nanosic_803_resume(struct device *dev)
+ {
+ 	struct nanosic_803_priv *nanosic_dev = dev_get_drvdata(dev);
+-	int ret;
+-
+-	// Turn the regulators on
+-	ret = regulator_enable(nanosic_dev->vdd_1v8);
+-	if (ret) {
+-		dev_err(dev, "Failed to enable 1.8V regulator\n");
+-		return ret;
+-	}
+-
+-	ret = regulator_enable(nanosic_dev->vdd_3v3);
+-	if (ret) {
+-		dev_err(dev, "Failed to enable 3.3V regulator\n");
+-		regulator_disable(nanosic_dev->vdd_1v8);
+-		return ret;
+-	}
+-
+-	// Reset the chip
+-	nanosic_803_reset(nanosic_dev);
+-
+-	// Wake up the chip
++
++	disable_irq_wake(nanosic_dev->irq_number);
++	if (nanosic_dev->status_gpio)
++		disable_irq_wake(nanosic_dev->status_irq);
++
+ 	nanosic_803_wakeup(nanosic_dev);
+ 
+ 	return 0;

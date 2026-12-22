@@ -1,0 +1,53 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Maaki <maaki@duck.com>
+Date: Mon, 22 Dec 2026 16:00:00 +0530
+Subject: [PATCH] arm64: dts: qcom: pipa: add second hall sensor
+
+The stock Android DTB exposes two hall switches: gpio110 as SW_LID and
+gpio121 as SW_TABLET_MODE, both wakeup capable. Mainline only described the
+first. Add the second switch and its pinctrl so folio position changes are
+reported and can wake the tablet.
+---
+diff --git a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+--- a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
++++ b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+@@ -141,7 +141,7 @@
+ 	gpio_keys: gpio-keys {
+ 		compatible = "gpio-keys";
+ 
+-		pinctrl-0 = <&vol_up_n>, <&hall_sensor_default>;
++		pinctrl-0 = <&vol_up_n>, <&hall_sensor_default>, <&hall_sensor2_default>;
+ 		pinctrl-names = "default";
+ 
+ 		key-vol-up {
+@@ -159,6 +159,16 @@
+ 			linux,input-type = <EV_SW>;
+ 			linux,code = <SW_LID>;
+ 			debounce-interval = <15>;
++			linux,can-disable;
++			wakeup-source;
++		};
++
++		event-hall-sensor2 {
++			label = "Hall Effect Sensor 2";
++			gpios = <&tlmm 121 GPIO_ACTIVE_LOW>;
++			linux,input-type = <EV_SW>;
++			linux,code = <SW_TABLET_MODE>;
++			debounce-interval = <300>;
+ 			linux,can-disable;
+ 			wakeup-source;
+ 		};
+@@ -1455,6 +1465,13 @@
+ 		bias-pull-up;
+ 	};
+ 
++	hall_sensor2_default: hall-sensor2-default-state {
++		pins = "gpio121";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-pull-up;
++	};
++
+ 	mclk0_active: mclk0-active-state {
+ 		pins = "gpio94";
+ 		function = "cam_mclk";

@@ -1,0 +1,69 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Maaki <maaki@duck.com>
+Date: Mon, 22 Dec 2026 16:00:00 +0530
+Subject: [PATCH] drm/panel: nt36532: add double-tap wake
+
+The NVT driver already has the db_wakeup plumbing but nothing sets it. Wire
+a novatek,double-tap-wakeup property and wakeup-source, mark the device wake
+capable, send the double-click gesture command instead of deep sleep, and
+report KEY_WAKEUP when an interrupt arrives while the touch IC is suspended.
+---
+diff --git a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+--- a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
++++ b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+@@ -1037,6 +1037,8 @@
+ 
+ 		novatek,pen-support;
+ 		novatek,wgp-stylus;
++		novatek,double-tap-wakeup;
++		wakeup-source;
+ 
+ 		panel = <&panel>;
+ 
+diff --git a/drivers/input/touchscreen/nt36523/nt36xxx.c b/drivers/input/touchscreen/nt36523/nt36xxx.c
+--- a/drivers/input/touchscreen/nt36523/nt36xxx.c
++++ b/drivers/input/touchscreen/nt36523/nt36xxx.c
+@@ -940,6 +940,15 @@
+ #if NVT_TOUCH_ESD_PROTECT
+ 		nvt_esd_check_enable(true);
+ #endif /* #if NVT_TOUCH_ESD_PROTECT */
++		goto XFER_ERROR;
++	}
++
++	if (!bTouchIsAwake) {
++		pm_wakeup_event(&ts->client->dev, 1000);
++		input_report_key(ts->input_dev, KEY_WAKEUP, 1);
++		input_sync(ts->input_dev);
++		input_report_key(ts->input_dev, KEY_WAKEUP, 0);
++		input_sync(ts->input_dev);
+ 		goto XFER_ERROR;
+ 	}
+ 
+@@ -1346,9 +1355,13 @@
+ 	//---set input device info.---
+ 	ts->input_dev->evbit[0] = BIT_MASK(EV_SYN) | BIT_MASK(EV_KEY) | BIT_MASK(EV_ABS);
+ 	ts->input_dev->keybit[BIT_WORD(BTN_TOUCH)] = BIT_MASK(BTN_TOUCH);
++	input_set_capability(ts->input_dev, EV_KEY, KEY_WAKEUP);
+ 	ts->input_dev->propbit[0] = BIT(INPUT_PROP_DIRECT);
+ 
+-	ts->db_wakeup = 0;
++	ts->db_wakeup = device_property_read_bool(&ts->client->dev,
++						 "novatek,double-tap-wakeup");
++	if (ts->db_wakeup)
++		device_init_wakeup(&ts->client->dev, true);
+ 	ts->fw_ver = 0;
+ 	ts->x_num = 32;
+ 	ts->y_num = 50;
+@@ -1724,12 +1737,9 @@
+ 
+ 	if (ts->db_wakeup) {
+ 		/*---write command to enter "wakeup gesture mode"---*/
+-		/*DoubleClick wakeup CMD was sent by display to meet timing*/
+-		/*
+ 		buf[0] = EVENT_MAP_HOST_CMD;
+ 		buf[1] = 0x13;
+ 		CTP_SPI_WRITE(ts->client, buf, 2);
+-		*/
+ 		enable_irq_wake(ts->client->irq);
+ 
+ 		NVT_LOG("Enabled touch wakeup gesture\n");
