@@ -197,3 +197,4 @@ patches/pipa-local/0238-drm-msm-dsi-silence-the-deferred-PHY-probe-log.patch
 patches/pipa-local/0239-ASoC-qcom-qdsp6-q6afe-end-the-LPASS-vote-wait-on-the-DSP-response.patch
 patches/pipa-local/0240-input-nanosic_803-keep-the-MCU-powered-across-suspend.patch
 patches/pipa-local/0241-arm64-dts-qcom-pipa-describe-the-Nanosic-status-line.patch
+patches/pipa-local/0242-backlight-ktz8866-add-the-HBM-brightness-range.patch
