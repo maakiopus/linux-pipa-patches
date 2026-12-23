@@ -5,12 +5,10 @@ Subject: [PATCH] input: nt36xxx: rate-limit the unknown pen format error
 
 The pen parser rejects the firmware pen format byte and logs every
 report, which floods dmesg (1760 lines in one boot). Use a rate-limited
-variant so the first occurrences stay visible.
----
-diff --git a/drivers/input/touchscreen/nt36523/nt36xxx.c b/drivers/input/touchscreen/nt36523/nt36xxx.c
---- a/drivers/input/touchscreen/nt36523/nt36xxx.c
-+++ b/drivers/input/touchscreen/nt36523/nt36xxx.c
-@@ -1074,7 +1074,7 @@
+variant so the first occurrences stay visible, and print the format byte
+since it is the only useful detail.
+
+How tested: applies with --fuzz=0 to the Linux 7.4 series tree.
 ---
 diff --git a/drivers/input/touchscreen/nt36523/nt36xxx.c b/drivers/input/touchscreen/nt36523/nt36xxx.c
 --- a/drivers/input/touchscreen/nt36523/nt36xxx.c
