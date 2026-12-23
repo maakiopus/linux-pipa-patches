@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Maaki <maaki@duck.com>
+Date: Thu, 24 Dec 2026 00:50:00 +0530
+Subject: [PATCH] power: supply: nu1665: demote pen soc messages to debug
+
+The capacity property logs the cached pen state at error level every
+time userspace reads it in boost or reverse mode, which spams dmesg
+during pen charging. These are status messages; use debug level.
+---
+diff --git a/drivers/power/supply/nu1665.c b/drivers/power/supply/nu1665.c
+--- a/drivers/power/supply/nu1665.c
++++ b/drivers/power/supply/nu1665.c
+@@ -2302,13 +2302,13 @@
+ 				val->intval = chip->reverse_pen_soc;
+ 			} else {
+ 				val->intval = last_valid_pen_soc;
+-				dev_err(chip->dev, "print last valid pen soc: %d\n",
++				dev_dbg(chip->dev, "print last valid pen soc: %d\n",
+ 					    val->intval);
+ 			}
+ 		} else {
+ 			val->intval = last_valid_pen_soc;
+ 			if (val->intval)
+-				dev_err(chip->dev, "report last valid pen soc: %d\n",
++				dev_dbg(chip->dev, "report last valid pen soc: %d\n",
+ 					    val->intval);
+ 		}
+ 		break;
