@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Maaki <maaki@duck.com>
-Date: Thu, 24 Dec 2026 01:05:00 +0530
+Date: Thu, 24 Dec 2026 02:00:00 +0530
 Subject: [PATCH] drm/msm: pipa display: add refresh rate modes and HDR
  metadata
 
@@ -8,12 +8,15 @@ The pipa panel supports dynamic refresh rates and advertises HDR10 (PQ)
 with a 420 nit peak. It has no EDID of its own, so KWin cannot see HDR or
 wide gamut support, and only the single 120 Hz mode is exposed.
 
-Describe the refresh rates as DRM modes that keep the 120 Hz pixel clock
-and stretch the vertical front porch, like Android's
-dfps_immediate_porch_mode_vfp. Scaling the clock instead loses panel
-sync and garbles the output. Only 60 and 120 Hz are listed: the other
-rates break the display or touch without the vendor's per-rate panel
-setup, which is not documented.
+Describe 30/48/50/60/90/120 Hz as DRM modes that keep the 120 Hz pixel
+clock. The timings follow the Android display driver: the vendor's fixed
+porches for 30/48/50 Hz, a stretched horizontal front porch for 90 Hz and
+a stretched vertical front porch otherwise. 144 Hz is not exposed: it
+exceeds the SM8250 MDP clock limit.
+
+The TDDI touch and pen scan sync follows the display rate, so write the
+same rate register values Android writes when the panel is prepared.
+Without this, touch only works at 60 and 120 Hz.
 
 Describe the panel to userspace with a 256-byte EDID: sRGB primaries,
 BT.2020 colorimetry and a PQ HDR static metadata block. The 120 Hz pixel
@@ -25,13 +28,87 @@ connector init. The DSI output is an RGB pass-through, so the driver has
 nothing to program for them; they advertise that the pipeline can carry
 BT.2020/PQ, which is what KWin checks before enabling HDR.
 
-How tested: on a Xiaomi Pad 6 running this series on Linux 7.4, KWin
-6.8.4 lists the two modes and reports HDR and wide color gamut as
-capable. Enabling HDR through kscreen-doctor populates
+Drop the DSC PPS hex dump from the panel enable path while touching it.
+
+How tested: on a Xiaomi Pad 6 running this series on Linux 7.4, all six
+modes display and touch correctly, KWin 6.8.4 reports HDR and wide color
+gamut as capable, and enabling HDR through kscreen-doctor populates
 HDR_OUTPUT_METADATA (eotf PQ, max_cll 418) with no atomic commit errors
-or WARNs, and disabling it returns the output to SDR. Both modes display
-and touch correctly; the other rates were reported broken on device.
+or WARNs.
 ---
+diff --git a/include/drm/drm_panel.h b/include/drm/drm_panel.h
+--- a/include/drm/drm_panel.h
++++ b/include/drm/drm_panel.h
+@@ -132,6 +132,15 @@
+ 	enum drm_panel_orientation (*get_orientation)(struct drm_panel *panel);
+ 
+ 	/**
++	 * @set_refresh_rate:
++	 *
++	 * Notify the panel of the refresh rate of the mode being enabled.
++	 *
++	 * This function is optional.
++	 */
++	int (*set_refresh_rate)(struct drm_panel *panel, unsigned int fps);
++
++	/**
+ 	 * @get_timings:
+ 	 *
+ 	 * Copy display timings into the provided array and return
+@@ -343,6 +352,7 @@
+ void drm_panel_disable(struct drm_panel *panel);
+ 
+ int drm_panel_get_modes(struct drm_panel *panel, struct drm_connector *connector);
++int drm_panel_set_refresh_rate(struct drm_panel *panel, unsigned int fps);
+ 
+ #if defined(CONFIG_OF) && IS_ENABLED(CONFIG_DRM_PANEL)
+ struct drm_panel *of_drm_find_panel(const struct device_node *np);
+diff --git a/drivers/gpu/drm/drm_panel.c b/drivers/gpu/drm/drm_panel.c
+--- a/drivers/gpu/drm/drm_panel.c
++++ b/drivers/gpu/drm/drm_panel.c
+@@ -127,6 +127,7 @@
+ {
+ 	struct drm_panel *panel = drm_bridge_to_panel(bridge);
+ 	struct drm_encoder *encoder = bridge->encoder;
++	struct drm_crtc_state *new_crtc_state;
+ 	struct drm_crtc *crtc;
+ 	struct drm_crtc_state *old_crtc_state;
+ 
+@@ -139,6 +140,10 @@
+ 		return;
+ 
+ 	drm_panel_prepare(panel);
++
++	new_crtc_state = drm_atomic_get_new_crtc_state(atomic_state, crtc);
++	if (new_crtc_state)
++		drm_panel_set_refresh_rate(panel, drm_mode_vrefresh(&new_crtc_state->mode));
+ }
+ 
+ static void panel_bridge_atomic_enable(struct drm_bridge *bridge,
+@@ -891,6 +896,23 @@
+ EXPORT_SYMBOL(drm_panel_get_modes);
+ 
+ /**
++ * drm_panel_set_refresh_rate - Notify the panel of the refresh rate
++ * @panel: DRM panel
++ * @fps: refresh rate in Hz
++ *
++ * Return: Zero on success or a negative error code. Panels that do not
++ * implement the callback return zero.
++ */
++int drm_panel_set_refresh_rate(struct drm_panel *panel, unsigned int fps)
++{
++	if (!panel || !panel->funcs || !panel->funcs->set_refresh_rate)
++		return 0;
++
++	return panel->funcs->set_refresh_rate(panel, fps);
++}
++EXPORT_SYMBOL(drm_panel_set_refresh_rate);
++
++/**
+  * drm_panel_get - Acquire a panel reference
+  * @panel: DRM panel
+  *
 diff --git a/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c b/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c
 --- a/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c
 +++ b/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c
@@ -84,17 +161,24 @@ diff --git a/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c b/drivers/gpu/dr
  	ret = mipi_dsi_picture_parameter_set(dsi, &pps);
  	if (ret < 0) {
  		dev_err(panel->dev, "failed to transmit PPS: %d\n", ret);
-@@ -478,12 +507,53 @@
+@@ -478,12 +507,82 @@
  	return 0;
  }
  
-+/*
-+ * Only the rates in the default TDDI configuration group are listed: touch
-+ * breaks at the other rates without the vendor's per-rate panel setup.
-+ */
-+static const unsigned int nt36532_fps[] = { 60, 120 };
-+
-+#define NT36532_DEFAULT_FPS 120
++static void nt36532_set_vendor_timing(struct drm_display_mode *mode,
++				      unsigned int hfp, unsigned int vfp)
++{
++	mode->hsync_start = mode->hdisplay + hfp;
++	mode->hsync_end = mode->hsync_start +
++		nt36532_mode_120.hsync_end - nt36532_mode_120.hsync_start;
++	mode->htotal = mode->hsync_end +
++		nt36532_mode_120.htotal - nt36532_mode_120.hsync_end;
++	mode->vsync_start = mode->vdisplay + vfp;
++	mode->vsync_end = mode->vsync_start +
++		nt36532_mode_120.vsync_end - nt36532_mode_120.vsync_start;
++	mode->vtotal = mode->vsync_end +
++		nt36532_mode_120.vtotal - nt36532_mode_120.vsync_end;
++}
 +
  static int nt36532_get_modes(struct drm_panel *panel,
 -					struct drm_connector *connector)
@@ -114,23 +198,45 @@ diff --git a/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c b/drivers/gpu/dr
 +	}
 +
 +	for (i = 0; i < ARRAY_SIZE(nt36532_fps); i++) {
-+		unsigned int vtotal, delta;
++		unsigned int total, delta;
 +
 +		mode = drm_mode_duplicate(connector->dev, &nt36532_mode_120);
 +		if (!mode)
 +			break;
 +
 +		/*
-+		 * Keep the pixel clock and stretch the vertical front porch,
-+		 * like Android's dfps_immediate_porch_mode_vfp. Changing the
-+		 * clock instead loses panel sync.
++		 * Keep the pixel clock and stretch one porch, like Android's
++		 * dfps porch modes. 90 Hz stretches the horizontal front
++		 * porch on this panel and 30/48/50 Hz use the vendor's fixed
++		 * porches; the other rates stretch the vertical one.
 +		 */
-+		vtotal = nt36532_mode_120.vtotal * NT36532_DEFAULT_FPS /
-+			 nt36532_fps[i];
-+		delta = vtotal - nt36532_mode_120.vtotal;
-+		mode->vsync_start += delta;
-+		mode->vsync_end += delta;
-+		mode->vtotal += delta;
++		switch (nt36532_fps[i]) {
++		case 30:
++			nt36532_set_vendor_timing(mode, 498, 6270);
++			break;
++		case 48:
++			nt36532_set_vendor_timing(mode, 498, 2758);
++			break;
++		case 50:
++			nt36532_set_vendor_timing(mode, 498, 2524);
++			break;
++		case 90:
++			total = nt36532_mode_120.htotal * NT36532_DEFAULT_FPS /
++				nt36532_fps[i];
++			delta = total - nt36532_mode_120.htotal;
++			mode->hsync_start += delta;
++			mode->hsync_end += delta;
++			mode->htotal += delta;
++			break;
++		default:
++			total = nt36532_mode_120.vtotal * NT36532_DEFAULT_FPS /
++				nt36532_fps[i];
++			delta = total - nt36532_mode_120.vtotal;
++			mode->vsync_start += delta;
++			mode->vsync_end += delta;
++			mode->vtotal += delta;
++			break;
++		}
 +
 +		if (nt36532_fps[i] == NT36532_DEFAULT_FPS)
 +			mode->type |= DRM_MODE_TYPE_PREFERRED;
@@ -142,6 +248,15 @@ diff --git a/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c b/drivers/gpu/dr
  }
  
  static enum drm_panel_orientation nt36532_get_orientation(struct drm_panel *panel)
+@@ -497,7 +596,7 @@
+ 	.disable = nt36532_disable,
+ 	.unprepare = nt36532_unprepare,
+ 	.get_modes = nt36532_get_modes,
+-	.get_orientation = nt36532_get_orientation,
++	.set_refresh_rate = nt36532_set_refresh_rate,
+ };
+ 
+ static int nt36532_probe(struct mipi_dsi_device *dsi)
 diff --git a/drivers/gpu/drm/msm/dsi/dsi_manager.c b/drivers/gpu/drm/msm/dsi/dsi_manager.c
 --- a/drivers/gpu/drm/msm/dsi/dsi_manager.c
 +++ b/drivers/gpu/drm/msm/dsi/dsi_manager.c
