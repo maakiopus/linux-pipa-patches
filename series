@@ -195,3 +195,5 @@ patches/pipa-local/0236-ASoC-qcom-sm8250-add-TERT-TDM-capture-for-Pipa-speaker-f
 patches/pipa-local/0237-arm64-dts-qcom-pipa-drop-conflicting-bias-from-txon-pinctrl.patch
 patches/pipa-local/0238-drm-msm-dsi-silence-the-deferred-PHY-probe-log.patch
 patches/pipa-local/0239-ASoC-qcom-qdsp6-q6afe-end-the-LPASS-vote-wait-on-the-DSP-response.patch
+patches/pipa-local/0240-input-nanosic_803-keep-the-MCU-powered-across-suspend.patch
+patches/pipa-local/0241-arm64-dts-qcom-pipa-describe-the-Nanosic-status-line.patch
