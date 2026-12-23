@@ -72,7 +72,17 @@ diff --git a/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c b/drivers/gpu/dr
  struct nt36532 {
  	struct drm_panel panel;
  	struct mipi_dsi_device *dsi[2];
-@@ -478,12 +510,49 @@
+@@ -437,9 +469,6 @@
+ 
+ 	drm_dsc_pps_payload_pack(&pps, &ctx->dsc);
+ 
+-	print_hex_dump(KERN_INFO, "DSC:", DUMP_PREFIX_NONE, 16,
+-	       1, (void *)&pps, sizeof(pps), false);
+-
+ 	ret = mipi_dsi_picture_parameter_set(dsi, &pps);
+ 	if (ret < 0) {
+ 		dev_err(panel->dev, "failed to transmit PPS: %d\n", ret);
+@@ -478,12 +507,49 @@
  	return 0;
  }
  
