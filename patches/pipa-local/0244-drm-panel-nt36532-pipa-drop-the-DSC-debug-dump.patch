@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Maaki <maaki@duck.com>
+Date: Thu, 24 Dec 2026 00:50:00 +0530
+Subject: [PATCH] drm/panel: nt36532-pipa: drop the DSC debug dump
+
+The panel enable path dumps the packed DSC PPS at KERN_INFO on every
+enable. It is debug output left from bring-up; drop it.
+---
+diff --git a/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c b/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c
+--- a/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c
++++ b/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c
+@@ -425,9 +425,6 @@
+ 
+ 	drm_dsc_pps_payload_pack(&pps, &ctx->dsc);
+ 
+-	print_hex_dump(KERN_INFO, "DSC:", DUMP_PREFIX_NONE, 16,
+-	       1, (void *)&pps, sizeof(pps), false);
+-
+ 	ret = mipi_dsi_picture_parameter_set(dsi, &pps);
+ 	if (ret < 0) {
+ 		dev_err(panel->dev, "failed to transmit PPS: %d\n", ret);

@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Maaki <maaki@duck.com>
+Date: Thu, 24 Dec 2026 00:50:00 +0530
+Subject: [PATCH] input: nt36xxx: rate-limit the unknown pen format error
+
+The pen parser rejects the firmware pen format byte and logs every
+report, which floods dmesg (1760 lines in one boot). Use a rate-limited
+variant so the first occurrences stay visible.
+---
+diff --git a/drivers/input/touchscreen/nt36523/nt36xxx.c b/drivers/input/touchscreen/nt36523/nt36xxx.c
+--- a/drivers/input/touchscreen/nt36523/nt36xxx.c
++++ b/drivers/input/touchscreen/nt36523/nt36xxx.c
+@@ -1074,7 +1074,7 @@
+ 			} else if (pen_format_id == 0xF0) {
+ 				// report Pen ID
+ 			} else {
+-				NVT_ERR("Unknown pen format id!\n");
++				NVT_ERR_RL("Unknown pen format id!\n");
+ 				goto XFER_ERROR;
+ 			}
+ 		} else { // pen_format_id = 0xFF, i.e. no pen present
+diff --git a/drivers/input/touchscreen/nt36523/nt36xxx.h b/drivers/input/touchscreen/nt36523/nt36xxx.h
+--- a/drivers/input/touchscreen/nt36523/nt36xxx.h
++++ b/drivers/input/touchscreen/nt36523/nt36xxx.h
+@@ -67,6 +67,7 @@
+ #define NVT_LOG(fmt, args...)    pr_info("[%s] %s %d: " fmt, NVT_SPI_NAME, __func__, __LINE__, ##args)
+ #endif
+ #define NVT_ERR(fmt, args...)    pr_err("[%s] %s %d: " fmt, NVT_SPI_NAME, __func__, __LINE__, ##args)
++#define NVT_ERR_RL(fmt, args...)  pr_err_ratelimited("[%s] %s %d: " fmt, NVT_SPI_NAME, __func__, __LINE__, ##args)
+ 
+ //---Input device info.---
+ #define NVT_TS_NAME "NVTCapacitiveTouchScreen"

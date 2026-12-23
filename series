@@ -199,3 +199,6 @@ patches/pipa-local/0240-input-nanosic_803-keep-the-MCU-powered-across-suspend.pa
 patches/pipa-local/0241-arm64-dts-qcom-pipa-describe-the-Nanosic-status-line.patch
 patches/pipa-local/0242-backlight-ktz8866-add-the-HBM-brightness-range.patch
 patches/pipa-local/0243-drm-msm-pipa-display-add-refresh-rate-modes-and-HDR.patch
+patches/pipa-local/0244-drm-panel-nt36532-pipa-drop-the-DSC-debug-dump.patch
+patches/pipa-local/0245-input-nt36xxx-rate-limit-the-unknown-pen-format-error.patch
+patches/pipa-local/0246-power-supply-nu1665-demote-pen-soc-messages-to-debug.patch
