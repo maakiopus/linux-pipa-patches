@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Maaki <maaki@duck.com>
+Date: Thu, 24 Dec 2026 02:28:00 +0530
+Subject: [PATCH] power: supply: bq25970: drop the work mode log
+
+The charger driver logs the work mode at info level on every register
+read, which fills dmesg at boot. It is debug information; use
+pr_debug.
+
+How tested: on device dmesg has no work mode lines after boot.
+---
+diff --git a/drivers/power/supply/bq25970_charger.c b/drivers/power/supply/bq25970_charger.c
+--- a/drivers/power/supply/bq25970_charger.c
++++ b/drivers/power/supply/bq25970_charger.c
+@@ -1231,7 +1231,7 @@
+ 	else
+ 		*mode = BQ25970_ROLE_STDALONE;
+ 
+-	bq_info("work mode:%s\n", *mode == BQ25970_ROLE_STDALONE ? "Standalone" :
++	pr_debug("work mode:%s\n", *mode == BQ25970_ROLE_STDALONE ? "Standalone" :
+ 			(*mode == BQ25970_ROLE_SLAVE ? "Slave" : "Master"));
+ 	return ret;
+ }

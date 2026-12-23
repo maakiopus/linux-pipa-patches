@@ -201,3 +201,4 @@ patches/pipa-local/0242-backlight-ktz8866-add-the-HBM-brightness-range.patch
 patches/pipa-local/0243-drm-msm-pipa-display-add-refresh-rate-modes-and-HDR.patch
 patches/pipa-local/0244-input-nt36xxx-rate-limit-the-unknown-pen-format-error.patch
 patches/pipa-local/0245-power-supply-nu1665-demote-pen-soc-messages-to-debug.patch
+patches/pipa-local/0246-power-supply-bq25970-drop-the-work-mode-log.patch
