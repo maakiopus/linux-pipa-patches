@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Maaki <maaki@duck.com>
-Date: Thu, 24 Dec 2026 00:30:00 +0530
+Date: Thu, 24 Dec 2026 01:05:00 +0530
 Subject: [PATCH] drm/msm: pipa display: add refresh rate modes and HDR
  metadata
 
@@ -11,8 +11,9 @@ wide gamut support, and only the single 120 Hz mode is exposed.
 Describe the refresh rates as DRM modes that keep the 120 Hz pixel clock
 and stretch the vertical front porch, like Android's
 dfps_immediate_porch_mode_vfp. Scaling the clock instead loses panel
-sync and garbles the output. 144 Hz is not exposed: it exceeds the SM8250
-MDP clock limit.
+sync and garbles the output. Only 60 and 120 Hz are listed: the other
+rates break the display or touch without the vendor's per-rate panel
+setup, which is not documented.
 
 Describe the panel to userspace with a 256-byte EDID: sRGB primaries,
 BT.2020 colorimetry and a PQ HDR static metadata block. The 120 Hz pixel
@@ -25,10 +26,11 @@ nothing to program for them; they advertise that the pipeline can carry
 BT.2020/PQ, which is what KWin checks before enabling HDR.
 
 How tested: on a Xiaomi Pad 6 running this series on Linux 7.4, KWin
-6.8.4 lists six modes (120 Hz preferred down to 30 Hz) and reports HDR
-and wide color gamut as capable. Enabling HDR through kscreen-doctor
-populates HDR_OUTPUT_METADATA (eotf PQ, max_cll 418) with no atomic
-commit errors or WARNs, and disabling it returns the output to SDR.
+6.8.4 lists the two modes and reports HDR and wide color gamut as
+capable. Enabling HDR through kscreen-doctor populates
+HDR_OUTPUT_METADATA (eotf PQ, max_cll 418) with no atomic commit errors
+or WARNs, and disabling it returns the output to SDR. Both modes display
+and touch correctly; the other rates were reported broken on device.
 ---
 diff --git a/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c b/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c
 --- a/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c
@@ -82,11 +84,15 @@ diff --git a/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c b/drivers/gpu/dr
  	ret = mipi_dsi_picture_parameter_set(dsi, &pps);
  	if (ret < 0) {
  		dev_err(panel->dev, "failed to transmit PPS: %d\n", ret);
-@@ -478,12 +507,49 @@
+@@ -478,12 +507,53 @@
  	return 0;
  }
  
-+static const unsigned int nt36532_fps[] = { 30, 48, 50, 60, 90, 120 };
++/*
++ * Only the rates in the default TDDI configuration group are listed: touch
++ * breaks at the other rates without the vendor's per-rate panel setup.
++ */
++static const unsigned int nt36532_fps[] = { 60, 120 };
 +
 +#define NT36532_DEFAULT_FPS 120
 +
