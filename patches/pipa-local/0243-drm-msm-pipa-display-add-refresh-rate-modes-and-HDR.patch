@@ -1,0 +1,132 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Maaki <maaki@duck.com>
+Date: Wed, 23 Dec 2026 23:45:00 +0530
+Subject: [PATCH] drm/msm: pipa display: add refresh rate modes and HDR
+ metadata
+
+The pipa panel supports dynamic refresh rates and advertises HDR10 (PQ)
+with a 420 nit peak. It has no EDID of its own, so KWin cannot see HDR or
+wide gamut support, and only the single 120 Hz mode is exposed.
+
+Describe the refresh rates as DRM modes scaled from the 120 Hz timing.
+144 Hz is not exposed: it exceeds the SM8250 MDP clock limit.
+
+Describe the panel to userspace with a 256-byte EDID: sRGB primaries,
+BT.2020 colorimetry and a PQ HDR static metadata block. The 120 Hz pixel
+clock exceeds the EDID 655.35 MHz limit, so the detailed timing
+descriptor uses the 60 Hz timing.
+
+Attach the HDR_OUTPUT_METADATA and Colorspace connector properties at
+connector init. The DSI output is an RGB pass-through, so the driver has
+nothing to program for them; they advertise that the pipeline can carry
+BT.2020/PQ, which is what KWin checks before enabling HDR.
+
+How tested: on a Xiaomi Pad 6 running this series on Linux 7.4, KWin
+6.8.4 lists six modes (120 Hz preferred down to 30 Hz) and reports HDR
+and wide color gamut as capable. Enabling HDR through kscreen-doctor
+populates HDR_OUTPUT_METADATA (eotf PQ, max_cll 418) with no atomic
+commit errors or WARNs, and disabling it returns the output to SDR.
+---
+diff --git a/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c b/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c
+--- a/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c
++++ b/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c
+@@ -20,6 +20,38 @@
+ #include <drm/display/drm_dsc.h>
+ #include <drm/display/drm_dsc_helper.h>
+ 
++#include <drm/drm_edid.h>
++
++/*
++ * The panel has no EDID of its own. Describe the 1800x2880 panel with
++ * sRGB primaries, a PQ HDR static metadata block (420 nits peak) and the
++ * 60 Hz timing, because the 120 Hz pixel clock exceeds the EDID limit.
++ */
++static const u8 nt36532_edid[] = {
++	0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0x61, 0xa9, 0x53, 0x36,
++	0x00, 0x00, 0x00, 0x00, 0x01, 0x24, 0x01, 0x04, 0x80, 0x0f, 0x18, 0x78,
++	0x04, 0xee, 0x91, 0xa3, 0x54, 0x4c, 0x99, 0x26, 0x0f, 0x50, 0x54, 0x00,
++	0x00, 0x00, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
++	0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x5e, 0x99, 0x08, 0x28, 0x71, 0x40,
++	0xf2, 0xb0, 0xc8, 0x04, 0xa2, 0x04, 0x94, 0xed, 0x00, 0x00, 0x00, 0x18,
++	0x00, 0x00, 0x00, 0xfc, 0x00, 0x50, 0x49, 0x50, 0x41, 0x20, 0x4e, 0x54,
++	0x33, 0x36, 0x35, 0x33, 0x32, 0x0a, 0x00, 0x00, 0x00, 0x10, 0x00, 0x00,
++	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
++	0x00, 0x00, 0x00, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
++	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x47, 0x02, 0x03, 0x14, 0x80,
++	0x41, 0x01, 0xe2, 0x00, 0x40, 0xe3, 0x05, 0xc0, 0x00, 0xe6, 0x06, 0x05,
++	0x01, 0x62, 0x62, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
++	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
++	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
++	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
++	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
++	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
++	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
++	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
++	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
++	0x00, 0x00, 0x00, 0xa5,
++};
++
+ struct nt36532 {
+ 	struct drm_panel panel;
+ 	struct mipi_dsi_device *dsi[2];
+@@ -478,12 +510,37 @@
+ 	return 0;
+ }
+ 
++static const unsigned int nt36532_fps[] = { 30, 48, 50, 60, 90, 120 };
++
++#define NT36532_DEFAULT_FPS 120
++
+ static int nt36532_get_modes(struct drm_panel *panel,
+-					struct drm_connector *connector)
++			     struct drm_connector *connector)
+ {
+-	const struct drm_display_mode *mode;
+-	mode = &nt36532_mode_120;
+-	return drm_connector_helper_get_modes_fixed(connector, mode);
++	const struct drm_edid *edid;
++	struct drm_display_mode *mode;
++	unsigned int i;
++
++	edid = drm_edid_alloc(nt36532_edid, sizeof(nt36532_edid));
++	if (edid) {
++		drm_edid_connector_update(connector, edid);
++		drm_edid_free(edid);
++	}
++
++	for (i = 0; i < ARRAY_SIZE(nt36532_fps); i++) {
++		mode = drm_mode_duplicate(connector->dev, &nt36532_mode_120);
++		if (!mode)
++			break;
++
++		mode->clock = nt36532_mode_120.clock * nt36532_fps[i] /
++			      NT36532_DEFAULT_FPS;
++		if (nt36532_fps[i] == NT36532_DEFAULT_FPS)
++			mode->type |= DRM_MODE_TYPE_PREFERRED;
++		drm_mode_set_name(mode);
++		drm_mode_probed_add(connector, mode);
++	}
++
++	return i;
+ }
+ 
+ static enum drm_panel_orientation nt36532_get_orientation(struct drm_panel *panel)
+diff --git a/drivers/gpu/drm/msm/dsi/dsi_manager.c b/drivers/gpu/drm/msm/dsi/dsi_manager.c
+--- a/drivers/gpu/drm/msm/dsi/dsi_manager.c
++++ b/drivers/gpu/drm/msm/dsi/dsi_manager.c
+@@ -490,6 +490,15 @@
+ 		return PTR_ERR(connector);
+ 	}
+ 
++	/*
++	 * The DSI output is an RGB pass-through, so there is nothing to
++	 * program for these: they advertise that the pipeline can carry
++	 * BT.2020/PQ to userspace.
++	 */
++	drm_connector_attach_hdr_output_metadata_property(connector);
++	if (!drm_mode_create_hdmi_colorspace_property(connector, 0))
++		drm_connector_attach_colorspace_property(connector);
++
+ 	return 0;
+ }
+ 

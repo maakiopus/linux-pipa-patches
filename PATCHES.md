@@ -10,7 +10,7 @@ Patchset sources, scope, attribution, and the full patch index for
 
 ## Patchsets
 
-There are 200 patches. `series` runs them in numeric order, and the files
+There are 201 patches. `series` runs them in numeric order, and the files
 are grouped under `patches/` by source.
 
 | Folder | Origin tag | Import source |
@@ -42,7 +42,7 @@ Each patchset folder also contains an `ORIGIN` file with its tag and source.
   sign-offs are kept. The stack started on `v7.4-rc6` and is rebased onto
   Linux 7.4.
 
-- `patches/pipa-local/` (`0104–0106, 0204, 0233–0242`, 14 patches)
+- `patches/pipa-local/` (`0104–0106, 0204, 0233–0243`, 15 patches)
   Origin tag: `pipa-local`.
   Local patches carried from the pipa packaging tree:
   - `0104` `kbuild: optimize kernel and host tools with -O3` (from the
@@ -68,6 +68,8 @@ Each patchset folder also contains an `ORIGIN` file with its tag and source.
   - `0241` `arm64: dts: qcom: pipa: describe the Nanosic status line`
     (Maaki)
   - `0242` `backlight: ktz8866: add the HBM brightness range` (Maaki)
+  - `0243` `drm/msm: pipa display: add refresh rate modes and HDR
+    metadata` (Maaki)
 
 - Lemonades-derived patchsets (`0107–0110, 0114–0123, 0154, 0157–0179, 0181–0201`, 59 patches)
   All eleven folders come from the Nura SM8250 kernel
@@ -171,13 +173,13 @@ generic build changes.
 
 | Scope | Patches |
 |---|---:|
-| Pipa-specific | 89 |
+| Pipa-specific | 90 |
 | SM8250/chipset-specific | 95 |
 | Mainline/generic | 16 |
 
 ### Scope lists
 
-Pipa-specific (89): 0002–0024, 0026, 0027, 0032–0036, 0039–0045, 0047, 0049, 0050, 0052–0055, 0059–0081, 0084, 0086, 0089–0091, 0093, 0095, 0097, 0099, 0101–0103, 0105, 0106, 0240–0242
+Pipa-specific (90): 0002–0024, 0026, 0027, 0032–0036, 0039–0045, 0047, 0049, 0050, 0052–0055, 0059–0081, 0084, 0086, 0089–0091, 0093, 0095, 0097, 0099, 0101–0103, 0105, 0106, 0240–0243
 
 SM8250/chipset-specific (95): 0001, 0025, 0028–0031, 0037, 0038, 0051, 0056–0058, 0082, 0083, 0085, 0087, 0088, 0092, 0094, 0098, 0100, 0107–0110, 0114, 0120, 0121, 0123, 0154, 0157–0179, 0181–0191, 0193–0196, 0199–0201, 0203, 0205–0215, 0218–0223, 0225–0232
 
@@ -187,7 +189,7 @@ Mainline/generic (15): 0046, 0048, 0096, 0104, 0115–0119, 0122, 0192, 0197, 01
 
 | Area | Pipa | Chipset | Mainline | Total |
 |---|---:|---:|---:|---:|
-| Display: panel, DSI and DPU | 9 | 13 | 1 | 23 |
+| Display: panel, DSI and DPU | 10 | 13 | 1 | 24 |
 | Touchscreen, pen and panel follower | 13 | 0 | 0 | 13 |
 | Input: keyboard, touchpad, hall sensor and power key | 22 | 0 | 0 | 22 |
 | Audio: speakers, mics, LPASS and DP audio | 7 | 13 | 0 | 20 |
@@ -202,9 +204,9 @@ Mainline/generic (15): 0046, 0048, 0096, 0104, 0115–0119, 0122, 0192, 0197, 01
 | Suspend and platform PM | 0 | 1 | 1 | 2 |
 | Build, config, compat and scripts | 14 | 2 | 1 | 17 |
 
-### Pipa-specific (89 patches)
+### Pipa-specific (90 patches)
 
-- Display (9): 0002–0007, 0097, 0237, 0242
+- Display (10): 0002–0007, 0097, 0237, 0242, 0243
 - Touch/pen (13): 0011, 0012, 0014–0022, 0101, 0106
 - Input (22): 0044, 0045, 0052, 0062–0078, 0240, 0241
 - Audio (7): 0053–0055, 0059, 0086, 0235, 0236
@@ -460,3 +462,4 @@ unless a patch says otherwise).
 | `0240` | input: nanosic_803: keep the MCU powered across suspend | pipa | Input | Maaki <maaki@duck.com> |
 | `0241` | arm64: dts: qcom: pipa: describe the Nanosic status line | pipa | Input | Maaki <maaki@duck.com> |
 | `0242` | backlight: ktz8866: add the HBM brightness range | pipa | Display | Maaki <maaki@duck.com> |
+| `0243` | drm/msm: pipa display: add refresh rate modes and HDR metadata | pipa | Display | Maaki <maaki@duck.com> |
