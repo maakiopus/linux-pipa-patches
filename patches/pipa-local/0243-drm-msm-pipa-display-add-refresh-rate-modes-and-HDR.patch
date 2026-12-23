@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Maaki <maaki@duck.com>
-Date: Wed, 23 Dec 2026 23:45:00 +0530
+Date: Thu, 24 Dec 2026 00:30:00 +0530
 Subject: [PATCH] drm/msm: pipa display: add refresh rate modes and HDR
  metadata
 
@@ -8,8 +8,11 @@ The pipa panel supports dynamic refresh rates and advertises HDR10 (PQ)
 with a 420 nit peak. It has no EDID of its own, so KWin cannot see HDR or
 wide gamut support, and only the single 120 Hz mode is exposed.
 
-Describe the refresh rates as DRM modes scaled from the 120 Hz timing.
-144 Hz is not exposed: it exceeds the SM8250 MDP clock limit.
+Describe the refresh rates as DRM modes that keep the 120 Hz pixel clock
+and stretch the vertical front porch, like Android's
+dfps_immediate_porch_mode_vfp. Scaling the clock instead loses panel
+sync and garbles the output. 144 Hz is not exposed: it exceeds the SM8250
+MDP clock limit.
 
 Describe the panel to userspace with a 256-byte EDID: sRGB primaries,
 BT.2020 colorimetry and a PQ HDR static metadata block. The 120 Hz pixel
@@ -69,7 +72,7 @@ diff --git a/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c b/drivers/gpu/dr
  struct nt36532 {
  	struct drm_panel panel;
  	struct mipi_dsi_device *dsi[2];
-@@ -478,12 +510,37 @@
+@@ -478,12 +510,49 @@
  	return 0;
  }
  
@@ -95,12 +98,24 @@ diff --git a/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c b/drivers/gpu/dr
 +	}
 +
 +	for (i = 0; i < ARRAY_SIZE(nt36532_fps); i++) {
++		unsigned int vtotal, delta;
++
 +		mode = drm_mode_duplicate(connector->dev, &nt36532_mode_120);
 +		if (!mode)
 +			break;
 +
-+		mode->clock = nt36532_mode_120.clock * nt36532_fps[i] /
-+			      NT36532_DEFAULT_FPS;
++		/*
++		 * Keep the pixel clock and stretch the vertical front porch,
++		 * like Android's dfps_immediate_porch_mode_vfp. Changing the
++		 * clock instead loses panel sync.
++		 */
++		vtotal = nt36532_mode_120.vtotal * NT36532_DEFAULT_FPS /
++			 nt36532_fps[i];
++		delta = vtotal - nt36532_mode_120.vtotal;
++		mode->vsync_start += delta;
++		mode->vsync_end += delta;
++		mode->vtotal += delta;
++
 +		if (nt36532_fps[i] == NT36532_DEFAULT_FPS)
 +			mode->type |= DRM_MODE_TYPE_PREFERRED;
 +		drm_mode_set_name(mode);
