@@ -1,0 +1,44 @@
+From: locoholy <68823405+locoholy@users.noreply.github.com>
+Subject: [PATCH] arm64: dts: qcom: pipa: 9 V PD sink and 3 A charge current
+
+Replaces a broad 5..9V variable sink PDO with a correct sink capability
+list: request fixed 5 V/3 A or 9 V/2 A. 3 A is the main-charger ceiling
+used for pipa; higher currents go through the bq2597x charge pump.
+
+Source: https://github.com/locoholy/pipa-arch/blob/main/kernel/patches-7.3/0023-arm64-dts-qcom-pipa-9V-PD-sink-and-3A-charge-current.patch
+Ported for 7.4 pipa DTS (sm8250-xiaomi-pipa.dts). Experimental.
+---
+ arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+--- a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
++++ b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+@@ -63,6 +63,8 @@ battery: battery {
+ 		energy-full-design-microwatt-hours = <34300000>;
+ 		voltage-min-design-microvolt = <3400000>;
+ 		voltage-max-design-microvolt = <4370000>;
++		/* 0.34C; the switch-mode charger alone, no charge pump */
++		constant-charge-current-max-microamp = <3000000>;
+ 	};
+ 
+ 	bl_vddpos_5p5: bl-vddpos-regulator {
+@@ -1294,7 +1296,7 @@ connector {
+ 
+ 		vbus-supply = <&pm8150b_vbus>;
+ 
+-		op-sink-microwatt = <15000000>;
++		op-sink-microwatt = <18000000>;
+ 
+ 		source-pdos = <PDO_FIXED(5000, 3000,
+ 					  PDO_FIXED_DUAL_ROLE |
+@@ -1305,7 +1307,7 @@ connector {
+ 				       PDO_FIXED_DUAL_ROLE |
+ 				       PDO_FIXED_USB_COMM |
+-				       PDO_FIXED_DATA_SWAP)
+-				       PDO_VAR(5000, 9000, 5000)>;
++				       PDO_FIXED_DATA_SWAP)
++			     PDO_FIXED(9000, 2000, 0)>;
+ 
+ 		altmodes {
+ 			displayport {
