@@ -209,9 +209,6 @@ patches/locoholy-experimental/0024-clk-qcom-dispcc-sm8250-drop-HW_CTRL-from-mdss
 patches/locoholy-experimental/0027-drm-msm-dpu-program-DSC-once-per-enable-not-every-frame.patch
 patches/locoholy-experimental/0021-drm-msm-dpu-keep-CRTC-resources-on-colour-only-updates.patch
 patches/locoholy-experimental/0031-drm-msm-a6xx-bind-a-no-op-driver-to-the-GMU.patch
-patches/locoholy-experimental/0013-power-supply-qcom_pm8150b-correct-float-voltage-prog.patch
-patches/locoholy-experimental/0022-power-supply-qcom_pm8150b-program-fast-charge-current.patch
-patches/locoholy-experimental/0023-arm64-dts-qcom-pipa-9V-PD-sink-and-3A-charge-current.patch
 patches/locoholy-experimental/0037-usb-typec-qcom-pmic-typec-pdphy-disable-the-PD-PHY-o.patch
 patches/locoholy-experimental/0038-usb-typec-qcom-pmic-typec-detach-the-port-on-probe.patch
 patches/locoholy-experimental/0040-usb-typec-qcom-pmic-typec-keep-the-sink-attached-acr.patch
