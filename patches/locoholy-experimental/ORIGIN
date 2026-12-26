@@ -5,6 +5,8 @@ local-repo: https://github.com/locoholy/pipa-arch (kernel/patches-7.3, main)
 status: experimental (ported for Linux 7.4 + maakiopus/linux-pipa-patches series; not device-tested in this tree)
 
 included (apply cleanly on 7.4.0 + current series):
+- 0013 power: supply: qcom_pm8150b: correct float voltage programming (re-ported: formula/range fix only; no charging-enable toggle because this tree lacks smb5_set_prop_charging_enabled)
+- 0022 power: supply: qcom_pm8150b: program fast-charge current from battery info (reconciled: removes pipa-sm8250/0094 hardcoded 0x72/5.7A init_seq entry; uses DT constant-charge-current-max-microamp as single source of truth)
 - 0021 drm/msm/dpu: keep CRTC resources on colour-only updates
 - 0023 arm64: dts: qcom: pipa: 9V PD sink and 3A charge current (ported to sm8250-xiaomi-pipa.dts)
 - 0024 clk: qcom: dispcc-sm8250: drop HW_CTRL from mdss_gdsc
@@ -19,9 +21,7 @@ included (apply cleanly on 7.4.0 + current series):
 - 0042 usb: typec: qcom-pmic-typec: pdphy: reset the PHY for each PD session
 
 dropped (conflict/already covered/needs manual merge / review finding):
-- 0022 pm8150b program fast-charge current from battery info: conflicts with existing pipa-sm8250/0094 hardcoded FCC (source-of-truth drift); needs reconciliation.
 - 0046 serial qcom-geni clear pending IRQs while suspended: review found unsafe MMIO in fully-suspended/clock-gated case; needs rework.
-- 0013 pm8150b correct float voltage programming: build-break in this tree (calls missing smb5_set_prop_charging_enabled); needs re-port.
 - 0009 q6afe rejected LPASS core vote: overlaps pipa-local/0239 + pocknix-common/0231; needs manual merge (keep 0231 sync devote, add 0009 retry/rejected-handle guard).
 - 0015 DSI PHY 7nm system muxes on phy enable: conflicts with qcom-usb-dp-phy/0185 (0185 already reworks that path).
 - 0017 pm8150b take input current from PD: too many conflicts with current pm8150b driver + DTS path.
