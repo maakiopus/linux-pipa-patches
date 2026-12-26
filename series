@@ -214,4 +214,3 @@ patches/locoholy-experimental/0038-usb-typec-qcom-pmic-typec-detach-the-port-on-
 patches/locoholy-experimental/0040-usb-typec-qcom-pmic-typec-keep-the-sink-attached-acr.patch
 patches/locoholy-experimental/0041-usb-typec-qcom-pmic-typec-pdphy-send-Hard-Reset-as-H.patch
 patches/locoholy-experimental/0042-usb-typec-qcom-pmic-typec-pdphy-reset-the-PHY-for-ea.patch
-patches/locoholy-experimental/0046-serial-qcom-geni-clear-pending-irqs-while-suspended.patch

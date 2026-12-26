@@ -84,7 +84,7 @@ index abc5652..478db12 100644
  	unsigned long flags;
  	int ret;
  
-@@ -418,6 +425,55 @@ static int qcom_pmic_typec_pdphy_set_pd_rx(struct tcpc_dev *tcpc, bool on)
+@@ -418,6 +425,56 @@ static int qcom_pmic_typec_pdphy_set_pd_rx(struct tcpc_dev *tcpc, bool on)
  
  	spin_unlock_irqrestore(&pmic_typec_pdphy->lock, flags);
  
@@ -105,6 +105,7 @@ index abc5652..478db12 100644
 +		disable_irq(pmic_typec_pdphy->irq_data[i].irq);
 +
 +	flush_work(&pmic_typec_pdphy->reset_work);
++	flush_work(&pmic_typec_pdphy->receive_work);
 +
 +	ret = pmic_typec_pdphy_reset(pmic_typec_pdphy, true);
 +
