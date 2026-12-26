@@ -214,6 +214,8 @@ patches/locoholy-experimental/0022-power-supply-qcom_pm8150b-program-fast-charge
 patches/locoholy-experimental/0023-arm64-dts-qcom-pipa-9V-PD-sink-and-3A-charge-current.patch
 patches/locoholy-experimental/0037-usb-typec-qcom-pmic-typec-pdphy-disable-the-PD-PHY-o.patch
 patches/locoholy-experimental/0038-usb-typec-qcom-pmic-typec-detach-the-port-on-probe.patch
+patches/locoholy-experimental/0039-usb-typec-qcom-pmic-typec-detach-the-port-on-shutdow.patch
 patches/locoholy-experimental/0040-usb-typec-qcom-pmic-typec-keep-the-sink-attached-acr.patch
 patches/locoholy-experimental/0041-usb-typec-qcom-pmic-typec-pdphy-send-Hard-Reset-as-H.patch
 patches/locoholy-experimental/0042-usb-typec-qcom-pmic-typec-pdphy-reset-the-PHY-for-ea.patch
+patches/locoholy-experimental/0043-usb-typec-qcom-pmic-typec-support-wakeup-on-attach-a.patch
