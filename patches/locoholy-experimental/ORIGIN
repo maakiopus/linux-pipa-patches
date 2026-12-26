@@ -1,0 +1,32 @@
+tag: locoholy-experimental
+source: https://github.com/locoholy/pipa-arch/tree/main/kernel/patches-7.3
+upstream-base: Nura/pmaports linux-xiaomi-pipa (linux-xiaomi-pipa 7.2.4-r0) rebased to 7.3 by locoholy
+local-repo: https://github.com/locoholy/pipa-arch (kernel/patches-7.3, main)
+status: experimental (ported for Linux 7.4 + maakiopus/linux-pipa-patches series; not device-tested in this tree)
+
+included (apply cleanly on 7.4.0 + current series):
+- 0013 power: qcom_pm8150b: correct float voltage programming (hunk adjusted for our init_seq/driver layout)
+- 0021 drm/msm/dpu: keep CRTC resources on colour-only updates
+- 0022 power: qcom_pm8150b: program fast-charge current from battery info (hunk adjusted; depends on 0013)
+- 0023 arm64: dts: qcom: pipa: 9V PD sink and 3A charge current (ported to sm8250-xiaomi-pipa.dts)
+- 0024 clk: qcom: dispcc-sm8250: drop HW_CTRL from mdss_gdsc
+- 0027 drm/msm/dpu: program DSC once per enable, not every frame
+- 0028 arm64: dts: qcom: sm8250: add MDSS cpu-cfg interconnect
+- 0029 arm64: dts: qcom: sm8250: CPU DDR votes active-only
+- 0031 drm/msm/a6xx: bind a no-op driver to the GMU
+- 0037 usb: typec: qcom-pmic-typec: pdphy: disable PD PHY on stop
+- 0038 usb: typec: qcom-pmic-typec: detach the port on probe
+- 0040 usb: typec: qcom-pmic-typec: keep sink attached across a Hard Reset
+- 0041 usb: typec: qcom-pmic-typec: pdphy: send Hard Reset as Hard Reset
+- 0042 usb: typec: qcom-pmic-typec: pdphy: reset the PHY for each PD session
+- 0046 serial: qcom: geni: clear pending IRQs while suspended
+
+dropped (conflict/already covered/needs manual merge):
+- 0009 q6afe rejected LPASS core vote: overlaps pipa-local/0239 + pocknix-common/0231; needs manual merge (keep 0231 sync devote, add 0009 retry/rejected-handle guard).
+- 0015 DSI PHY 7nm system muxes on phy enable: conflicts with qcom-usb-dp-phy/0185 (0185 already reworks that path).
+- 0017 pm8150b take input current from PD: too many conflicts with current pm8150b driver + DTS path.
+- 0025 camcc-sm8250 GDSC clk runtime PM: already present/applied in 7.4/base stack (reversed).
+- 0026 ufs-qcom enable only lane clocks: already present in 7.4.0 (reversed).
+- 0032 sm8250 switch port bit clock off on shutdown: conflicts with current sm8250 sound/TDM patches.
+- 0034 pm8150b make float voltage writable: conflicts with current pm8150b driver.
+- 0039/0043 typec detach on shutdown / wakeup on attach+detach: conflict with current typec code; partial series kept (0037,0038,0040,0041,0042).
