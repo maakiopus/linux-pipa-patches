@@ -9,9 +9,7 @@ included (apply cleanly on 7.4.0 + current series):
 - 0022 power: supply: qcom_pm8150b: program fast-charge current from battery info (reconciled: removes pipa-sm8250/0094 hardcoded 0x72/5.7A init_seq entry; uses DT constant-charge-current-max-microamp as single source of truth)
 - 0021 drm/msm/dpu: keep CRTC resources on colour-only updates
 - 0023 arm64: dts: qcom: pipa: 9V PD sink and 3A charge current (ported to sm8250-xiaomi-pipa.dts)
-- 0024 clk: qcom: dispcc-sm8250: drop HW_CTRL from mdss_gdsc
 - 0027 drm/msm/dpu: program DSC once per enable, not every frame
-- 0028 arm64: dts: qcom: sm8250: add MDSS cpu-cfg interconnect
 - 0029 arm64: dts: qcom: sm8250: CPU DDR votes active-only
 - 0031 drm/msm/a6xx: bind a no-op driver to the GMU
 - 0037 usb: typec: qcom-pmic-typec: pdphy: disable PD PHY on stop
@@ -25,6 +23,8 @@ included (apply cleanly on 7.4.0 + current series):
 - 0043 usb: typec: qcom-pmic-typec: support wakeup on attach and detach (ported; replaces 0209 simple resume with port suspend/resume hooks)
 
 dropped (conflict/already covered/needs manual merge / review finding):
+- 0028 mdss cpu-cfg interconnect: dropped from build after bad boot (display subsystem did not probe).
+- 0024 dispcc mdss_gdsc drop HW_CTRL: dropped from build after bad boot (bisect candidate).
 - 0046 serial qcom-geni clear pending IRQs while suspended: review found unsafe MMIO in fully-suspended/clock-gated case; needs rework.
 - 0009 q6afe rejected LPASS core vote: overlaps pipa-local/0239 + pocknix-common/0231; needs manual merge (keep 0231 sync devote, add 0009 retry/rejected-handle guard).
 - 0015 DSI PHY 7nm system muxes on phy enable: conflicts with qcom-usb-dp-phy/0185 (0185 already reworks that path).
