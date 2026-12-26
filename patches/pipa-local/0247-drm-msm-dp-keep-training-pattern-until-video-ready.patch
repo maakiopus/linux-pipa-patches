@@ -1,0 +1,80 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Divyam <divyam234@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 21:30:00 +0530
+Subject: [PATCH] drm/msm/dp: keep training pattern active until stream
+ video is ready
+
+On USB-C/DP replug the sink may lose lock when the training pattern is
+cleared before video starts. Keep the training pattern asserted until
+immediately before sending video.
+
+Keep the existing forced link-train on fresh power-on; only move
+training-pattern teardown later in the enable sequence.
+
+Based on divyam234/linux commit 97d795b03f0014fe68f9e8e8c751488f08deabab.
+---
+ drivers/gpu/drm/msm/dp/dp_ctrl.c | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_ctrl.c b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+index 36af52d..2c532cd 100644
+--- a/drivers/gpu/drm/msm/dp/dp_ctrl.c
++++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+@@ -140,10 +140,11 @@ struct msm_dp_ctrl_private {
+ 	u32 hw_revision;
+ 
+ 	bool core_clks_on;
+ 	bool link_clks_on;
+ 	bool stream_clks_on[DP_STREAM_MAX];
++	bool training_pattern_active;
+ };
+ 
+ static inline u32 msm_dp_read_ahb(const struct msm_dp_ctrl_private *ctrl, u32 offset)
+ {
+ 	return readl_relaxed(ctrl->ahb_base + offset);
+@@ -1461,13 +1462,14 @@ static bool msm_dp_ctrl_train_pattern_set(struct msm_dp_ctrl_private *ctrl,
+ 	buf = pattern;
+ 
+ 	if (pattern && pattern != DP_TRAINING_PATTERN_4)
+ 		buf |= DP_LINK_SCRAMBLING_DISABLE;
+ 
+-	if (dp_phy == DP_PHY_DPRX)
++	if (dp_phy == DP_PHY_DPRX) {
+ 		reg = DP_TRAINING_PATTERN_SET;
+-	else
++		ctrl->training_pattern_active = (pattern != DP_TRAINING_PATTERN_DISABLE);
++	} else
+ 		reg = DP_TRAINING_PATTERN_SET_PHY_REPEATER(dp_phy);
+ 
+ 	ret = drm_dp_dpcd_writeb(ctrl->aux, reg, buf);
+ 	return ret == 1;
+ }
+@@ -2633,13 +2635,10 @@ int msm_dp_ctrl_prepare_stream_on(struct msm_dp_ctrl *msm_dp_ctrl,
+ 	}
+ 
+ 	if (force_link_train || !msm_dp_ctrl_channel_eq_ok(ctrl))
+ 		msm_dp_ctrl_link_retrain(ctrl, panel);
+ 
+-	/* stop txing train pattern to end link training */
+-	msm_dp_ctrl_clear_training_pattern(ctrl, panel, DP_PHY_DPRX);
+-
+ 	return ret;
+ }
+ 
+ int msm_dp_ctrl_on_stream(struct msm_dp_ctrl *msm_dp_ctrl, struct msm_dp_panel *panel)
+ {
+@@ -2651,10 +2650,14 @@ int msm_dp_ctrl_on_stream(struct msm_dp_ctrl *msm_dp_ctrl, struct msm_dp_panel *
+ 	if (!msm_dp_ctrl)
+ 		return -EINVAL;
+ 
+ 	ctrl = container_of(msm_dp_ctrl, struct msm_dp_ctrl_private, msm_dp_ctrl);
+ 
++	/* stop txing train pattern to end link training right before sending video */
++	if (ctrl->training_pattern_active)
++		msm_dp_ctrl_clear_training_pattern(ctrl, panel, DP_PHY_DPRX);
++
+ 	pixel_rate = panel->msm_dp_mode.drm_mode.clock;
+ 
+ 	if (msm_dp_ctrl->wide_bus_en || panel->msm_dp_mode.out_fmt_is_yuv_420)
+ 		pixel_rate >>= 1;
+ 
