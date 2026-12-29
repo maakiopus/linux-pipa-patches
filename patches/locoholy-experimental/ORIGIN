@@ -2,7 +2,9 @@ tag: locoholy-experimental
 source: https://github.com/locoholy/pipa-arch/tree/main/kernel/patches-7.3
 upstream-base: Nura/pmaports linux-xiaomi-pipa (linux-xiaomi-pipa 7.2.4-r0) rebased to 7.3 by locoholy
 local-repo: https://github.com/locoholy/pipa-arch (kernel/patches-7.3, main)
+patches: 0013, 0021–0024, 0027–0029, 0031, 0037–0043
 status: experimental (ported for Linux 7.4 + maakiopus/linux-pipa-patches series; not device-tested in this tree)
+follow-up local fixes: patched in pipa-local 0248–0255
 
 included (apply cleanly on 7.4.0 + current series):
 - 0013 power: supply: qcom_pm8150b: correct float voltage programming (re-ported: formula/range fix only; no charging-enable toggle because this tree lacks smb5_set_prop_charging_enabled)

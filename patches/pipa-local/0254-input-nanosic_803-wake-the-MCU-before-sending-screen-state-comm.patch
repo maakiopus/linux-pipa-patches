@@ -1,0 +1,109 @@
+From 0000000000000000000000000000000000000254 Mon Sep 17 00:00:00 2001
+From: Hemanth <hemanth@localhost>
+Date: Wed, 30 Dec 2026 00:00:00 +0530
+Subject: [PATCH] input: nanosic_803: fix MCU wake sequencing across
+ suspend/resume
+
+Several suspend/resume problems come from the MCU wake state and the
+keyboard IRQ running before the I2C controller is ready:
+
+1. nanosic_set_screen_state() called nanosic_pm_wakeup() and ignored its
+   return value, then called nanosic_send_command(). That helper calls
+   nanosic_pm_wakeup() too, but the first call had already cleared
+   sleep_gpio, so the second sees the MCU as awake and skips the 20-25 ms
+   wake delay. Drop the duplicate call so send_command() performs the
+   wakeup and delay itself.
+
+2. During resume, the keyboard IRQ is re-enabled before the I2C
+   controller and the Nanosic device are resumed. The IRQ thread then
+   calls i2c_master_recv and fails with "geni_i2c ... error turning SE
+   resources:-13" / "i2c_master_recv error: -13". Skip the read while the
+   panel is logically off; panel_on is cleared in suspend and only set
+   after the wake sequence completes in resume. Use READ_ONCE/WRITE_ONCE
+   for the flag.
+
+3. nanosic_803_wakeup() only waits when irq_gpio reads high, so when it
+   reads low the resume path immediately sends the screen-on command to
+   a still-sleeping MCU. The command times out in geni_i2c ("Timeout
+   cancel_m_cmd"), adding about 2 seconds to resume. Wait 20-25 ms after
+   wakeup before marking panel_on and sending the screen-state command.
+
+How tested: full series applies cleanly; module rebuilt, installed from
+the rebuilt initramfs, and verified over suspend/resume cycles on the Pad 6
+with no geni_i2c timeouts or Nanosic IRQ errors.
+---
+diff --git a/drivers/input/keyboard/nanosic_803.c b/drivers/input/keyboard/nanosic_803.c
+index fb5be19..84001b3 100644
+--- a/drivers/input/keyboard/nanosic_803.c
++++ b/drivers/input/keyboard/nanosic_803.c
+@@ -369,7 +369,7 @@ static void nanosic_sleep_work(struct work_struct *work)
+ 		container_of(to_delayed_work(work), struct nanosic_803_priv, sleep_work);
+ 
+ 	mutex_lock(&nanosic_dev->i2c_mutex);
+-	if (nanosic_dev->panel_on &&
++	if (READ_ONCE(nanosic_dev->panel_on) &&
+ 	    !gpiod_get_value_cansleep(nanosic_dev->sleep_gpio))
+ 		gpiod_set_value_cansleep(nanosic_dev->sleep_gpio, 1);
+ 	mutex_unlock(&nanosic_dev->i2c_mutex);
+@@ -383,7 +383,7 @@ static bool nanosic_pm_wakeup(struct nanosic_803_priv *nanosic_dev)
+ {
+ 	bool was_asleep;
+ 
+-	if (!nanosic_dev->panel_on)
++	if (!READ_ONCE(nanosic_dev->panel_on))
+ 		return false;
+ 
+ 	was_asleep = gpiod_get_value_cansleep(nanosic_dev->sleep_gpio);
+@@ -402,8 +402,13 @@ static int nanosic_set_screen_state(struct nanosic_803_priv *nanosic_dev, bool o
+ 	int ret;
+ 
+ 	mutex_lock(&nanosic_dev->i2c_mutex);
+-	nanosic_pm_wakeup(nanosic_dev);
+ 	ret = nanosic_send_command(nanosic_dev, cmd, sizeof(cmd));
++	if (on) {
++		WRITE_ONCE(nanosic_dev->panel_on, true);
++		nanosic_pm_wakeup(nanosic_dev);
++	} else {
++		WRITE_ONCE(nanosic_dev->panel_on, false);
++	}
+ 	mutex_unlock(&nanosic_dev->i2c_mutex);
+ 
+ 	return ret;
+@@ -894,6 +899,10 @@ static irqreturn_t nanosic_interrupt_thread_fn(int irq, void *dev_id)
+ 	usleep_range(1000, 5000);
+ 
+ 	mutex_lock(&nanosic_dev->i2c_mutex);
++	if (!READ_ONCE(nanosic_dev->panel_on)) {
++		mutex_unlock(&nanosic_dev->i2c_mutex);
++		return IRQ_HANDLED;
++	}
+ 	ret = nanosic_i2c_read(nanosic_dev, buf, sizeof(buf));
+ 	mutex_unlock(&nanosic_dev->i2c_mutex);
+ 	if (ret <= 0) {
+@@ -1297,7 +1306,7 @@ static int nanosic_803_probe(struct i2c_client *client)
+ 
+ 	nanosic_debugfs_init(nanosic_dev);
+ 
+-	nanosic_dev->panel_on = true;
++	WRITE_ONCE(nanosic_dev->panel_on, true);
+ 	nanosic_pm_wakeup(nanosic_dev);
+ 
+ 	return 0;
+@@ -1352,7 +1361,6 @@ static int nanosic_803_suspend(struct device *dev)
+ 	 */
+ 	nanosic_set_screen_state(nanosic_dev, false);
+ 
+-	nanosic_dev->panel_on = false;
+ 	cancel_delayed_work_sync(&nanosic_dev->sleep_work);
+ 	gpiod_set_value_cansleep(nanosic_dev->sleep_gpio, 1);
+ 
+@@ -1377,8 +1385,8 @@ static int nanosic_803_resume(struct device *dev)
+ 	if (nanosic_dev->status_gpio)
+ 		disable_irq_wake(nanosic_dev->status_irq);
+ 
+-	nanosic_dev->panel_on = true;
+ 	nanosic_803_wakeup(nanosic_dev);
++	usleep_range(20000, 25000);
+ 	nanosic_set_screen_state(nanosic_dev, true);
+ 
+ 	return 0;

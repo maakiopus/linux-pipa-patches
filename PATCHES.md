@@ -10,7 +10,7 @@ Patchset sources, scope, attribution, and the full patch index for
 
 ## Patchsets
 
-There are 204 patches. `series` runs them in numeric order, and the files
+There are 229 patches. `series` runs them in numeric order, and the files
 are grouped under `patches/` by source.
 
 | Folder | Origin tag | Import source |
@@ -28,6 +28,7 @@ are grouped under `patches/` by source.
 | `patches/usb-typec-dp/` | `nura-sm8250` | Nura SM8250 kernel (`b483ab5235518cada49a23867023f47ded7aae94`); Jean-Francois Bobier, LKML `20261005125645.17899-1-jean-francois.bobier@laposte.net` |
 | `patches/nura-sm8250-local/` | `nura-sm8250` | Nura SM8250 kernel (`b483ab5235518cada49a23867023f47ded7aae94`); Nura SM8250 / Lemonades local tree |
 | `patches/pipa-local/` | `pipa-local` | maakiopus/PKGBUILDs-pipa and local pipa work |
+| `patches/locoholy-experimental/` | `locoholy-experimental` | locoholy/pipa-arch `kernel/patches-7.3` (ported for Linux 7.4) |
 | `patches/pocknix-sm8250/` | `pocknix-sm8250` | shuuri-labs/pocknix-os `kernel/sm8250/patches` |
 | `patches/pocknix-common/` | `pocknix-common` | shuuri-labs/pocknix-os `kernel/common/patches` |
 
@@ -42,7 +43,7 @@ Each patchset folder also contains an `ORIGIN` file with its tag and source.
   sign-offs are kept. The stack started on `v7.4-rc6` and is rebased onto
   Linux 7.4.
 
-- `patches/pipa-local/` (`0104–0106, 0204, 0233–0246`, 18 patches)
+- `patches/pipa-local/` (`0104–0106, 0204, 0233–0255`, 27 patches)
   Origin tag: `pipa-local`.
   Local patches carried from the pipa packaging tree:
   - `0104` `kbuild: optimize kernel and host tools with -O3` (from the
@@ -75,6 +76,21 @@ Each patchset folder also contains an `ORIGIN` file with its tag and source.
   - `0245` `power: supply: nu1665: demote pen soc messages to debug`
     (Maaki)
   - `0246` `power: supply: bq25970: drop the work mode log` (Maaki)
+  - `0247` `drm/msm/dp: keep training pattern active until stream video is ready` (Divyam)
+  - `0248` `usb: typec: qcom-pmic-typec: pdphy: drop the unused receive_work flush` (Hemanth)
+  - `0249` `usb: typec: qcom-pmic-typec: keep the attached state when only Rp changes` (Hemanth)
+  - `0250` `drm/msm/dp: ignore IRQ_HPD while the PHY is powered down` (Hemanth)
+  - `0251` `drm/msm/dp: clear AUX_TRANS_CTRL on reset and enable HPD_REFTIMER` (Robert Ijtsma, adapted)
+  - `0252` `drm/msm/dp: retry timed-out I2C-over-AUX reads safely` (Hemanth)
+  - `0253` `input: nt36xxx: keep debug logs at debug level and quiet status errors` (Hemanth)
+  - `0254` `input: nanosic_803: wake the MCU before sending screen-state commands` (Hemanth)
+  - `0255` `wifi: ath11k: keep PCIe ASPM disabled on QCA6390/WCN6855` (Hemanth)
+
+- `patches/locoholy-experimental/` (`0013, 0021–0024, 0027–0029, 0031, 0037–0043`, 16 patches)
+  Origin tag: `locoholy-experimental`.
+  Experimental ports of locoholy/pipa-arch `kernel/patches-7.3` (PMIC charging,
+  DPU/DSC, GMU stub and qcom-pmic-typec sleep/PD series) for Linux 7.4.
+  Local follow-up fixes live in `patches/pipa-local/` (`0248`–`0255`).
 
 - Lemonades-derived patchsets (`0107–0110, 0114–0123, 0154, 0157–0179, 0181–0201`, 59 patches)
   All eleven folders come from the Nura SM8250 kernel
@@ -471,3 +487,12 @@ unless a patch says otherwise).
 | `0244` | input: nt36xxx: rate-limit the unknown pen format error | pipa | Touch/pen | Maaki <maaki@duck.com> |
 | `0245` | power: supply: nu1665: demote pen soc messages to debug | pipa | Power/RTC | Maaki <maaki@duck.com> |
 | `0246` | power: supply: bq25970: drop the work mode log | pipa | Power/RTC | Maaki <maaki@duck.com> |
+| `0247` | drm/msm/dp: keep training pattern active until stream video is ready | pipa | Display | Divyam <divyam234@users.noreply.github.com> |
+| `0248` | usb: typec: qcom-pmic-typec: pdphy: drop the unused receive_work flush | pipa | USB-C | Hemanth <hemanth@localhost> |
+| `0249` | usb: typec: qcom-pmic-typec: keep the attached state when only Rp changes | pipa | USB-C | Hemanth <hemanth@localhost> |
+| `0250` | drm/msm/dp: ignore IRQ_HPD while the PHY is powered down | pipa | Display | Hemanth <hemanth@localhost> |
+| `0251` | drm/msm/dp: clear AUX_TRANS_CTRL on reset and enable HPD_REFTIMER | mainline | Display | Robert Ijtsma <robertijtsma@gmail.com> |
+| `0252` | drm/msm/dp: retry timed-out I2C-over-AUX reads safely | pipa | Display | Hemanth <hemanth@localhost> |
+| `0253` | input: nt36xxx: keep debug logs at debug level and quiet status errors | pipa | Touch/pen | Hemanth <hemanth@localhost> |
+| `0254` | input: nanosic_803: wake the MCU before sending screen-state commands | pipa | Input | Hemanth <hemanth@localhost> |
+| `0255` | wifi: ath11k: keep PCIe ASPM disabled on QCA6390/WCN6855 | pipa | Wi-Fi | Hemanth <hemanth@localhost> |
