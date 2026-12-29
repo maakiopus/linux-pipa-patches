@@ -224,3 +224,4 @@ patches/locoholy-experimental/0249-usb-typec-qcom-pmic-typec-keep-the-attached-s
 patches/locoholy-experimental/0250-drm-msm-dp-ignore-IRQ-HPD-while-the-PHY-is-powered-down.patch
 patches/locoholy-experimental/0251-drm-msm-dp-clear-AUX_TRANS_CTRL-on-reset-and-enable-HPD_REFTIMER.patch
 patches/locoholy-experimental/0252-drm-msm-dp-retry-I2C-over-AUX-transfers-on-timeout.patch
+patches/pipa-local/0253-input-nt36xxx-keep-debug-logs-at-debug-level-and-quiet-status-errors.patch
