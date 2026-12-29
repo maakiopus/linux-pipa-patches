@@ -1,0 +1,74 @@
+From 0000000000000000000000000000000000000249 Mon Sep 17 00:00:00 2001
+From: Hemanth <hemanth@localhost>
+Date: Tue, 29 Dec 2026 20:00:00 +0530
+Subject: [PATCH] usb: typec: qcom-pmic-typec: keep the attached state
+ when only Rp changes
+
+TYPEC_MODE_CFG_REG does not only select source or sink mode: rewriting it
+makes the Type-C block restart its state machine and drop CC_ATTACHED.
+Since 0182 ("usb: typec: qcom: program the CC mode in set_cc") every
+set_cc() writes it, including the PD3 SinkTxOK/SinkTxNG Rp current updates
+that TCPM issues during every AMS. When attached as source, the first
+set_cc() in tcpm_ams_start() therefore detaches the port, TCPM sees CC
+open and tears the connection down. The partner re-attaches and the loop
+repeats (about 1.2 s per cycle); a dock that first presents Rd loops like
+this after replug until it happens to attach as a sink.
+
+CURRSRC_CFG_REG alone carries the Rp current change. Only program
+MODE_CFG when the requested role differs from the role the hardware is
+currently attached in (power-role swap), when the port is not attached,
+or for TYPEC_CC_OPEN. Read SNK_SRC_MODE from the same MISC_STATUS snapshot
+we already take to tell the current role.
+
+This supersedes the 50 ms debounce workaround: the hardware does not
+re-attach as source within 50 ms, so only avoiding the reset fixes it.
+
+---
+
+diff --git a/drivers/usb/typec/tcpm/qcom/qcom_pmic_typec_port.c b/drivers/usb/typec/tcpm/qcom/qcom_pmic_typec_port.c
+index ca5aed0..ae54191 100644
+--- a/drivers/usb/typec/tcpm/qcom/qcom_pmic_typec_port.c
++++ b/drivers/usb/typec/tcpm/qcom/qcom_pmic_typec_port.c
+@@ -536,19 +536,33 @@ static int qcom_pmic_typec_port_set_cc(struct tcpc_dev *tcpc,
+ 			goto done;
+ 	}
+ 
+-	/* Apply Rp/Rd (or open CC), including changes during a power-role swap. */
+-	ret = regmap_write(pmic_typec_port->regmap,
+-			   pmic_typec_port->base + TYPEC_MODE_CFG_REG, mode);
+-	if (ret)
+-		goto done;
+-
+-	/* Let hardware detect the orientation of the next attachment. */
++	/*
++	 * Do not rewrite the mode when attached to a partner that already
++	 * matches the requested role: changing MODE_CFG makes the Type-C
++	 * block leave its attached state. Rp current changes above are
++	 * enough for TCPM's PD3 SinkTxOK/SinkTxNG updates, while a real
++	 * role change (power-role swap) or TYPEC_CC_OPEN still programs it.
++	 */
+ 	if (cc == TYPEC_CC_OPEN) {
++		ret = regmap_write(pmic_typec_port->regmap,
++				   pmic_typec_port->base + TYPEC_MODE_CFG_REG,
++				   TYPEC_DISABLE_CMD);
++		if (ret)
++			goto done;
++
++		/* Let hardware detect the orientation of the next attachment. */
+ 		ret = regmap_update_bits(pmic_typec_port->regmap,
+ 					 pmic_typec_port->base + TYPEC_CCOUT_CONTROL_REG,
+ 					 TYPEC_CCOUT_SRC, 0);
+ 		if (ret)
+ 			goto done;
++	} else if (!(misc & CC_ATTACHED) ||
++		   !!(misc & SNK_SRC_MODE) != (mode == EN_SRC_ONLY)) {
++		ret = regmap_write(pmic_typec_port->regmap,
++				   pmic_typec_port->base + TYPEC_MODE_CFG_REG,
++				   mode);
++		if (ret)
++			goto done;
+ 	}
+ 
+ 	pmic_typec_port->cc = cc;
+-- 
+2.56.1

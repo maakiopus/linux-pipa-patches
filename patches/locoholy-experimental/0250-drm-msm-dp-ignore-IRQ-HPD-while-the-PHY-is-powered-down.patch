@@ -1,0 +1,62 @@
+From 0000000000000000000000000000000000000250 Mon Sep 17 00:00:00 2001
+From: Hemanth <hemanth@localhost>
+Date: Tue, 29 Dec 2026 20:00:00 +0530
+Subject: [PATCH] drm/msm/dp: ignore IRQ_HPD while the PHY is powered
+ down
+
+With external HPD (USB-C DisplayPort altmode), an Attention/Status Update
+with IRQ_HPD can arrive while the display is off and the DP PHY has been
+powered down by msm_dp_display_unprepare(). msm_dp_bridge_hpd_notify()
+resumes the controller core, but msm_dp_hpd_plug_handle() returns early
+because the sink is still marked plugged, so the PHY stays off and
+msm_dp_irq_hpd_handle() -> msm_dp_link_process_request() attempts DPCD
+reads over a dead AUX link, logging "DP parse sink count failed" every
+time the dock repeats its Attention VDM.
+
+The link is re-established and retrained on the next modeset, so skip
+IRQ_HPD handling while the PHY is not initialized. When the PHY is up
+(including the initial plug path, where msm_dp_hpd_plug_handle() has just
+initialized it) behaviour is unchanged.
+
+---
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index ec84368..801d77c 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -351,7 +351,7 @@ static bool msm_dp_display_host_phy_init(struct msm_dp_display_private *dp)
+ 
+ 	if (!dp->phy_initialized) {
+ 		msm_dp_ctrl_phy_init(dp->ctrl);
+-		dp->phy_initialized = true;
++		WRITE_ONCE(dp->phy_initialized, true);
+ 		return true;
+ 	}
+ 
+@@ -366,7 +366,7 @@ static void msm_dp_display_host_phy_exit(struct msm_dp_display_private *dp)
+ 
+ 	if (dp->phy_initialized) {
+ 		msm_dp_ctrl_phy_exit(dp->ctrl);
+-		dp->phy_initialized = false;
++		WRITE_ONCE(dp->phy_initialized, false);
+ 	}
+ }
+ 
+@@ -537,6 +537,15 @@ static int msm_dp_irq_hpd_handle(struct msm_dp_display_private *dp)
+ 
+ 	guard(mutex)(&dp->plugged_lock);
+ 
++	/*
++	 * With external HPD an IRQ_HPD can arrive while the display is off and
++	 * the PHY has been powered down. There is no AUX to talk to then.
++	 */
++	if (!READ_ONCE(dp->phy_initialized)) {
++		drm_dbg_dp(dp->drm_dev, "Ignoring IRQ_HPD with PHY off\n");
++		return 0;
++	}
++
+ 	/* irq_hpd can happen at either connected or disconnected state */
+ 	drm_dbg_dp(dp->drm_dev, "Before, type=%d, sink_count=%d\n",
+ 			dp->msm_dp_display.connector_type,
+-- 
+2.56.1

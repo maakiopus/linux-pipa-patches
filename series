@@ -219,3 +219,6 @@ patches/locoholy-experimental/0040-usb-typec-qcom-pmic-typec-keep-the-sink-attac
 patches/locoholy-experimental/0041-usb-typec-qcom-pmic-typec-pdphy-send-Hard-Reset-as-H.patch
 patches/locoholy-experimental/0042-usb-typec-qcom-pmic-typec-pdphy-reset-the-PHY-for-ea.patch
 patches/locoholy-experimental/0043-usb-typec-qcom-pmic-typec-support-wakeup-on-attach-a.patch
+patches/locoholy-experimental/0248-usb-typec-qcom-pmic-typec-pdphy-drop-the-unused-receive-work-fl.patch
+patches/locoholy-experimental/0249-usb-typec-qcom-pmic-typec-keep-the-attached-state-when-Rp-ch.patch
+patches/locoholy-experimental/0250-drm-msm-dp-ignore-IRQ-HPD-while-the-PHY-is-powered-down.patch

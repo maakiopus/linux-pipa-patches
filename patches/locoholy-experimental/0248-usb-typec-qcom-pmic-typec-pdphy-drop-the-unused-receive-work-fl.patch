@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000248 Mon Sep 17 00:00:00 2001
+From: Hemanth <hemanth@localhost>
+Date: Sun, 27 Dec 2026 21:55:00 +0530
+Subject: [PATCH] usb: typec: qcom-pmic-typec: pdphy: drop the unused
+ receive_work flush
+
+qcom_pmic_typec_pdphy_restart() flushes receive_work, but receive_work is
+never initialised or scheduled: the MSG_RX interrupt handler calls
+qcom_pmic_typec_pdphy_pd_receive() directly, so no deferred RX work exists.
+flush_work() on the zeroed work_struct therefore hits WARN_ON(!work->func)
+in __flush_work() on every set_pd_rx() -> restart(), i.e. on every attach and
+every Hard Reset. On a port that flaps this floods the log (2556 warnings on
+the Pad 6 with a DP-only partner) and taints the kernel [W].
+
+Drop the dead flush. The reset_work flush stays: that work is real and is
+scheduled from the SIG_RX interrupt.
+
+---
+
+ drivers/usb/typec/tcpm/qcom/qcom_pmic_typec_pdphy.c | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/drivers/usb/typec/tcpm/qcom/qcom_pmic_typec_pdphy.c b/drivers/usb/typec/tcpm/qcom/qcom_pmic_typec_pdphy.c
+index 39305ee..ee1d2cd 100644
+--- a/drivers/usb/typec/tcpm/qcom/qcom_pmic_typec_pdphy.c
++++ b/drivers/usb/typec/tcpm/qcom/qcom_pmic_typec_pdphy.c
+@@ -442,7 +442,6 @@ static int qcom_pmic_typec_pdphy_restart(struct pmic_typec_pdphy *pmic_typec_pdphy)
+ 		disable_irq(pmic_typec_pdphy->irq_data[i].irq);
+ 
+ 	flush_work(&pmic_typec_pdphy->reset_work);
+-	flush_work(&pmic_typec_pdphy->receive_work);
+ 
+ 	ret = pmic_typec_pdphy_reset(pmic_typec_pdphy, true);
+ 
+-- 
+2.56.1
