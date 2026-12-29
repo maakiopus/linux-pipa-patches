@@ -1,0 +1,142 @@
+From 0000000000000000000000000000000000000252 Mon Sep 17 00:00:00 2001
+From: Hemanth <hemanth@localhost>
+Date: Tue, 29 Dec 2026 21:00:00 +0530
+Subject: [PATCH] drm/msm/dp: retry timed-out I2C-over-AUX reads safely
+
+An ST active DP-to-HDMI dongle (branch OUI 00-10-fa, device id
+"cHDMIb") connected over USB-C DP altmode intermittently answers
+I2C-over-AUX reads with a hardware AUX timeout (DP_INTR_TIMEOUT after
+~58 ms) instead of a reply. Measured on the Pad 6, the failure rate grows
+with read length: 0/20 for 1-byte reads, 1/20 for 2 bytes, 3/20 for 4
+bytes, 4/20 for 8 bytes and 10/20 for 16 bytes. EDID block reads use
+128-byte I2C reads split into eight 16-byte AUX chunks, so DRM's
+block-level retries almost never complete: the dongle attaches but
+DP-1 has no EDID and offers only fallback modes (480p).
+
+Retry I2C-over-AUX read chunks that fail with a hardware-reported AUX
+timeout (DP_AUX_ERR_TOUT), resetting the AUX controller between attempts,
+up to five times. Writes and completion wait timeouts stay on the
+existing single-attempt error path, and native DPCD transfers are
+unchanged.
+
+The MSM EDID helper sends the segment/offset before each 16-byte chunk
+and advances its local offset state once per transfer. A failed read may
+already have advanced the sink's I2C read pointer, so snapshot the
+chunk's offset/segment before the helper and restore that state before
+each retry; force the helper to resend segment/offset on retries (also
+at block boundaries) while still advancing local state only once. This
+avoids duplicating the next chunk when a timeout occurred after the sink
+consumed the read.
+
+With the retry path, reading the full 256-byte EDID chunk by chunk with
+a userspace I2C test succeeded (16 retries needed across 32 chunk
+attempts, with the offset written before each chunk), whereas
+single-attempt 128-byte DRM EDID reads failed every time.
+
+---
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_aux.c b/drivers/gpu/drm/msm/dp/dp_aux.c
+index 9069150..4f6935f 100644
+--- a/drivers/gpu/drm/msm/dp/dp_aux.c
++++ b/drivers/gpu/drm/msm/dp/dp_aux.c
+@@ -279,6 +279,7 @@ static void msm_dp_aux_update_offset_and_segment(struct msm_dp_aux_private *aux,
+  * @aux: DP AUX private structure
+  * @input_msg: input message from DRM upstream APIs
+  * @send_seg: send the segment to sink
++ * @resend: resend segment and offset even at a block boundary
+  *
+  * return: void
+  *
+@@ -287,7 +288,7 @@ static void msm_dp_aux_update_offset_and_segment(struct msm_dp_aux_private *aux,
+  */
+ static void msm_dp_aux_transfer_helper(struct msm_dp_aux_private *aux,
+ 				   struct drm_dp_aux_msg *input_msg,
+-				   bool send_seg)
++				   bool send_seg, bool resend)
+ {
+ 	struct drm_dp_aux_msg helper_msg;
+ 	u32 message_size = 0x10;
+@@ -306,7 +307,7 @@ static void msm_dp_aux_transfer_helper(struct msm_dp_aux_private *aux,
+ 	 * duplicate AUX transactions related to this while reading the
+ 	 * first 16 bytes of each block.
+ 	 */
+-	if (!(aux->offset % edid_block_length) || !send_seg)
++	if (!send_seg || (!resend && !(aux->offset % edid_block_length)))
+ 		goto end;
+ 
+ 	aux->read = false;
+@@ -358,8 +359,10 @@ static ssize_t msm_dp_aux_transfer(struct drm_dp_aux *msm_dp_aux,
+ 			       struct drm_dp_aux_msg *msg)
+ {
+ 	ssize_t ret;
++	int attempt;
+ 	int const aux_cmd_native_max = 16;
+ 	int const aux_cmd_i2c_max = 128;
++	u32 chunk_offset, chunk_segment;
+ 	struct msm_dp_aux_private *aux;
+ 
+ 	aux = container_of(msm_dp_aux, struct msm_dp_aux_private, msm_dp_aux);
+@@ -403,22 +406,48 @@ static ssize_t msm_dp_aux_transfer(struct drm_dp_aux *msm_dp_aux,
+ 	}
+ 
+ 	msm_dp_aux_update_offset_and_segment(aux, msg);
+-	msm_dp_aux_transfer_helper(aux, msg, true);
++	chunk_offset = aux->offset;
++	chunk_segment = aux->segment;
++
++	for (attempt = 0; ; attempt++) {
++		aux->offset = chunk_offset;
++		aux->segment = chunk_segment;
++		msm_dp_aux_transfer_helper(aux, msg, true, attempt != 0);
++
++		aux->read = msg->request & (DP_AUX_I2C_READ & DP_AUX_NATIVE_READ);
++
++		if (aux->read) {
++			aux->no_send_addr = true;
++			aux->no_send_stop = false;
++		} else {
++			aux->no_send_addr = true;
++			aux->no_send_stop = true;
++		}
+ 
+-	aux->read = msg->request & (DP_AUX_I2C_READ & DP_AUX_NATIVE_READ);
+-	aux->cmd_busy = true;
++		aux->aux_error_num = DP_AUX_ERR_NONE;
++		aux->cmd_busy = true;
+ 
+-	if (aux->read) {
+-		aux->no_send_addr = true;
+-		aux->no_send_stop = false;
+-	} else {
+-		aux->no_send_addr = true;
+-		aux->no_send_stop = true;
+-	}
++		ret = msm_dp_aux_cmd_fifo_tx(aux, msg);
++		if (ret >= 0 && aux->aux_error_num == DP_AUX_ERR_TOUT)
++			ret = -ETIMEDOUT;
+ 
+-	ret = msm_dp_aux_cmd_fifo_tx(aux, msg);
+-	if (ret >= 0 && aux->aux_error_num == DP_AUX_ERR_TOUT)
+-		ret = -ETIMEDOUT;
++		if (ret != -ETIMEDOUT || aux->native || !aux->read ||
++		    !(msg->request & DP_AUX_I2C_MOT) ||
++		    aux->aux_error_num != DP_AUX_ERR_TOUT ||
++		    attempt + 1 >= 5)
++			break;
++
++		/*
++		 * Active DP-to-HDMI dongles intermittently time out on
++		 * I2C-over-AUX reads. The failed read may have advanced the
++		 * sink's EDID pointer, so restore the per-chunk helper state
++		 * and resend the segment/offset on the next attempt. Reset the
++		 * AUX controller before retrying; writes and completion wait
++		 * timeouts stay on the normal error path.
++		 */
++		aux->cmd_busy = false;
++		msm_dp_aux_reset(aux);
++	}
+ 
+ 	if (ret < 0) {
+ 		if (aux->native) {
+-- 
+2.56.1

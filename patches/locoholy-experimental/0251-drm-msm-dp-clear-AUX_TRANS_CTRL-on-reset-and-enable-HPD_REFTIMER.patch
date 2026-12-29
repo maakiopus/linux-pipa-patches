@@ -1,0 +1,110 @@
+From 0000000000000000000000000000000000000251 Mon Sep 17 00:00:00 2001
+From: Robert Ijtsma <robertijtsma@gmail.com>
+Date: Fri, 27 Nov 2026 14:27:06 +0000
+Subject: [PATCH] drm/msm/dp: clear AUX_TRANS_CTRL on reset and enable
+ HPD_REFTIMER
+
+Boards using an external HPD bridge (such as this USB-C DP altmode
+setup) never enable internal HPD, so DP_DP_HPD_REFTIMER_ENABLE is never
+set. Across runtime PM or system suspend/resume power collapse, several
+AUX controller issues then prevent reliable transfers:
+
+1. msm_dp_aux_reset() does not clear REG_DP_AUX_TRANS_CTRL before
+   pulsing DP_AUX_CTRL_RESET, which can leave a stale transaction bit
+   latched across reset.
+2. msm_dp_aux_enable() relies on msm_dp_aux_hpd_enable() to set
+   DP_DP_HPD_REFTIMER_ENABLE; without internal HPD, AUX timeouts can
+   stall because the 1us reference timer is off. Move the timer enable
+   and teardown symmetrically into msm_dp_aux_enable()/_disable().
+3. msm_dp_aux_transfer() skips msm_dp_aux_reset() for hardware
+   DP_AUX_ERR_TOUT because the status is converted to -ETIMEDOUT after
+   the error-reset branch. Route it through the retry/reset path.
+
+Adapted from upstream:
+https://lists.freedesktop.org/archives/dri-devel/2026-November/620214.html
+(only the parts needed on top of this 7.4 tree; the reset condition
+already handles external HPD via !aux->hpd_enabled from 0159).
+
+---
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_aux.c b/drivers/gpu/drm/msm/dp/dp_aux.c
+index b858f0e..9069150 100644
+--- a/drivers/gpu/drm/msm/dp/dp_aux.c
++++ b/drivers/gpu/drm/msm/dp/dp_aux.c
+@@ -77,6 +77,8 @@ static void msm_dp_aux_reset(struct msm_dp_aux_private *aux)
+ {
+ 	u32 aux_ctrl;
+ 
++	msm_dp_write_aux(aux, REG_DP_AUX_TRANS_CTRL, 0);
++
+ 	aux_ctrl = msm_dp_read_aux(aux, REG_DP_AUX_CTRL);
+ 
+ 	aux_ctrl |= DP_AUX_CTRL_RESET;
+@@ -89,7 +91,12 @@ static void msm_dp_aux_reset(struct msm_dp_aux_private *aux)
+ 
+ static void msm_dp_aux_enable(struct msm_dp_aux_private *aux)
+ {
+-	u32 aux_ctrl;
++	u32 aux_ctrl, reftimer;
++
++	/* Keep the 1us AUX/HPD reference timer running without internal HPD. */
++	reftimer = msm_dp_read_aux(aux, REG_DP_DP_HPD_REFTIMER);
++	reftimer |= DP_DP_HPD_REFTIMER_ENABLE;
++	msm_dp_write_aux(aux, REG_DP_DP_HPD_REFTIMER, reftimer);
+ 
+ 	aux_ctrl = msm_dp_read_aux(aux, REG_DP_AUX_CTRL);
+ 
+@@ -102,11 +109,15 @@ static void msm_dp_aux_enable(struct msm_dp_aux_private *aux)
+ 
+ static void msm_dp_aux_disable(struct msm_dp_aux_private *aux)
+ {
+-	u32 aux_ctrl;
++	u32 aux_ctrl, reftimer;
+ 
+ 	aux_ctrl = msm_dp_read_aux(aux, REG_DP_AUX_CTRL);
+ 	aux_ctrl &= ~DP_AUX_CTRL_ENABLE;
+ 	msm_dp_write_aux(aux, REG_DP_AUX_CTRL, aux_ctrl);
++
++	reftimer = msm_dp_read_aux(aux, REG_DP_DP_HPD_REFTIMER);
++	reftimer &= ~DP_DP_HPD_REFTIMER_ENABLE;
++	msm_dp_write_aux(aux, REG_DP_DP_HPD_REFTIMER, reftimer);
+ }
+ 
+ static int msm_dp_aux_wait_for_hpd_connect_state(struct msm_dp_aux_private *aux,
+@@ -406,6 +417,9 @@ static ssize_t msm_dp_aux_transfer(struct drm_dp_aux *msm_dp_aux,
+ 	}
+ 
+ 	ret = msm_dp_aux_cmd_fifo_tx(aux, msg);
++	if (ret >= 0 && aux->aux_error_num == DP_AUX_ERR_TOUT)
++		ret = -ETIMEDOUT;
++
+ 	if (ret < 0) {
+ 		if (aux->native) {
+ 			aux->retry_cnt++;
+@@ -605,12 +619,6 @@ void msm_dp_aux_hpd_enable(struct drm_dp_aux *msm_dp_aux)
+ {
+ 	struct msm_dp_aux_private *aux =
+ 		container_of(msm_dp_aux, struct msm_dp_aux_private, msm_dp_aux);
+-	u32 reg;
+-
+-	/* Configure REFTIMER and enable it */
+-	reg = msm_dp_read_aux(aux, REG_DP_DP_HPD_REFTIMER);
+-	reg |= DP_DP_HPD_REFTIMER_ENABLE;
+-	msm_dp_write_aux(aux, REG_DP_DP_HPD_REFTIMER, reg);
+ 
+ 	/* Enable HPD */
+ 	msm_dp_write_aux(aux, REG_DP_DP_HPD_CTRL, DP_DP_HPD_CTRL_HPD_EN);
+@@ -621,13 +629,8 @@ void msm_dp_aux_hpd_disable(struct drm_dp_aux *msm_dp_aux)
+ {
+ 	struct msm_dp_aux_private *aux =
+ 		container_of(msm_dp_aux, struct msm_dp_aux_private, msm_dp_aux);
+-	u32 reg;
+ 
+ 	aux->hpd_enabled = false;
+-	reg = msm_dp_read_aux(aux, REG_DP_DP_HPD_REFTIMER);
+-	reg &= ~DP_DP_HPD_REFTIMER_ENABLE;
+-	msm_dp_write_aux(aux, REG_DP_DP_HPD_REFTIMER, reg);
+-
+ 	msm_dp_write_aux(aux, REG_DP_DP_HPD_CTRL, 0);
+ }
+ 
