@@ -1,0 +1,348 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Vladislav Poplavskiy <vladislav.poplavskiy2004@gmail.com>
+Date: Tue, 15 Dec 2026 10:23:15 +0000
+Subject: [PATCH] usb: typec: qcom-pmic-typec: support wakeup on attach and detach
+
+spmi-pmic-arb masks non-wakeup interrupts across suspend and clears
+their latched status when it unmasks them, so a Type-C attach or detach
+during suspend is lost: after resume TCPM still sees the old state. A
+charger plugged in during s2idle stays at default USB power, as the
+charger driver finds a BC1.2 DCP, and no PD contract is negotiated until
+the cable is replugged.
+
+Make the port wakeup capable and, when wakeup is enabled, arm the
+attach-detach and cc-state-change interrupts, which are wakeup sources in
+the downstream driver too. Wakeup stays disabled by default. On resume
+let TCPM re-read CC and VBUS, so a change made while wakeup was disabled
+is noticed as well. Defer port IRQ notifications until resume so that
+TCPM cannot start mux transfers from a wake IRQ before early resume.
+
+Source: https://github.com/locoholy/pipa-arch/tree/main/kernel/patches-7.3
+Ported to 7.4 + current pipa patch stack. Replaces pocknix-sm8250/0209 simple resume with suspend+resume port hooks. Experimental.
+
+Signed-off-by: Vladislav Poplavskiy <vladislav.poplavskiy2004@gmail.com>
+---
+diff --git a/drivers/usb/typec/tcpm/qcom/qcom_pmic_typec.c b/drivers/usb/typec/tcpm/qcom/qcom_pmic_typec.c
+index 94e1cd9..40d056f 100644
+--- a/drivers/usb/typec/tcpm/qcom/qcom_pmic_typec.c
++++ b/drivers/usb/typec/tcpm/qcom/qcom_pmic_typec.c
+@@ -108,10 +108,13 @@ static int qcom_pmic_typec_probe(struct platform_device *pdev)
+ 
+ 	ret = devm_drm_dp_hpd_bridge_add(tcpm->dev, bridge_dev);
+ 	if (ret)
+ 		goto pdphy_stop;
+ 
++	/* Off by default, userspace enables it through power/wakeup */
++	device_set_wakeup_capable(dev, true);
++
+ 	return 0;
+ 
+ pdphy_stop:
+ 	tcpm->pdphy_stop(tcpm);
+ port_stop:
+@@ -143,21 +146,30 @@ static void qcom_pmic_typec_shutdown(struct platform_device *pdev)
+ 	tcpm->port_stop(tcpm);
+ 	tcpm_unregister_port(tcpm->tcpm_port);
+ 	tcpm->port_disable(tcpm);
+ }
+ 
++static int qcom_pmic_typec_suspend(struct device *dev)
++{
++	struct pmic_typec *tcpm = dev_get_drvdata(dev);
++
++	tcpm->port_suspend(tcpm);
++
++	return 0;
++}
++
+ static int qcom_pmic_typec_resume(struct device *dev)
+ {
+ 	struct pmic_typec *tcpm = dev_get_drvdata(dev);
+ 
+-	/* the Type-C IRQs are not wake sources: an unplug in s2idle loses its edge */
+-	tcpm_cc_change(tcpm->tcpm_port);
+-	tcpm_vbus_change(tcpm->tcpm_port);
++	tcpm->port_resume(tcpm);
++
+ 	return 0;
+ }
+ 
+-static DEFINE_SIMPLE_DEV_PM_OPS(qcom_pmic_typec_pm_ops, NULL, qcom_pmic_typec_resume);
++static DEFINE_SIMPLE_DEV_PM_OPS(qcom_pmic_typec_pm_ops,
++				qcom_pmic_typec_suspend, qcom_pmic_typec_resume);
+ 
+ static const struct pmic_typec_resources pm8150b_typec_res = {
+ 	.pdphy_res = &pm8150b_pdphy_res,
+ 	.port_res = &pm8150b_port_res,
+ };
+diff --git a/drivers/usb/typec/tcpm/qcom/qcom_pmic_typec.h b/drivers/usb/typec/tcpm/qcom/qcom_pmic_typec.h
+index 0818582..9dec04e 100644
+--- a/drivers/usb/typec/tcpm/qcom/qcom_pmic_typec.h
++++ b/drivers/usb/typec/tcpm/qcom/qcom_pmic_typec.h
+@@ -18,10 +18,12 @@ struct pmic_typec {
+ 	void (*pdphy_stop)(struct pmic_typec *tcpm);
+ 
+ 	int (*port_start)(struct pmic_typec *tcpm,
+ 			  struct tcpm_port *tcpm_port);
+ 	void (*port_stop)(struct pmic_typec *tcpm);
++	void (*port_suspend)(struct pmic_typec *tcpm);
++	void (*port_resume)(struct pmic_typec *tcpm);
+ 	void (*port_disable)(struct pmic_typec *tcpm);
+ };
+ 
+ #define tcpc_to_tcpm(_tcpc_) container_of(_tcpc_, struct pmic_typec, tcpc)
+ 
+diff --git a/drivers/usb/typec/tcpm/qcom/qcom_pmic_typec_port.c b/drivers/usb/typec/tcpm/qcom/qcom_pmic_typec_port.c
+index a4e5f17..a340cf4 100644
+--- a/drivers/usb/typec/tcpm/qcom/qcom_pmic_typec_port.c
++++ b/drivers/usb/typec/tcpm/qcom/qcom_pmic_typec_port.c
+@@ -158,10 +158,11 @@
+ #define PMIC_TYPEC_LEGACY_CABLE_IRQ			0x6
+ #define PMIC_TYPEC_TRY_SNK_SRC_IRQ			0x7
+ 
+ struct pmic_typec_port_irq_data {
+ 	int				virq;
++	bool				wake_armed;
+ 	int				irq;
+ 	struct pmic_typec_port		*pmic_typec_port;
+ };
+ 
+ struct pmic_typec_port {
+@@ -178,10 +179,12 @@ struct pmic_typec_port {
+ 	bool				power_role_swap;
+ 	bool				vbus_off_pending;
+ 	struct mutex			vbus_lock;		/* VBUS state serialization */
+ 
+ 	int				cc;
++	bool				suspended;
++	bool				cc_pending;
+ 	bool				debouncing_cc;
+ 	struct delayed_work		cc_debounce_dwork;
+ 
+ 	spinlock_t			lock;	/* Register atomicity */
+ };
+@@ -227,54 +230,67 @@ static void qcom_pmic_typec_port_cc_debounce(struct work_struct *work)
+ 	struct pmic_typec_port *pmic_typec_port =
+ 		container_of(work, struct pmic_typec_port, cc_debounce_dwork.work);
+ 	unsigned long flags;
+ 
+ 	spin_lock_irqsave(&pmic_typec_port->lock, flags);
++	/* A new CC setting may have rearmed the timer while we waited. */
++	if (delayed_work_pending(&pmic_typec_port->cc_debounce_dwork))
++		goto out;
++
+ 	pmic_typec_port->debouncing_cc = false;
++	if (pmic_typec_port->cc_pending && !pmic_typec_port->suspended &&
++	    pmic_typec_port->tcpm_port) {
++		pmic_typec_port->cc_pending = false;
++		tcpm_cc_change(pmic_typec_port->tcpm_port);
++	}
++out:
+ 	spin_unlock_irqrestore(&pmic_typec_port->lock, flags);
+-
+-	dev_dbg(pmic_typec_port->dev, "Debounce cc complete\n");
+ }
+ 
++/* CC debounce, Source_Capabilities wait and up to two Hard Resets */
++#define PMIC_TYPEC_WAKEUP_HOLD_MS	5000
++
+ static irqreturn_t pmic_typec_port_isr(int irq, void *dev_id)
+ {
+ 	struct pmic_typec_port_irq_data *irq_data = dev_id;
+ 	struct pmic_typec_port *pmic_typec_port = irq_data->pmic_typec_port;
+ 	u32 misc_stat;
+-	bool vbus_change = false;
+-	bool cc_change = false;
+ 	unsigned long flags;
+ 	int ret;
+ 
+ 	spin_lock_irqsave(&pmic_typec_port->lock, flags);
+ 
++	if (irq_data->virq == PMIC_TYPEC_CC_STATE_IRQ ||
++	    irq_data->virq == PMIC_TYPEC_ATTACH_DETACH_IRQ)
++		pm_wakeup_event(pmic_typec_port->dev, PMIC_TYPEC_WAKEUP_HOLD_MS);
++
++	/* The mux bus may not be resumed yet; resume resyncs TCPM. */
++	if (pmic_typec_port->suspended)
++		goto done;
++
+ 	ret = regmap_read(pmic_typec_port->regmap,
+ 			  pmic_typec_port->base + TYPEC_MISC_STATUS_REG,
+ 			  &misc_stat);
+ 	if (ret)
+ 		goto done;
+ 
+ 	switch (irq_data->virq) {
+ 	case PMIC_TYPEC_VBUS_IRQ:
+-		vbus_change = true;
++		tcpm_vbus_change(pmic_typec_port->tcpm_port);
+ 		break;
+ 	case PMIC_TYPEC_CC_STATE_IRQ:
+ 	case PMIC_TYPEC_ATTACH_DETACH_IRQ:
+-		if (!pmic_typec_port->debouncing_cc)
+-			cc_change = true;
++		if (pmic_typec_port->debouncing_cc)
++			pmic_typec_port->cc_pending = true;
++		else
++			tcpm_cc_change(pmic_typec_port->tcpm_port);
+ 		break;
+ 	}
+ 
+ done:
+ 	spin_unlock_irqrestore(&pmic_typec_port->lock, flags);
+ 
+-	if (vbus_change)
+-		tcpm_vbus_change(pmic_typec_port->tcpm_port);
+-
+-	if (cc_change)
+-		tcpm_cc_change(pmic_typec_port->tcpm_port);
+-
+ 	return IRQ_HANDLED;
+ }
+ 
+ static int qcom_pmic_typec_port_vbus_detect(struct pmic_typec_port *pmic_typec_port)
+ {
+@@ -376,22 +392,25 @@ static int qcom_pmic_typec_port_get_cc(struct tcpc_dev *tcpc,
+ 	struct device *dev = pmic_typec_port->dev;
+ 	unsigned int misc, val;
+ 	bool attached;
+ 	int ret = 0;
+ 
++	/* A CC change can race with a new debounce after notification. */
++	scoped_guard(spinlock_irqsave, &pmic_typec_port->lock) {
++		if (pmic_typec_port->debouncing_cc) {
++			pmic_typec_port->cc_pending = true;
++			return -EBUSY;
++		}
++	}
++
+ 	ret = regmap_read(pmic_typec_port->regmap,
+ 			  pmic_typec_port->base + TYPEC_MISC_STATUS_REG, &misc);
+ 	if (ret)
+ 		goto done;
+ 
+ 	attached = !!(misc & CC_ATTACHED);
+ 
+-	if (pmic_typec_port->debouncing_cc) {
+-		ret = -EBUSY;
+-		goto done;
+-	}
+-
+ 	*cc1 = TYPEC_CC_OPEN;
+ 	*cc2 = TYPEC_CC_OPEN;
+ 
+ 	if (!attached)
+ 		goto done;
+@@ -458,12 +477,12 @@ static int qcom_pmic_typec_port_get_cc(struct tcpc_dev *tcpc,
+ }
+ 
+ static void qcom_pmic_set_cc_debounce(struct pmic_typec_port *pmic_typec_port)
+ {
+ 	pmic_typec_port->debouncing_cc = true;
+-	schedule_delayed_work(&pmic_typec_port->cc_debounce_dwork,
+-			      msecs_to_jiffies(2));
++	mod_delayed_work(system_percpu_wq, &pmic_typec_port->cc_debounce_dwork,
++			 msecs_to_jiffies(2));
+ }
+ 
+ static int qcom_pmic_typec_port_set_cc(struct tcpc_dev *tcpc,
+ 				       enum typec_cc_status cc)
+ {
+@@ -754,11 +773,18 @@ static int qcom_pmic_typec_port_start(struct pmic_typec *tcpm,
+ 				 pmic_typec_port->base + TYPEC_EXIT_STATE_CFG_REG,
+ 				 mask, mask);
+ 	if (ret)
+ 		goto done;
+ 
+-	pmic_typec_port->tcpm_port = tcpm_port;
++	/* TCPM can already have sampled CC during registration. */
++	scoped_guard(spinlock_irqsave, &pmic_typec_port->lock) {
++		pmic_typec_port->tcpm_port = tcpm_port;
++		if (pmic_typec_port->cc_pending && !pmic_typec_port->debouncing_cc) {
++			pmic_typec_port->cc_pending = false;
++			tcpm_cc_change(tcpm_port);
++		}
++	}
+ 
+ 	for (i = 0; i < pmic_typec_port->nr_irqs; i++)
+ 		enable_irq(pmic_typec_port->irq_data[i].irq);
+ 
+ done:
+@@ -797,10 +823,64 @@ static void qcom_pmic_typec_port_disable(struct pmic_typec *tcpm)
+ 	regmap_write(pmic_typec_port->regmap,
+ 		     pmic_typec_port->base + TYPEC_MODE_CFG_REG,
+ 		     TYPEC_DISABLE_CMD);
+ }
+ 
++static void qcom_pmic_typec_port_set_wake(struct pmic_typec_port *pmic_typec_port, bool on)
++{
++	struct pmic_typec_port_irq_data *irq_data;
++	int i;
++
++	for (i = 0; i < pmic_typec_port->nr_irqs; i++) {
++		irq_data = &pmic_typec_port->irq_data[i];
++
++		if (irq_data->virq != PMIC_TYPEC_ATTACH_DETACH_IRQ &&
++		    irq_data->virq != PMIC_TYPEC_CC_STATE_IRQ)
++			continue;
++
++		if (on) {
++			if (!enable_irq_wake(irq_data->irq))
++				irq_data->wake_armed = true;
++			else
++				dev_warn(pmic_typec_port->dev, "Cannot arm IRQ %d\n",
++					 irq_data->irq);
++		} else if (irq_data->wake_armed) {
++			disable_irq_wake(irq_data->irq);
++			irq_data->wake_armed = false;
++		}
++	}
++}
++
++static void qcom_pmic_typec_port_suspend(struct pmic_typec *tcpm)
++{
++	struct pmic_typec_port *pmic_typec_port = tcpm->pmic_typec_port;
++
++	scoped_guard(spinlock_irqsave, &pmic_typec_port->lock)
++		pmic_typec_port->suspended = true;
++
++	if (device_may_wakeup(pmic_typec_port->dev))
++		qcom_pmic_typec_port_set_wake(pmic_typec_port, true);
++}
++
++static void qcom_pmic_typec_port_resume(struct pmic_typec *tcpm)
++{
++	struct pmic_typec_port *pmic_typec_port = tcpm->pmic_typec_port;
++
++	qcom_pmic_typec_port_set_wake(pmic_typec_port, false);
++
++	/* Non-wakeup IRQs may have been lost. Always sample both signals. */
++	guard(spinlock_irqsave)(&pmic_typec_port->lock);
++	pmic_typec_port->suspended = false;
++	if (pmic_typec_port->debouncing_cc) {
++		pmic_typec_port->cc_pending = true;
++	} else {
++		pmic_typec_port->cc_pending = false;
++		tcpm_cc_change(pmic_typec_port->tcpm_port);
++	}
++	tcpm_vbus_change(pmic_typec_port->tcpm_port);
++}
++
+ int qcom_pmic_typec_port_probe(struct platform_device *pdev,
+ 			       struct pmic_typec *tcpm,
+ 			       const struct pmic_typec_port_resources *res,
+ 			       struct regmap *regmap,
+ 			       u32 base)
+@@ -878,10 +956,12 @@ int qcom_pmic_typec_port_probe(struct platform_device *pdev,
+ 	tcpm->tcpc.set_vconn = qcom_pmic_typec_port_set_vconn;
+ 	tcpm->tcpc.start_toggling = qcom_pmic_typec_port_start_toggling;
+ 
+ 	tcpm->port_start = qcom_pmic_typec_port_start;
+ 	tcpm->port_stop = qcom_pmic_typec_port_stop;
++	tcpm->port_suspend = qcom_pmic_typec_port_suspend;
++	tcpm->port_resume = qcom_pmic_typec_port_resume;
+ 	tcpm->port_disable = qcom_pmic_typec_port_disable;
+ 
+ 	/*
+ 	 * The Type-C block may have been left attached by the bootloader,
+ 	 * force a detach longer than tPDDebounce so the partner and TCPM

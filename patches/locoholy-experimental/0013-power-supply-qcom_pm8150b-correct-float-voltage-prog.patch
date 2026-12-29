@@ -1,0 +1,60 @@
+From: Felix <felix@niederer.dev>
+Subject: [PATCH] power: supply: qcom_pm8150b: correct float voltage programming
+
+The float-voltage register was programmed with the wrong base/step
+(3487500/7500 + 1) and without range validation. Use the correct 3.6 V
+base and 10 mV step, and reject out-of-range battery max voltages.
+
+Source: https://github.com/locoholy/pipa-arch/blob/main/kernel/patches-7.3/0013-power-supply-qcom_pm8150b-correct-float-voltage-prog.patch
+Ported for 7.4 pipa tree (no smb5_set_prop_charging_enabled in this driver;
+kept the formula/range fix only, no charging-enable toggle). Experimental.
+---
+ drivers/power/supply/qcom_pm8150b_charger.c | 26 ++++++++++++++++++-----
+ 1 file changed, 20 insertions(+), 6 deletions(-)
+
+--- a/drivers/power/supply/qcom_pm8150b_charger.c
++++ b/drivers/power/supply/qcom_pm8150b_charger.c
+@@ -257,8 +257,12 @@
+ #define DCP_CURRENT_UA			3300000
+ #define CURRENT_MAX_UA			DCP_CURRENT_UA
+ 
+-/* pmi8150b registers represent current in increments of 1/40th of an amp */
+-#define CURRENT_SCALE_FACTOR		50000
++/* pmi8150b registers represent current in increments of 50mA */
++#define CURRENT_SCALE_FACTOR			50000
++
++#define FLOAT_VOLTAGE_MIN_UV			3600000
++#define FLOAT_VOLTAGE_MAX_UV			4790000
++#define FLOAT_VOLTAGE_STEP_UV			10000
+ /* clang-format on */
+ 
+ enum charger_status {
+@@ -961,11 +965,22 @@
+ 		return dev_err_probe(chip->dev, rc,
+ 				     "Failed to init status change work\n");
+ 
+-	rc = (chip->batt_info->voltage_max_design_uv - 3487500) / 7500 + 1;
+-	rc = regmap_update_bits(chip->regmap, chip->base + FLOAT_VOLTAGE_CFG,
+-				FLOAT_VOLTAGE_SETTING_MASK, rc);
+-	if (rc < 0)
+-		return dev_err_probe(chip->dev, rc, "Couldn't set vbat max\n");
++	{
++		int float_voltage_uv = chip->batt_info->voltage_max_design_uv;
++
++		if (float_voltage_uv < FLOAT_VOLTAGE_MIN_UV ||
++		    float_voltage_uv > FLOAT_VOLTAGE_MAX_UV)
++			return dev_err_probe(chip->dev, -EINVAL,
++					     "Requested voltage %d uV outside valid range [%d, %d] uV\n",
++					     float_voltage_uv, FLOAT_VOLTAGE_MIN_UV,
++					     FLOAT_VOLTAGE_MAX_UV);
++
++		rc = regmap_update_bits(chip->regmap, chip->base + FLOAT_VOLTAGE_CFG,
++					FLOAT_VOLTAGE_SETTING_MASK,
++					(float_voltage_uv - FLOAT_VOLTAGE_MIN_UV) / FLOAT_VOLTAGE_STEP_UV);
++		if (rc < 0)
++			return dev_err_probe(chip->dev, rc, "Couldn't set vbat max\n");
++	}
+ 
+ 	rc = smb5_init_irq(chip, &irq, "bat-ov", smb5_handle_batt_overvoltage);
+ 	if (rc < 0)
+

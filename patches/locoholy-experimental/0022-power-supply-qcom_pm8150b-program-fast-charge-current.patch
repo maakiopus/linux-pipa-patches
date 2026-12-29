@@ -1,0 +1,64 @@
+From: locoholy <68823405+locoholy@users.noreply.github.com>
+Subject: [PATCH] power: supply: qcom_pm8150b: program fast-charge current from battery info
+
+FAST_CHARGE_CURRENT_CFG reset to the PMIC default (2 A) at boot. Program
+it from constant-charge-current-max-microamp declared by the monitored
+battery instead of hardcoding it in the init sequence.
+
+Source: https://github.com/locoholy/pipa-arch/blob/main/kernel/patches-7.3/0022-power-supply-qcom_pm8150b-program-fast-charge-current.patch
+Ported for 7.4 pipa tree. Reconciles with pipa-sm8250/0094 (hardcoded
+0x72/5.7A in init_seq): removes that hardcoded entry and uses the DT
+battery limit as the single source of truth (pipa DTS sets 3 A, the
+main-charger ceiling without the bq2597x charge pump). Experimental.
+---
+ drivers/power/supply/qcom_pm8150b_charger.c | 24 ++++++++++++++++++++----
+ 1 file changed, 20 insertions(+), 4 deletions(-)
+
+--- a/drivers/power/supply/qcom_pm8150b_charger.c
++++ b/drivers/power/supply/qcom_pm8150b_charger.c
+@@ -263,6 +263,9 @@
+ #define FLOAT_VOLTAGE_MIN_UV			3600000
+ #define FLOAT_VOLTAGE_MAX_UV			4790000
+ #define FLOAT_VOLTAGE_STEP_UV			10000
++
++/* FAST_CHARGE_CURRENT_CFG: 50 mA steps, hardware range 0..8 A */
++#define FAST_CHARGE_CURRENT_MAX_UA		8000000
+ /* clang-format on */
+ 
+ enum charger_status {
+@@ -821,9 +824,6 @@
+ 	{ .addr = CHARGING_ENABLE_CMD,
+ 	  .mask = CHARGING_ENABLE_CMD_BIT,
+ 	  .val = CHARGING_ENABLE_CMD_BIT },
+-	{ .addr = FAST_CHARGE_CURRENT_CFG,
+-	  .mask = FAST_CHARGE_CURRENT_SETTING_MASK,
+-	  .val = 0x72 },
+ 	/* Enable BC1P2 Src detect */
+ 	{ .addr = USBIN_OPTIONS_1_CFG,
+ 	  .mask = BC1P2_SRC_DETECT_BIT,
+@@ -982,6 +982,24 @@
+ 			return dev_err_probe(chip->dev, rc, "Couldn't set vbat max\n");
+ 	}
+ 
++	/*
++	 * The fast-charge current resets to 2 A, which is a PMIC default, not a
++	 * property of the battery. Program the limit the battery declares.
++	 */
++	if (chip->batt_info->constant_charge_current_max_ua > 0) {
++		int fcc_ua = min(chip->batt_info->constant_charge_current_max_ua,
++				 (int)FAST_CHARGE_CURRENT_MAX_UA);
++
++		rc = regmap_update_bits(chip->regmap,
++					chip->base + FAST_CHARGE_CURRENT_CFG,
++					FAST_CHARGE_CURRENT_SETTING_MASK,
++					fcc_ua / CURRENT_SCALE_FACTOR);
++		if (rc < 0)
++			return dev_err_probe(chip->dev, rc,
++					     "Couldn't set fast-charge current\n");
++		dev_info(chip->dev, "fast-charge current %d mA\n", fcc_ua / 1000);
++	}
++
+ 	rc = smb5_init_irq(chip, &irq, "bat-ov", smb5_handle_batt_overvoltage);
+ 	if (rc < 0)
+ 		return rc;
+
