@@ -1,0 +1,135 @@
+From 0000000000000000000000000000000000000257 Mon Sep 17 00:00:00 2001
+From: Maaki <maaki@duck.com>
+Date: Wed, 30 Dec 2026 00:00:00 +0530
+Subject: [PATCH] input: nt36xxx: keep touch powered for fast panel resume
+
+When the panel stays powered across system suspend, the touch MCU is no
+longer power-cycled either. The normal resume firmware reload then fails
+with a DLM CRC mismatch, and enabling the IRQ after that failure floods
+the log with unknown pen format 0x00 frames.
+
+During system suspend, skip the deep-sleep host command and keep the touch
+MCU running; nvt_ts_suspend() still masks the interrupt. On resume verify
+RESET_STATE_REK while the chip is alive and skip the firmware reload when
+ready. If the check fails, fall back to downloading firmware. Only enable
+the IRQ and mark bTouchIsAwake when firmware is loaded; otherwise keep the
+IRQ disabled, preventing an interrupt storm on failure. Normal display DPMS
+off still enters deep sleep and reloads firmware on resume.
+
+How tested: pipa s2idle 10/10 cycles returned 0; NVT IRQ count stayed
+unchanged across all cycles; firmware reset state read 0xA3 on every
+resume; no unknown pen format, watchdog or IRQ storm errors.
+---
+diff --git a/drivers/input/touchscreen/nt36523/nt36xxx.c b/drivers/input/touchscreen/nt36523/nt36xxx.c
+index fd44b9a..f398575 100644
+--- a/drivers/input/touchscreen/nt36523/nt36xxx.c
++++ b/drivers/input/touchscreen/nt36523/nt36xxx.c
+@@ -18,6 +18,7 @@
+  */
+ #include <linux/kernel.h>
+ #include <linux/module.h>
++#include <linux/suspend.h>
+ #include <linux/interrupt.h>
+ #include <linux/irq.h>
+ #include <linux/gpio.h>
+@@ -1350,6 +1351,7 @@ NVT_LOG("Hi2\n");
+ 	ts->input_dev->propbit[0] = BIT(INPUT_PROP_DIRECT);
+ 
+ 	ts->db_wakeup = 0;
++	ts->kept_awake = false;
+ 	ts->fw_ver = 0;
+ 	ts->x_num = 32;
+ 	ts->y_num = 50;
+@@ -1723,6 +1725,7 @@ static int32_t nvt_ts_suspend(struct device *dev)
+ 		disable_pen_input_device(true);
+ 	}
+ 
++	ts->kept_awake = false;
+ 	if (ts->db_wakeup) {
+ 		/*---write command to enter "wakeup gesture mode"---*/
+ 		/*DoubleClick wakeup CMD was sent by display to meet timing*/
+@@ -1734,6 +1737,13 @@ static int32_t nvt_ts_suspend(struct device *dev)
+ 		enable_irq_wake(ts->client->irq);
+ 
+ 		NVT_LOG("Enabled touch wakeup gesture\n");
++	} else if (pm_suspend_target_state != PM_SUSPEND_ON) {
++		/* The panel keeps its supplies alive for fast resume, so the
++		 * touch MCU cannot get a power-on reset on resume. Keep its
++		 * firmware running and only mask the interrupt while suspended.
++		 */
++		ts->kept_awake = true;
++		NVT_LOG("keeping touch powered for fast panel resume\n");
+ 	} else {
+ 		/*---write command to enter "deep sleep mode"---*/
+ 		buf[0] = EVENT_MAP_HOST_CMD;
+@@ -1781,6 +1791,9 @@ return:
+ static int32_t nvt_ts_resume(struct device *dev)
+ {
+ 	int ret = 0;
++	bool reload_firmware = true;
++	bool firmware_loaded = true;
++
+ 	if (bTouchIsAwake) {
+ 		NVT_LOG("Touch is already resume\n");
+ 		return 0;
+@@ -1798,14 +1811,31 @@ static int32_t nvt_ts_resume(struct device *dev)
+ #if NVT_TOUCH_SUPPORT_HW_RST
+ 	gpio_set_value(ts->reset_gpio, 1);
+ #endif
+-	ret = nvt_update_firmware(ts->fw_name);
+-	if (ret)
+-		NVT_ERR("download firmware failed\n");
++	if (ts->kept_awake) {
++		ts->kept_awake = false;
++		if (nvt_check_fw_reset_state(RESET_STATE_REK) == 0) {
++			reload_firmware = false;
++			NVT_LOG("touch stayed powered; skipping firmware reload\n");
++		} else {
++			NVT_ERR("touch firmware not ready after fast resume, reloading\n");
++		}
++	}
+ 
+-	nvt_check_fw_reset_state(RESET_STATE_REK);
++	if (reload_firmware) {
++		ret = nvt_update_firmware(ts->fw_name);
++		if (ret) {
++			NVT_ERR("download firmware failed\n");
++			firmware_loaded = false;
++		} else if (nvt_check_fw_reset_state(RESET_STATE_REK)) {
++			firmware_loaded = false;
++		}
++	}
+ 
+-	if (!ts->db_wakeup && !ts->irq_enabled) {
+-		nvt_irq_enable(true);
++	if (firmware_loaded) {
++		if (!ts->db_wakeup && !ts->irq_enabled)
++			nvt_irq_enable(true);
++	} else {
++		nvt_irq_enable(false);
+ 	}
+ 
+ #if NVT_TOUCH_ESD_PROTECT
+@@ -1814,7 +1844,7 @@ static int32_t nvt_ts_resume(struct device *dev)
+ 			msecs_to_jiffies(NVT_TOUCH_ESD_CHECK_PERIOD));
+ #endif /* #if NVT_TOUCH_ESD_PROTECT */
+ 
+-	bTouchIsAwake = 1;
++	bTouchIsAwake = firmware_loaded;
+ 
+ 	mutex_unlock(&ts->lock);
+ 
+diff --git a/drivers/input/touchscreen/nt36523/nt36xxx.h b/drivers/input/touchscreen/nt36523/nt36xxx.h
+index 1efdd59..336f347 100644
+--- a/drivers/input/touchscreen/nt36523/nt36xxx.h
++++ b/drivers/input/touchscreen/nt36523/nt36xxx.h
+@@ -186,6 +186,7 @@ struct nvt_ts_data {
+ 	int panel_index;
+ 	uint32_t spi_max_freq;
+ 	int db_wakeup;
++	bool kept_awake;
+ 	uint8_t debug_flag;
+ 	bool fw_debug;
+ 	bool dev_pm_suspend;
+-- 
+2.56.1

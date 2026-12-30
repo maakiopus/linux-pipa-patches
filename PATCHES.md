@@ -10,7 +10,7 @@ Patchset sources, scope, attribution, and the full patch index for
 
 ## Patchsets
 
-There are 229 patches. `series` runs them in numeric order, and the files
+There are 231 patches. `series` runs them in numeric order, and the files
 are grouped under `patches/` by source.
 
 | Folder | Origin tag | Import source |
@@ -43,7 +43,7 @@ Each patchset folder also contains an `ORIGIN` file with its tag and source.
   sign-offs are kept. The stack started on `v7.4-rc6` and is rebased onto
   Linux 7.4.
 
-- `patches/pipa-local/` (`0104–0106, 0204, 0233–0255`, 27 patches)
+- `patches/pipa-local/` (`0104–0106, 0204, 0233–0257`, 29 patches)
   Origin tag: `pipa-local`.
   Local patches carried from the pipa packaging tree:
   - `0104` `kbuild: optimize kernel and host tools with -O3` (from the
@@ -85,13 +85,15 @@ Each patchset folder also contains an `ORIGIN` file with its tag and source.
   - `0253` `input: nt36xxx: keep debug logs at debug level and quiet status errors` (Hemanth)
   - `0254` `input: nanosic_803: wake the MCU before sending screen-state commands` (Hemanth)
   - `0255` `wifi: ath11k: keep PCIe ASPM disabled on QCA6390/WCN6855` (Hemanth)
+  - `0256` `drm/panel: novatek-nt36532: skip display sleep during system suspend` (Hemanth)
+  - `0257` `input: nt36xxx: keep touch powered for fast panel resume` (Hemanth)
 
 - `patches/locoholy-experimental/` (`0013, 0021–0024, 0027–0029, 0031, 0037–0043`, 16 patches)
   Origin tag: `locoholy-experimental`.
   Experimental ports of locoholy/pipa-arch `kernel/patches-7.3` (PMIC charging,
   DPU/DSC, GMU stub and qcom-pmic-typec sleep/PD series) for Linux 7.4.
   Local follow-up fixes for these ports live in `patches/pipa-local/` (`0248`–`0250`);
-  other local fixes are in `0251`–`0255`.
+  other local fixes are in `0251`–`0257`.
 
 - Lemonades-derived patchsets (`0107–0110, 0114–0123, 0154, 0157–0179, 0181–0201`, 59 patches)
   All eleven folders come from the Nura SM8250 kernel
@@ -197,13 +199,13 @@ generic build changes.
 
 | Scope | Patches |
 |---|---:|
-| Pipa-specific | 102 |
+| Pipa-specific | 104 |
 | SM8250/chipset-specific | 110 |
 | Mainline/generic | 17 |
 
 ### Scope lists
 
-Pipa-specific (102): 0002–0024, 0026, 0027, 0032–0036, 0039–0045, 0047, 0049, 0050, 0052–0055, 0059–0081, 0084, 0086, 0089–0091, 0093, 0095, 0097, 0099, 0101–0103, 0105, 0106, 0240–0250, 0252–0255; plus 0023 from patches/locoholy-experimental/
+Pipa-specific (104): 0002–0024, 0026, 0027, 0032–0036, 0039–0045, 0047, 0049, 0050, 0052–0055, 0059–0081, 0084, 0086, 0089–0091, 0093, 0095, 0097, 0099, 0101–0103, 0105, 0106, 0240–0250, 0252–0257; plus 0023 from patches/locoholy-experimental/
 
 SM8250/chipset-specific (110): 0001, 0025, 0028–0031, 0037, 0038, 0051, 0056–0058, 0082, 0083, 0085, 0087, 0088, 0092, 0094, 0098, 0100, 0107–0110, 0114, 0120, 0121, 0123, 0154, 0157–0179, 0181–0191, 0193–0196, 0199–0201, 0203, 0205–0215, 0218–0223, 0225–0232; plus locoholy-experimental 0013, 0021, 0022, 0024, 0027–0029, 0031, 0037–0043
 
@@ -213,8 +215,8 @@ Mainline/generic (17): 0046, 0048, 0096, 0104, 0115–0119, 0122, 0192, 0197, 01
 
 | Area | Pipa | Chipset | Mainline | Total |
 |---|---:|---:|---:|---:|
-| Display: panel, DSI and DPU | 13 | 16 | 2 | 31 |
-| Touchscreen, pen and panel follower | 15 | 0 | 0 | 15 |
+| Display: panel, DSI and DPU | 14 | 16 | 2 | 32 |
+| Touchscreen, pen and panel follower | 16 | 0 | 0 | 16 |
 | Input: keyboard, touchpad, hall sensor and power key | 23 | 0 | 0 | 23 |
 | Audio: speakers, mics, LPASS and DP audio | 7 | 13 | 0 | 20 |
 | Power: battery, chargers, PMIC and RTC | 17 | 14 | 0 | 31 |
@@ -228,10 +230,10 @@ Mainline/generic (17): 0046, 0048, 0096, 0104, 0115–0119, 0122, 0192, 0197, 01
 | Suspend and platform PM | 0 | 1 | 1 | 2 |
 | Build, config, compat and scripts | 14 | 2 | 1 | 17 |
 
-### Pipa-specific (102 patches)
+### Pipa-specific (104 patches)
 
-- Display (13): 0002–0007, 0097, 0237, 0242, 0243, 0247, 0250, 0252
-- Touch/pen (15): 0011, 0012, 0014–0022, 0101, 0106, 0244, 0253
+- Display (14): 0002–0007, 0097, 0237, 0242, 0243, 0247, 0250, 0252, 0256
+- Touch/pen (16): 0011, 0012, 0014–0022, 0101, 0106, 0244, 0253, 0257
 - Input (23): 0044, 0045, 0052, 0062–0078, 0240, 0241, 0254
 - Audio (7): 0053–0055, 0059, 0086, 0235, 0236
 - Power/RTC (17): 0032–0035, 0039–0043, 0060, 0061, 0084, 0095, 0102, 0245, 0246, 0023*
@@ -517,3 +519,5 @@ unless a patch says otherwise).
 | `0253` | input: nt36xxx: keep debug logs at debug level and quiet status errors | pipa | Touch/pen | Maaki <maaki@duck.com> |
 | `0254` | input: nanosic_803: wake the MCU before sending screen-state commands | pipa | Input | Maaki <maaki@duck.com> |
 | `0255` | wifi: ath11k: keep PCIe ASPM disabled on QCA6390/WCN6855 | pipa | Wi-Fi/BT | Maaki <maaki@duck.com> |
+| `0256` | drm/panel: novatek-nt36532: skip display sleep during system suspend | pipa | Display | Maaki <maaki@duck.com> |
+| `0257` | input: nt36xxx: keep touch powered for fast panel resume | pipa | Touch/pen | Maaki <maaki@duck.com> |
