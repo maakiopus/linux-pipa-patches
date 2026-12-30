@@ -1,7 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Maaki <maaki@duck.com>
 Date: Wed, 23 Dec 2026 20:47:00 +0530
-Subject: [PATCH] backlight: ktz8866: add the HBM brightness range
+Subject: [PATCH] backlight: ktz8866: add HBM brightness range and keep
+ probe dark
 
 The KTZ8866 drives the pipa panel backlight, and the panel supports high
 brightness mode for HDR. Android's backlight driver exposes 4095 levels
@@ -12,6 +13,11 @@ through the calibrated LED-code curve.
 Port the curve behind a kinetic,backlight-hbm-enable property. Boards
 without it keep the current 2047-level linear mapping, and pipa does not
 enable it yet because nothing consumes HDR metadata.
+
+Keep the backlight off at probe instead of enabling the default 1500
+brightness immediately. The panel driver calls backlight_enable() only
+after panel prepare and enable; lighting the uninitialized panel from
+probe exposes a grey flash during boot.
 
 The curve is the stock table shared by the HyperOS and AOSPA pipa trees.
 ---
@@ -241,7 +247,7 @@ diff --git a/drivers/video/backlight/ktz8866.c b/drivers/video/backlight/ktz8866
  	if (!ktz->led_on && brightness > 0) {
  		ktz8866_update_bits(ktz, BL_EN, BL_EN_BIT, BL_EN_BIT);
  		ktz->led_on = true;
-@@ -151,11 +351,15 @@
+@@ -151,11 +351,21 @@
  	if (IS_ERR(ktz->enable_gpio))
  		return PTR_ERR(ktz->enable_gpio);
  
@@ -254,6 +260,12 @@ diff --git a/drivers/video/backlight/ktz8866.c b/drivers/video/backlight/ktz8866
 +	props.max_brightness = ktz->hbm_enabled ? HBM_MAX_BRIGHTNESS : MAX_BRIGHTNESS;
  	props.brightness = DEFAULT_BRIGHTNESS;
 -	props.scale = BACKLIGHT_SCALE_LINEAR;
++	/*
++	 * Keep the backlight dark until the panel driver enables it after
++	 * initializing the panel. Enabling it at probe exposes the panel's
++	 * reset/uninitialized grey state during boot.
++	 */
++	props.power = BACKLIGHT_POWER_OFF;
 +	props.scale = ktz->hbm_enabled ? BACKLIGHT_SCALE_NON_LINEAR :
 +					BACKLIGHT_SCALE_LINEAR;
  

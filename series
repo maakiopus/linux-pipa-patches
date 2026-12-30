@@ -160,7 +160,7 @@ patches/iris-gen1/0195-media-iris-fix-SM8250-VP9-firmware-session-and-buffe.patc
 patches/iris-gen1/0196-media-iris-Preserve-timestamps-on-error-buffers.patch
 patches/nura-sm8250-local/0197-typec-complete-mux-before-reporting-HPD.patch
 patches/usb-typec-dp/0198-usb-typec-displayport-defer-instead-of-failing-when-.patch
-patches/nura-sm8250-local/0199-clk-qcom-dispcc-sm8250-avoid-spurious-PLL1-retuning.patch
+patches/nura-sm8250-local/0199-clk-qcom-dispcc-sm8250-fix-MDP-clock-handoff-and-PLL1-retuning.patch
 patches/nura-sm8250-local/0200-iommu-restrict-large-IOVA-alignment-workaround-to-SM.patch
 patches/iris-gen1/0201-media-iris-fix-Gen1-10-bit-capture-state-and-stride.patch
 patches/pipa-local/0204-arm64-dts-qcom-pipa-wire-VBUS-regulator-to-Type-C-co.patch
@@ -227,7 +227,8 @@ patches/pipa-local/0252-drm-msm-dp-retry-I2C-over-AUX-transfers-on-timeout.patch
 patches/pipa-local/0253-input-nt36xxx-keep-debug-logs-at-debug-level-and-quiet-status-errors.patch
 patches/pipa-local/0254-input-nanosic_803-wake-the-MCU-before-sending-screen-state-comm.patch
 patches/pipa-local/0255-wifi-ath11k-keep-PCIe-ASPM-disabled-on-QCA6390-WCN6855.patch
-patches/pipa-local/0256-drm-panel-novatek-nt36532-skip-display-sleep-during-system-suspend.patch
-patches/pipa-local/0257-input-nt36xxx-keep-touch-powered-for-fast-panel-resume.patch
-patches/pipa-local/0258-wifi-ath11k-do-not-advertise-WoWLAN-with-default-PM-policy.patch
-patches/pipa-local/0259-input-nanosic_803-mask-keyboard-IRQ-during-suspend.patch
+patches/pipa-local/0256-PM-suspend-add-opt-in-deep-suspend-to-idle.patch
+patches/pipa-local/0257-drm-panel-novatek-nt36532-fix-init-sequence-and-suspend-handoff.patch
+patches/pipa-local/0258-input-nt36xxx-keep-touch-powered-for-fast-panel-resume.patch
+patches/pipa-local/0259-wifi-ath11k-do-not-advertise-WoWLAN-with-default-PM-policy.patch
+patches/pipa-local/0260-input-nanosic_803-mask-keyboard-IRQ-during-suspend.patch

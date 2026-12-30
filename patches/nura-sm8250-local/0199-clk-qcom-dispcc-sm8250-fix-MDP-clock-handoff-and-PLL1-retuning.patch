@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: unknown <unknown@localhost>
+Date: Sat, 19 Dec 2026 18:11:01 +0530
+Subject: [PATCH] clk: qcom: dispcc-sm8250: fix MDP clock handoff and PLL1
+ retuning
+
+Do not park disp_cc_mdss_mdp_clk_src at registration. Its shared RCG init
+parks the clock to XO while the bootloader display is still scanning out,
+causing an MDP FIFO underrun and a visible grey flash/blanking on pipa
+until the display driver takes over. Use clk_rcg2_shared_no_init_park_ops,
+matching the sc8280xp/x1e80100 handling and the upstream fix for sc8180x
+("clk: qcom: dispcc-sm8250: Don't park mdp_clk_src at registration").
+
+The MDP divide-by-seven entry rounds the nominal 600 MHz PLL1
+rate up to 85714286 Hz. The RCG rate calculation then requests
+600000002 Hz from PLL1, which the Lucid PLL rounds up to 600000292 Hz.
+This triggers an unnecessary latch operation on each transition to
+or from that entry; latch failures have been observed on Lemonades.
+
+Use the integer-truncated output rate instead. The reconstructed
+parent request is 599999988 Hz, which rounds to 600 MHz with the
+19.2 MHz reference and 16-bit alpha. Keep CLK_SET_RATE_PARENT and
+all other frequency entries unchanged.
+
+Note: Applied onto v7.4-rc6 + pipa stack (source: divyam234/dotfiles hosts/lemonades kernel patches, 0056-clk-qcom-dispcc-sm8250-avoid-spurious-pll1-retuning.patch). The MDP clock handoff fix is folded in from Roman Linev's upstream patch "clk: qcom: dispcc-sm8250: Don't park mdp_clk_src at registration" (2026-11-21). Verified on pipa with built-in dispcc/msm: msm binds before clk_disable_unused, the boot display retains scanout, and no display clock stuck warnings appear.
+---
+ drivers/clk/qcom/dispcc-sm8250.c | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/clk/qcom/dispcc-sm8250.c b/drivers/clk/qcom/dispcc-sm8250.c
+index 10450f56413c..3f6f3902fa03 100644
+--- a/drivers/clk/qcom/dispcc-sm8250.c
++++ b/drivers/clk/qcom/dispcc-sm8250.c
+@@ -543,7 +543,8 @@
+ 
+ static const struct freq_tbl ftbl_disp_cc_mdss_mdp_clk_src[] = {
+ 	F(19200000, P_BI_TCXO, 1, 0, 0),
+-	F(85714286, P_DISP_CC_PLL1_OUT_MAIN, 7, 0, 0),
++	/* Truncate 600 MHz / 7 to avoid rounding PLL1 above 600 MHz. */
++	F(85714285, P_DISP_CC_PLL1_OUT_MAIN, 7, 0, 0),
+ 	F(100000000, P_DISP_CC_PLL1_OUT_MAIN, 6, 0, 0),
+ 	F(150000000, P_DISP_CC_PLL1_OUT_MAIN, 4, 0, 0),
+ 	F(200000000, P_DISP_CC_PLL1_OUT_MAIN, 3, 0, 0),
+@@ -564,7 +565,7 @@
+ 		.parent_data = disp_cc_parent_data_5,
+ 		.num_parents = ARRAY_SIZE(disp_cc_parent_data_5),
+ 		.flags = CLK_SET_RATE_PARENT,
+-		.ops = &clk_rcg2_shared_ops,
++		.ops = &clk_rcg2_shared_no_init_park_ops,
+ 	},
+ };
+ 
