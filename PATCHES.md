@@ -10,7 +10,7 @@ Patchset sources, scope, attribution, and the full patch index for
 
 ## Patchsets
 
-There are 204 patches. `series` runs them in numeric order, and the files
+There are 229 patches. `series` runs them in numeric order, and the files
 are grouped under `patches/` by source.
 
 | Folder | Origin tag | Import source |
@@ -28,6 +28,7 @@ are grouped under `patches/` by source.
 | `patches/usb-typec-dp/` | `nura-sm8250` | Nura SM8250 kernel (`b483ab5235518cada49a23867023f47ded7aae94`); Jean-Francois Bobier, LKML `20261005125645.17899-1-jean-francois.bobier@laposte.net` |
 | `patches/nura-sm8250-local/` | `nura-sm8250` | Nura SM8250 kernel (`b483ab5235518cada49a23867023f47ded7aae94`); Nura SM8250 / Lemonades local tree |
 | `patches/pipa-local/` | `pipa-local` | maakiopus/PKGBUILDs-pipa and local pipa work |
+| `patches/locoholy-experimental/` | `locoholy-experimental` | locoholy/pipa-arch `kernel/patches-7.3` (ported for Linux 7.4) |
 | `patches/pocknix-sm8250/` | `pocknix-sm8250` | shuuri-labs/pocknix-os `kernel/sm8250/patches` |
 | `patches/pocknix-common/` | `pocknix-common` | shuuri-labs/pocknix-os `kernel/common/patches` |
 
@@ -42,7 +43,7 @@ Each patchset folder also contains an `ORIGIN` file with its tag and source.
   sign-offs are kept. The stack started on `v7.4-rc6` and is rebased onto
   Linux 7.4.
 
-- `patches/pipa-local/` (`0104–0106, 0204, 0233–0246`, 18 patches)
+- `patches/pipa-local/` (`0104–0106, 0204, 0233–0255`, 27 patches)
   Origin tag: `pipa-local`.
   Local patches carried from the pipa packaging tree:
   - `0104` `kbuild: optimize kernel and host tools with -O3` (from the
@@ -75,6 +76,22 @@ Each patchset folder also contains an `ORIGIN` file with its tag and source.
   - `0245` `power: supply: nu1665: demote pen soc messages to debug`
     (Maaki)
   - `0246` `power: supply: bq25970: drop the work mode log` (Maaki)
+  - `0247` `drm/msm/dp: keep training pattern active until stream video is ready` (Divyam)
+  - `0248` `usb: typec: qcom-pmic-typec: pdphy: drop the unused receive_work flush` (Hemanth)
+  - `0249` `usb: typec: qcom-pmic-typec: keep the attached state when only Rp changes` (Hemanth)
+  - `0250` `drm/msm/dp: ignore IRQ_HPD while the PHY is powered down` (Hemanth)
+  - `0251` `drm/msm/dp: clear AUX_TRANS_CTRL on reset and enable HPD_REFTIMER` (Robert Ijtsma, adapted)
+  - `0252` `drm/msm/dp: retry timed-out I2C-over-AUX reads safely` (Hemanth)
+  - `0253` `input: nt36xxx: keep debug logs at debug level and quiet status errors` (Hemanth)
+  - `0254` `input: nanosic_803: wake the MCU before sending screen-state commands` (Hemanth)
+  - `0255` `wifi: ath11k: keep PCIe ASPM disabled on QCA6390/WCN6855` (Hemanth)
+
+- `patches/locoholy-experimental/` (`0013, 0021–0024, 0027–0029, 0031, 0037–0043`, 16 patches)
+  Origin tag: `locoholy-experimental`.
+  Experimental ports of locoholy/pipa-arch `kernel/patches-7.3` (PMIC charging,
+  DPU/DSC, GMU stub and qcom-pmic-typec sleep/PD series) for Linux 7.4.
+  Local follow-up fixes for these ports live in `patches/pipa-local/` (`0248`–`0250`);
+  other local fixes are in `0251`–`0255`.
 
 - Lemonades-derived patchsets (`0107–0110, 0114–0123, 0154, 0157–0179, 0181–0201`, 59 patches)
   All eleven folders come from the Nura SM8250 kernel
@@ -161,7 +178,9 @@ rmuxnet's `build.sh` helper is in patch `0089` unchanged.
 
 ## Scope and functional areas
 
-Each patch has one scope and one area.
+Each patch has one scope and one area. Entries marked `*` are the 16
+`patches/locoholy-experimental/` patches that reuse numeric prefixes from
+earlier patchsets; they are listed explicitly here and in the patch index.
 
 Pipa-specific covers the board DTS, pipa-only hardware drivers (NT36532
 panel, NT36xxx touch and pen, Nanosic keyboard, Awinic amps, bq25970 and
@@ -178,71 +197,73 @@ generic build changes.
 
 | Scope | Patches |
 |---|---:|
-| Pipa-specific | 93 |
-| SM8250/chipset-specific | 95 |
-| Mainline/generic | 16 |
+| Pipa-specific | 102 |
+| SM8250/chipset-specific | 110 |
+| Mainline/generic | 17 |
 
 ### Scope lists
 
-Pipa-specific (93): 0002–0024, 0026, 0027, 0032–0036, 0039–0045, 0047, 0049, 0050, 0052–0055, 0059–0081, 0084, 0086, 0089–0091, 0093, 0095, 0097, 0099, 0101–0103, 0105, 0106, 0240–0246
+Pipa-specific (102): 0002–0024, 0026, 0027, 0032–0036, 0039–0045, 0047, 0049, 0050, 0052–0055, 0059–0081, 0084, 0086, 0089–0091, 0093, 0095, 0097, 0099, 0101–0103, 0105, 0106, 0240–0250, 0252–0255; plus 0023 from patches/locoholy-experimental/
 
-SM8250/chipset-specific (95): 0001, 0025, 0028–0031, 0037, 0038, 0051, 0056–0058, 0082, 0083, 0085, 0087, 0088, 0092, 0094, 0098, 0100, 0107–0110, 0114, 0120, 0121, 0123, 0154, 0157–0179, 0181–0191, 0193–0196, 0199–0201, 0203, 0205–0215, 0218–0223, 0225–0232
+SM8250/chipset-specific (110): 0001, 0025, 0028–0031, 0037, 0038, 0051, 0056–0058, 0082, 0083, 0085, 0087, 0088, 0092, 0094, 0098, 0100, 0107–0110, 0114, 0120, 0121, 0123, 0154, 0157–0179, 0181–0191, 0193–0196, 0199–0201, 0203, 0205–0215, 0218–0223, 0225–0232; plus locoholy-experimental 0013, 0021, 0022, 0024, 0027–0029, 0031, 0037–0043
 
-Mainline/generic (15): 0046, 0048, 0096, 0104, 0115–0119, 0122, 0192, 0197, 0198, 0217, 0233
+Mainline/generic (17): 0046, 0048, 0096, 0104, 0115–0119, 0122, 0192, 0197, 0198, 0217, 0233, 0238, 0251
 
 ### Categories by scope
 
 | Area | Pipa | Chipset | Mainline | Total |
 |---|---:|---:|---:|---:|
-| Display: panel, DSI and DPU | 10 | 13 | 1 | 24 |
-| Touchscreen, pen and panel follower | 14 | 0 | 0 | 14 |
-| Input: keyboard, touchpad, hall sensor and power key | 22 | 0 | 0 | 22 |
+| Display: panel, DSI and DPU | 13 | 16 | 2 | 31 |
+| Touchscreen, pen and panel follower | 15 | 0 | 0 | 15 |
+| Input: keyboard, touchpad, hall sensor and power key | 23 | 0 | 0 | 23 |
 | Audio: speakers, mics, LPASS and DP audio | 7 | 13 | 0 | 20 |
-| Power: battery, chargers, PMIC and RTC | 16 | 12 | 0 | 28 |
-| USB-C, Type-C and USB PHY | 2 | 8 | 4 | 14 |
-| Wi-Fi and Bluetooth | 1 | 1 | 0 | 2 |
+| Power: battery, chargers, PMIC and RTC | 17 | 14 | 0 | 31 |
+| USB-C, Type-C and USB PHY | 4 | 15 | 4 | 23 |
+| Wi-Fi and Bluetooth | 2 | 1 | 0 | 3 |
 | Cameras and flashlight | 4 | 0 | 3 | 7 |
 | DisplayPort: MST, HPD and link | 0 | 12 | 6 | 18 |
 | Video codec: Iris and Venus | 0 | 23 | 0 | 23 |
-| CPU, GPU, IOMMU, clocks and perf | 3 | 8 | 0 | 11 |
+| CPU, GPU, IOMMU, clocks and perf | 3 | 11 | 0 | 14 |
 | UFS, storage and ICE | 0 | 2 | 0 | 2 |
 | Suspend and platform PM | 0 | 1 | 1 | 2 |
 | Build, config, compat and scripts | 14 | 2 | 1 | 17 |
 
-### Pipa-specific (93 patches)
+### Pipa-specific (102 patches)
 
-- Display (10): 0002–0007, 0097, 0237, 0242, 0243
-- Touch/pen (14): 0011, 0012, 0014–0022, 0101, 0106, 0244
-- Input (22): 0044, 0045, 0052, 0062–0078, 0240, 0241
+- Display (13): 0002–0007, 0097, 0237, 0242, 0243, 0247, 0250, 0252
+- Touch/pen (15): 0011, 0012, 0014–0022, 0101, 0106, 0244, 0253
+- Input (23): 0044, 0045, 0052, 0062–0078, 0240, 0241, 0254
 - Audio (7): 0053–0055, 0059, 0086, 0235, 0236
-- Power/RTC (16): 0032–0035, 0039–0043, 0060, 0061, 0084, 0095, 0102, 0245, 0246
-- USB-C (2): 0023, 0204
-- Wi-Fi/BT (1): 0026
+- Power/RTC (17): 0032–0035, 0039–0043, 0060, 0061, 0084, 0095, 0102, 0245, 0246, 0023*
+- USB-C (4): 0023, 0204, 0248, 0249
+- Wi-Fi/BT (2): 0026, 0255
 - Cameras (4): 0047, 0049, 0090, 0234
 - CPU/GPU/clocks (3): 0050, 0091, 0103
 - Build/config (14): 0008–0010, 0013, 0024, 0027, 0036, 0079–0081, 0089, 0093, 0099, 0105
 
-### SM8250/chipset-specific (95 patches)
+### SM8250/chipset-specific (110 patches)
 
-- Display (13): 0001, 0100, 0184–0190, 0193, 0199, 0211, 0213
+- Display (16): 0001, 0100, 0184–0190, 0193, 0199, 0211, 0213, 0021*, 0027*, 0028*
 - Audio (13): 0057, 0058, 0087, 0098, 0212, 0223, 0226–0231, 0239
-- Power/RTC (12): 0028–0031, 0037, 0038, 0056, 0092, 0094, 0206–0208
-- USB-C (8): 0177–0179, 0181–0183, 0209, 0232
+- Power/RTC (14): 0028–0031, 0037, 0038, 0056, 0092, 0094, 0206–0208, 0013*, 0022*
+- USB-C (15): 0177–0179, 0181–0183, 0209, 0232, 0037*–0043*
 - Wi-Fi/BT (1): 0025
 - DisplayPort (12): 0107–0110, 0114, 0120, 0121, 0123, 0154, 0157–0159
 - Video codec (23): 0088, 0160–0176, 0191, 0194–0196, 0201
-- CPU/GPU/clocks (8): 0051, 0085, 0200, 0210, 0218–0220, 0225
+- CPU/GPU/clocks (11): 0051, 0085, 0200, 0210, 0218–0220, 0225, 0024*, 0029*, 0031*
 - UFS/storage (2): 0214, 0215
 - Platform PM (1): 0222
 - Build/config (2): 0082, 0083
 
-### Mainline/generic (15 patches)
+### Mainline/generic (17 patches)
 
+- Display (2): 0238, 0251
 - USB-C (4): 0048, 0192, 0197, 0198
 - Cameras (3): 0046, 0096, 0233
 - DisplayPort (6): 0115–0119, 0122
 - Platform PM (1): 0217
 - Build/config (1): 0104
+
 ## Attribution notes
 
 Authors and sign-offs from the source patches are kept. Patch headers for
@@ -280,6 +301,7 @@ unless a patch says otherwise).
 | `0011` | drivers: touchscreen: nt36532: Import driver | pipa | Touch/pen | Arseniy Velikanov <me@adomerle.pw> |
 | `0012` | arm64: dts: qcom: sm8250-xiaomi-pipa: Add touchscreen | pipa | Touch/pen | Arseniy Velikanov <me@adomerle.pw> |
 | `0013` | arm64: configs: sm8250: Enable nt36532 touchscreen | pipa | Build/config | Arseniy Velikanov <me@adomerle.pw> |
+| `0013` (locoholy) | power: supply: qcom_pm8150b: correct float voltage programming | chipset | Power/RTC | Felix <felix@niederer.dev> |
 | `0014` | input: nt36xxx: Enable pen support | pipa | Touch/pen | Arseniy Velikanov <me@adomerle.pw> |
 | `0015` | nt36xxx: add pen input resolution | pipa | Touch/pen | Nicola Guerrera <guerrera.nicola@gmail.com> |
 | `0016` | nt36xxx: fix pen max/min calculation | pipa | Touch/pen | Luka Panio <lukapanio@gmail.com> |
@@ -288,28 +310,43 @@ unless a patch says otherwise).
 | `0019` | nt36xxx: HACK: use panel to determine ts vendor | pipa | Touch/pen | Arseniy Velikanov <me@adomerle.pw> |
 | `0020` | nt36xxx: get display_maker only on 1st prepare | pipa | Touch/pen | Arseniy Velikanov <me@adomerle.pw> |
 | `0021` | nt36532: use unified init seq and don't hardcode csot | pipa | Touch/pen | Arseniy Velikanov <me@adomerle.pw> |
+| `0021` (locoholy) | drm/msm/dpu: keep CRTC resources on colour-only updates | chipset | Display | locoholy <68823405+locoholy@users.noreply.github.com> |
 | `0022` | nt36xxx: fix module loading | pipa | Touch/pen | vipoll <vipollmail@gmail.com> |
+| `0022` (locoholy) | power: supply: qcom_pm8150b: program fast-charge current from battery info | chipset | Power/RTC | locoholy <68823405+locoholy@users.noreply.github.com> |
 | `0023` | arm64: sm8250-xiaomi-pipa: USB Role-switching | pipa | USB-C | Arseniy Velikanov <me@adomerle.pw> |
+| `0023` (locoholy) | arm64: dts: qcom: pipa: 9 V PD sink and 3 A charge current | pipa | Power/RTC | locoholy <68823405+locoholy@users.noreply.github.com> |
 | `0024` | arm64: configs: sm8250: Enable typec | pipa | Build/config | Arseniy Velikanov <me@adomerle.pw> |
+| `0024` (locoholy) | clk: qcom: dispcc-sm8250: drop HW_CTRL from mdss_gdsc | chipset | CPU/GPU/clocks | locoholy <68823405+locoholy@users.noreply.github.com> |
 | `0025` | power: sequencing: qcom-wcn: add vddasd | chipset | Wi-Fi/BT | vipoll <vipollmail@gmail.com> |
 | `0026` | arm64: qcom: sm8250-xiaomi-pipa: WiFi && Bluetooth | pipa | Wi-Fi/BT | Arseniy Velikanov <me@adomerle.pw> |
 | `0027` | arm64: configs: sm8250: Enable WLAN & Bluetooth | pipa | Build/config | Arseniy Velikanov <me@adomerle.pw> |
+| `0027` (locoholy) | drm/msm/dpu: program DSC once per enable, not on every frame | chipset | Display | locoholy <68823405+locoholy@users.noreply.github.com> |
 | `0028` | power: supply: Add driver for Qualcomm PMIC fuel gauge | chipset | Power/RTC | Joel Selvaraj <jo@jsfamily.in> |
+| `0028` (locoholy) | arm64: dts: qcom: sm8250: add the MDSS cpu-cfg interconnect path | chipset | Display | locoholy <68823405+locoholy@users.noreply.github.com> |
 | `0029` | power: qcom_fg: Add initial pm8150b support | chipset | Power/RTC | map220v <map220v300@gmail.com> |
+| `0029` (locoholy) | arm64: dts: qcom: sm8250: vote CPU DDR bandwidth in the active set only | chipset | CPU/GPU/clocks | locoholy <68823405+locoholy@users.noreply.github.com> |
 | `0030` | qcom_fg: Fix compilation in 6.11 | chipset | Power/RTC | map220v <map220v300@gmail.com> |
 | `0031` | arm64: dts: qcom: pm8150b: Add fuel gauge | chipset | Power/RTC | map220v <map220v300@gmail.com> |
+| `0031` (locoholy) | drm/msm/a6xx: bind a no-op driver to the GMU device | chipset | CPU/GPU/clocks | locoholy <68823405+locoholy@users.noreply.github.com> |
 | `0032` | pipa: Use pm8150b fg | pipa | Power/RTC | Luka Panio <lukapanio@gmail.com> |
 | `0033` | power: supply: add bq25970 charger driver | pipa | Power/RTC | Jianhua Lu <lujianhua000@gmail.com> |
 | `0034` | arm64: dts: qcom: sm8250-xiaomi-pipa: add bq2597x charger | pipa | Power/RTC | Luka Panio <lukapanio@gmail.com> |
 | `0035` | arm64: dts: qcom: sm8250-xiaomi-pipa: USB PD negotiation | pipa | Power/RTC | Arseniy Velikanov <me@adomerle.pw> |
 | `0036` | sm8250.config: adjust config | pipa | Build/config | Arseniy Velikanov <me@adomerle.pw> |
 | `0037` | power: supply: Driver for Qualcomm SMB5 | chipset | Power/RTC | Teguh Sobirin <teguh@sobir.in> |
+| `0037` (locoholy) | usb: typec: qcom-pmic-typec: pdphy: disable the PD PHY on stop | chipset | USB-C | Neil Armstrong <neil.armstrong@linaro.org> |
 | `0038` | arm64: dts: qcom: pm8150b: Add a charger | chipset | Power/RTC | Teguh Sobirin <teguh@sobir.in> |
+| `0038` (locoholy) | usb: typec: qcom-pmic-typec: detach the port on probe | chipset | USB-C | Neil Armstrong <neil.armstrong@linaro.org> |
 | `0039` | pipa: enable charger, use "dual" power role | pipa | Power/RTC | Luka Panio <lukapanio@gmail.com> |
+| `0039` (locoholy) | usb: typec: qcom-pmic-typec: detach the port on shutdown | chipset | USB-C | Neil Armstrong <neil.armstrong@linaro.org> |
 | `0040` | pm8150b: HACK: Treat all ports as DCP | pipa | Power/RTC | Luka Panio <lukapanio@gmail.com> |
+| `0040` (locoholy) | usb: typec: qcom-pmic-typec: keep the sink attached across a Hard Reset | chipset | USB-C | locoholy <68823405+locoholy@users.noreply.github.com> |
 | `0041` | nu1665: import | pipa | Power/RTC | Luka Panio <lukapanio@gmail.com> |
+| `0041` (locoholy) | usb: typec: qcom-pmic-typec: pdphy: send Hard Reset as Hard Reset | chipset | USB-C | locoholy <68823405+locoholy@users.noreply.github.com> |
 | `0042` | nu1665: Clean up, update for 6.12 | pipa | Power/RTC | Luka Panio <lukapanio@gmail.com> |
+| `0042` (locoholy) | usb: typec: qcom-pmic-typec: pdphy: reset the PHY for each PD session | chipset | USB-C | Vladislav Poplavskiy <vladislav.poplavskiy2004@gmail.com> |
 | `0043` | pipa: Enable nuvolta rx1665 | pipa | Power/RTC | Luka Panio <lukapanio@gmail.com> |
+| `0043` (locoholy) | usb: typec: qcom-pmic-typec: support wakeup on attach and detach | chipset | USB-C | Vladislav Poplavskiy <vladislav.poplavskiy2004@gmail.com> |
 | `0044` | input: keyboard: Add nanosic_803 driver | pipa | Input | Luka Panio <lukapanio@gmail.com> |
 | `0045` | pipa: Enable nanosic_803 | pipa | Input | Luka Panio <lukapanio@gmail.com> |
 | `0046` | drivers: media: ov13b10: Add dts support | mainline | Cameras | Danila Tikhonov <danila@jiaxyga.com> |
@@ -471,3 +508,12 @@ unless a patch says otherwise).
 | `0244` | input: nt36xxx: rate-limit the unknown pen format error | pipa | Touch/pen | Maaki <maaki@duck.com> |
 | `0245` | power: supply: nu1665: demote pen soc messages to debug | pipa | Power/RTC | Maaki <maaki@duck.com> |
 | `0246` | power: supply: bq25970: drop the work mode log | pipa | Power/RTC | Maaki <maaki@duck.com> |
+| `0247` | drm/msm/dp: keep training pattern active until stream video is ready | pipa | Display | Divyam <divyam234@users.noreply.github.com> |
+| `0248` | usb: typec: qcom-pmic-typec: pdphy: drop the unused receive_work flush | pipa | USB-C | Maaki <maaki@duck.com> |
+| `0249` | usb: typec: qcom-pmic-typec: keep the attached state when only Rp changes | pipa | USB-C | Maaki <maaki@duck.com> |
+| `0250` | drm/msm/dp: ignore IRQ_HPD while the PHY is powered down | pipa | Display | Maaki <maaki@duck.com> |
+| `0251` | drm/msm/dp: clear AUX_TRANS_CTRL on reset and enable HPD_REFTIMER | mainline | Display | Robert Ijtsma <robertijtsma@gmail.com> |
+| `0252` | drm/msm/dp: retry timed-out I2C-over-AUX reads safely | pipa | Display | Maaki <maaki@duck.com> |
+| `0253` | input: nt36xxx: keep debug logs at debug level and quiet status errors | pipa | Touch/pen | Maaki <maaki@duck.com> |
+| `0254` | input: nanosic_803: wake the MCU before sending screen-state commands | pipa | Input | Maaki <maaki@duck.com> |
+| `0255` | wifi: ath11k: keep PCIe ASPM disabled on QCA6390/WCN6855 | pipa | Wi-Fi/BT | Maaki <maaki@duck.com> |

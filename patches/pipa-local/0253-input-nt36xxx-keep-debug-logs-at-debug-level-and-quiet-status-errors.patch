@@ -1,0 +1,100 @@
+From 0000000000000000000000000000000000000253 Mon Sep 17 00:00:00 2001
+From: Maaki <maaki@duck.com>
+Date: Wed, 30 Dec 2026 00:00:00 +0530
+Subject: [PATCH] input: nt36xxx: keep debug logs at debug level and quiet
+ status errors
+
+The imported Novatek driver sets NVT_DEBUG=1, which turns every
+NVT_LOG() into pr_err(). Even with NVT_DEBUG=0 the macro only falls back
+to pr_info(), so all of the driver's probe, firmware and suspend/resume
+trace lines still reach dmesg. On the Pad 6 this emits 76 NVT-ts-spi
+lines per boot at normal log levels. Make NVT_LOG() use pr_debug(), which
+stays available through dynamic debug but is silent by default.
+
+Several plain status messages were also logged through NVT_ERR():
+- nvt_check_fw_reset_state() printed "error, retry=..." on every poll,
+  including the successful boot/resume polls.
+- nvt_tx_auto_copy_mode() logged its mode at error level on every call.
+- nvt_ts_probe() logged an error for the expected -EPROBE_DEFER while
+  waiting for the panel.
+- The pen parser printed "Unknown pen format id 0x00" at error level
+  once on resume; keep it rate-limited but move it to debug with
+  NVT_LOG_RL() so it does not show up as an error when no pen is active.
+
+Real error paths (final firmware reset timeout, SPI failures and failed
+firmware downloads) stay at pr_err().
+
+How tested: full series applies cleanly; boot logs have no NVT-ts-spi
+lines at the default loglevel.
+---
+diff --git a/drivers/input/touchscreen/nt36523/nt36xxx.c b/drivers/input/touchscreen/nt36523/nt36xxx.c
+index a7cf6a2..fd44b9a 100644
+--- a/drivers/input/touchscreen/nt36523/nt36xxx.c
++++ b/drivers/input/touchscreen/nt36523/nt36xxx.c
+@@ -301,7 +301,7 @@ void nvt_tx_auto_copy_mode(void)
+ 		nvt_write_addr(ts->mmap->TX_AUTO_COPY_EN, 0x56);
+ 	}
+ 
+-	NVT_ERR("tx auto copy mode %d enable\n", ts->auto_copy);
++	NVT_LOG("tx auto copy mode %d enable\n", ts->auto_copy);
+ }
+ /*******************************************************
+ Description:
+@@ -506,7 +506,7 @@ int32_t nvt_check_fw_reset_state(RST_COMPLETE_STATE check_reset_state)
+ 		buf[0] = EVENT_MAP_RESET_COMPLETE;
+ 		buf[1] = 0x00;
+ 		CTP_SPI_READ(ts->client, buf, 6);
+-NVT_ERR("error, retry=%d, buf[1]=0x%02X, 0x%02X, 0x%02X, 0x%02X, 0x%02X\n",
++NVT_LOG("retry=%d, buf[1]=0x%02X, 0x%02X, 0x%02X, 0x%02X, 0x%02X\n",
+ 				retry, buf[1], buf[2], buf[3], buf[4], buf[5]);
+ 		if ((buf[1] >= check_reset_state) && (buf[1] <= RESET_STATE_MAX)) {
+ 			ret = 0;
+@@ -1074,7 +1074,7 @@ static irqreturn_t nvt_ts_work_func(int irq, void *data)
+ 			} else if (pen_format_id == 0xF0) {
+ 				// report Pen ID
+ 			} else {
+-				NVT_ERR_RL("Unknown pen format id 0x%02x!\n",
++				NVT_LOG_RL("Unknown pen format id 0x%02x!\n",
+ 					   pen_format_id);
+ 				goto XFER_ERROR;
+ 			}
+@@ -1305,7 +1305,7 @@ NVT_LOG("Hi2\n");
+ 	while (!ts->panel_on) {
+ 		if(retry_count > 5) {
+ 			ret = -EPROBE_DEFER;
+-			NVT_ERR("panel wait failed, ret=%d\n", ret);
++			NVT_LOG("panel wait failed, ret=%d\n", ret);
+ 			goto err_panelwait_failed;
+ 		}
+ 		NVT_LOG("panel is off, retry=%d\n", retry_count);
+diff --git a/drivers/input/touchscreen/nt36523/nt36xxx.h b/drivers/input/touchscreen/nt36523/nt36xxx.h
+index 7bc48e3..3ae0b45 100644
+--- a/drivers/input/touchscreen/nt36523/nt36xxx.h
++++ b/drivers/input/touchscreen/nt36523/nt36xxx.h
+@@ -43,8 +43,6 @@ struct nt36532 {
+ 
+ #include "nt36xxx_mem_map.h"
+ 
+-#define NVT_DEBUG 1
+-
+ //---GPIO number---
+ #define NVTTOUCH_RST_PIN 980
+ #define NVTTOUCH_INT_PIN 943
+@@ -61,13 +59,9 @@ struct nt36532 {
+ //---SPI driver info.---
+ #define NVT_SPI_NAME "NVT-ts-spi"
+ 
+-#if NVT_DEBUG
+-#define NVT_LOG(fmt, args...)    pr_err("[%s] %s %d: " fmt, NVT_SPI_NAME, __func__, __LINE__, ##args)
+-#else
+-#define NVT_LOG(fmt, args...)    pr_info("[%s] %s %d: " fmt, NVT_SPI_NAME, __func__, __LINE__, ##args)
+-#endif
++#define NVT_LOG(fmt, args...)    pr_debug("[%s] %s %d: " fmt, NVT_SPI_NAME, __func__, __LINE__, ##args)
+ #define NVT_ERR(fmt, args...)    pr_err("[%s] %s %d: " fmt, NVT_SPI_NAME, __func__, __LINE__, ##args)
+-#define NVT_ERR_RL(fmt, args...)  pr_err_ratelimited("[%s] %s %d: " fmt, NVT_SPI_NAME, __func__, __LINE__, ##args)
++#define NVT_LOG_RL(fmt, args...)  pr_debug_ratelimited("[%s] %s %d: " fmt, NVT_SPI_NAME, __func__, __LINE__, ##args)
+ 
+ //---Input device info.---
+ #define NVT_TS_NAME "NVTCapacitiveTouchScreen"
+-- 
+2.56.1

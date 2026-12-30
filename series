@@ -219,6 +219,11 @@ patches/locoholy-experimental/0040-usb-typec-qcom-pmic-typec-keep-the-sink-attac
 patches/locoholy-experimental/0041-usb-typec-qcom-pmic-typec-pdphy-send-Hard-Reset-as-H.patch
 patches/locoholy-experimental/0042-usb-typec-qcom-pmic-typec-pdphy-reset-the-PHY-for-ea.patch
 patches/locoholy-experimental/0043-usb-typec-qcom-pmic-typec-support-wakeup-on-attach-a.patch
-patches/locoholy-experimental/0248-usb-typec-qcom-pmic-typec-pdphy-drop-the-unused-receive-work-fl.patch
-patches/locoholy-experimental/0249-usb-typec-qcom-pmic-typec-keep-the-attached-state-when-Rp-ch.patch
-patches/locoholy-experimental/0250-drm-msm-dp-ignore-IRQ-HPD-while-the-PHY-is-powered-down.patch
+patches/pipa-local/0248-usb-typec-qcom-pmic-typec-pdphy-drop-the-unused-receive-work-fl.patch
+patches/pipa-local/0249-usb-typec-qcom-pmic-typec-keep-the-attached-state-when-Rp-ch.patch
+patches/pipa-local/0250-drm-msm-dp-ignore-IRQ-HPD-while-the-PHY-is-powered-down.patch
+patches/pipa-local/0251-drm-msm-dp-clear-AUX_TRANS_CTRL-on-reset-and-enable-HPD_REFTIMER.patch
+patches/pipa-local/0252-drm-msm-dp-retry-I2C-over-AUX-transfers-on-timeout.patch
+patches/pipa-local/0253-input-nt36xxx-keep-debug-logs-at-debug-level-and-quiet-status-errors.patch
+patches/pipa-local/0254-input-nanosic_803-wake-the-MCU-before-sending-screen-state-comm.patch
+patches/pipa-local/0255-wifi-ath11k-keep-PCIe-ASPM-disabled-on-QCA6390-WCN6855.patch
