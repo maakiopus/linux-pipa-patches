@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000258 Mon Sep 17 00:00:00 2001
+From: Maaki <maaki@duck.com>
+Date: Wed, 30 Dec 2026 00:00:00 +0530
+Subject: [PATCH] wifi: ath11k: do not advertise WoWLAN with default PM policy
+
+When WoWLAN is enabled through cfg80211, wiphy_suspend() calls
+ath11k_wow_op_suspend(), which arms firmware WoW and puts MHI into M3.
+On a platform using the default non-WoWLAN PM policy, the suspend path
+may instead reset/power down the WLAN module (on pipa the Qualcomm PCIe
+controller asserts PERST and cuts the WCN PMU power). On resume MHI is
+in RESET, qcom_mhi_qrtr_pm_resume_early() tries to prepare channels that
+were left enabled because MHI was in M3 at suspend_late, fails with
+-EINVAL, and a later QRTR socket close sends through stale MHI rings and
+oopses in mhi_gen_tre().
+
+Only advertise WoWLAN when the driver is configured for WoWLAN suspend
+(pm_policy == ATH11K_PM_WOW). On default-policy platforms cfg80211 now
+rejects WoWLAN configuration and the normal power-down/reset suspend
+path remains consistent.
+
+How tested: pipa (DMI-less DT platform, pm_policy ATH11K_PM_DEFAULT)
+with patched ath11k.ko and iio-sensor-proxy active: iw phy0 wowlan
+enable returns -EOPNOTSUPP; 4 default s2idle cycles returned 0 with
+Wi-Fi reconnected and zero MHI/QRTR/panic/oops matches.
+---
+diff --git a/drivers/net/wireless/ath/ath11k/wow.c b/drivers/net/wireless/ath/ath11k/wow.c
+index d6c2725..8ca948a 100644
+--- a/drivers/net/wireless/ath/ath11k/wow.c
++++ b/drivers/net/wireless/ath/ath11k/wow.c
+@@ -860,6 +860,14 @@ int ath11k_wow_init(struct ath11k *ar)
+ 	if (!test_bit(WMI_TLV_SERVICE_WOW, ar->wmi->wmi_ab->svc_map))
+ 		return 0;
+ 
++	/* Do not advertise WoWLAN when the platform uses the default
++	 * non-WoWLAN suspend policy. Mixing cfg80211 WoWLAN suspend with the
++	 * power-down/reset suspend path leaves MHI channels in an invalid
++	 * state and crashes on resume.
++	 */
++	if (ar->ab->pm_policy != ATH11K_PM_WOW)
++		return 0;
++
+ 	ar->wow.wowlan_support = ath11k_wowlan_support;
+ 
+ 	if (ar->wmi->wmi_ab->wlan_resource_config.rx_decap_mode ==
+-- 
+2.56.1

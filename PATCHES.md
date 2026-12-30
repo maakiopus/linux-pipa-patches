@@ -10,7 +10,7 @@ Patchset sources, scope, attribution, and the full patch index for
 
 ## Patchsets
 
-There are 231 patches. `series` runs them in numeric order, and the files
+There are 232 patches. `series` runs them in numeric order, and the files
 are grouped under `patches/` by source.
 
 | Folder | Origin tag | Import source |
@@ -43,7 +43,7 @@ Each patchset folder also contains an `ORIGIN` file with its tag and source.
   sign-offs are kept. The stack started on `v7.4-rc6` and is rebased onto
   Linux 7.4.
 
-- `patches/pipa-local/` (`0104–0106, 0204, 0233–0257`, 29 patches)
+- `patches/pipa-local/` (`0104–0106, 0204, 0233–0258`, 30 patches)
   Origin tag: `pipa-local`.
   Local patches carried from the pipa packaging tree:
   - `0104` `kbuild: optimize kernel and host tools with -O3` (from the
@@ -87,13 +87,14 @@ Each patchset folder also contains an `ORIGIN` file with its tag and source.
   - `0255` `wifi: ath11k: keep PCIe ASPM disabled on QCA6390/WCN6855` (Hemanth)
   - `0256` `drm/panel: novatek-nt36532: skip display sleep during system suspend` (Hemanth)
   - `0257` `input: nt36xxx: keep touch powered for fast panel resume` (Hemanth)
+  - `0258` `wifi: ath11k: do not advertise WoWLAN with default PM policy` (Hemanth)
 
 - `patches/locoholy-experimental/` (`0013, 0021–0024, 0027–0029, 0031, 0037–0043`, 16 patches)
   Origin tag: `locoholy-experimental`.
   Experimental ports of locoholy/pipa-arch `kernel/patches-7.3` (PMIC charging,
   DPU/DSC, GMU stub and qcom-pmic-typec sleep/PD series) for Linux 7.4.
   Local follow-up fixes for these ports live in `patches/pipa-local/` (`0248`–`0250`);
-  other local fixes are in `0251`–`0257`.
+  other local fixes are in `0251`–`0258`.
 
 - Lemonades-derived patchsets (`0107–0110, 0114–0123, 0154, 0157–0179, 0181–0201`, 59 patches)
   All eleven folders come from the Nura SM8250 kernel
@@ -199,13 +200,13 @@ generic build changes.
 
 | Scope | Patches |
 |---|---:|
-| Pipa-specific | 104 |
+| Pipa-specific | 105 |
 | SM8250/chipset-specific | 110 |
 | Mainline/generic | 17 |
 
 ### Scope lists
 
-Pipa-specific (104): 0002–0024, 0026, 0027, 0032–0036, 0039–0045, 0047, 0049, 0050, 0052–0055, 0059–0081, 0084, 0086, 0089–0091, 0093, 0095, 0097, 0099, 0101–0103, 0105, 0106, 0240–0250, 0252–0257; plus 0023 from patches/locoholy-experimental/
+Pipa-specific (105): 0002–0024, 0026, 0027, 0032–0036, 0039–0045, 0047, 0049, 0050, 0052–0055, 0059–0081, 0084, 0086, 0089–0091, 0093, 0095, 0097, 0099, 0101–0103, 0105, 0106, 0240–0250, 0252–0258; plus 0023 from patches/locoholy-experimental/
 
 SM8250/chipset-specific (110): 0001, 0025, 0028–0031, 0037, 0038, 0051, 0056–0058, 0082, 0083, 0085, 0087, 0088, 0092, 0094, 0098, 0100, 0107–0110, 0114, 0120, 0121, 0123, 0154, 0157–0179, 0181–0191, 0193–0196, 0199–0201, 0203, 0205–0215, 0218–0223, 0225–0232; plus locoholy-experimental 0013, 0021, 0022, 0024, 0027–0029, 0031, 0037–0043
 
@@ -221,7 +222,7 @@ Mainline/generic (17): 0046, 0048, 0096, 0104, 0115–0119, 0122, 0192, 0197, 01
 | Audio: speakers, mics, LPASS and DP audio | 7 | 13 | 0 | 20 |
 | Power: battery, chargers, PMIC and RTC | 17 | 14 | 0 | 31 |
 | USB-C, Type-C and USB PHY | 4 | 15 | 4 | 23 |
-| Wi-Fi and Bluetooth | 2 | 1 | 0 | 3 |
+| Wi-Fi and Bluetooth | 3 | 1 | 0 | 4 |
 | Cameras and flashlight | 4 | 0 | 3 | 7 |
 | DisplayPort: MST, HPD and link | 0 | 12 | 6 | 18 |
 | Video codec: Iris and Venus | 0 | 23 | 0 | 23 |
@@ -230,7 +231,7 @@ Mainline/generic (17): 0046, 0048, 0096, 0104, 0115–0119, 0122, 0192, 0197, 01
 | Suspend and platform PM | 0 | 1 | 1 | 2 |
 | Build, config, compat and scripts | 14 | 2 | 1 | 17 |
 
-### Pipa-specific (104 patches)
+### Pipa-specific (105 patches)
 
 - Display (14): 0002–0007, 0097, 0237, 0242, 0243, 0247, 0250, 0252, 0256
 - Touch/pen (16): 0011, 0012, 0014–0022, 0101, 0106, 0244, 0253, 0257
@@ -238,7 +239,7 @@ Mainline/generic (17): 0046, 0048, 0096, 0104, 0115–0119, 0122, 0192, 0197, 01
 - Audio (7): 0053–0055, 0059, 0086, 0235, 0236
 - Power/RTC (17): 0032–0035, 0039–0043, 0060, 0061, 0084, 0095, 0102, 0245, 0246, 0023*
 - USB-C (4): 0023, 0204, 0248, 0249
-- Wi-Fi/BT (2): 0026, 0255
+- Wi-Fi/BT (3): 0026, 0255, 0258
 - Cameras (4): 0047, 0049, 0090, 0234
 - CPU/GPU/clocks (3): 0050, 0091, 0103
 - Build/config (14): 0008–0010, 0013, 0024, 0027, 0036, 0079–0081, 0089, 0093, 0099, 0105
@@ -521,3 +522,4 @@ unless a patch says otherwise).
 | `0255` | wifi: ath11k: keep PCIe ASPM disabled on QCA6390/WCN6855 | pipa | Wi-Fi/BT | Maaki <maaki@duck.com> |
 | `0256` | drm/panel: novatek-nt36532: skip display sleep during system suspend | pipa | Display | Maaki <maaki@duck.com> |
 | `0257` | input: nt36xxx: keep touch powered for fast panel resume | pipa | Touch/pen | Maaki <maaki@duck.com> |
+| `0258` | wifi: ath11k: do not advertise WoWLAN with default PM policy | pipa | Wi-Fi/BT | Maaki <maaki@duck.com> |
