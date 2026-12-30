@@ -1,8 +1,8 @@
 From 0000000000000000000000000000000000000254 Mon Sep 17 00:00:00 2001
-From: Hemanth <hemanth@localhost>
+From: Maaki <maaki@duck.com>
 Date: Wed, 30 Dec 2026 00:00:00 +0530
-Subject: [PATCH] input: nanosic_803: fix MCU wake sequencing across
- suspend/resume
+Subject: [PATCH] input: nanosic_803: wake the MCU before sending
+ screen-state commands
 
 Several suspend/resume problems come from the MCU wake state and the
 keyboard IRQ running before the I2C controller is ready:
