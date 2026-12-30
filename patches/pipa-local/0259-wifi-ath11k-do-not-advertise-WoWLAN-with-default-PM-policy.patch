@@ -1,4 +1,4 @@
-From 0000000000000000000000000000000000000258 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000259 Mon Sep 17 00:00:00 2001
 From: Maaki <maaki@duck.com>
 Date: Wed, 30 Dec 2026 00:00:00 +0530
 Subject: [PATCH] wifi: ath11k: do not advertise WoWLAN with default PM policy

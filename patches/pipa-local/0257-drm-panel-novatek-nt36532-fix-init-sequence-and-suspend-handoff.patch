@@ -1,0 +1,220 @@
+From 0000000000000000000000000000000000000257 Mon Sep 17 00:00:00 2001
+From: Maaki <maaki@duck.com>
+Date: Wed, 30 Dec 2026 00:00:00 +0530
+Subject: [PATCH] drm/panel: novatek-nt36532: fix init sequence and suspend
+ handoff
+
+Match the Android CSOT NT36532 panel initialization: use 0x11 for page
+0x20 register 0x17, wait 120 ms after sleep-out, use the Android reset
+timings, restore the page before the off/sleep commands, and wait 20 ms
+after display-on.
+
+The mainline driver resets and reinitializes the panel while the
+backlight is still on from teto/bootloader, briefly exposing grey
+uninitialized panel output during boot. Disable the backlight at the
+start of full prepare so the reset/init sequence stays dark; DRM panel
+enable turns the backlight on after the panel is enabled. Also keep the
+Android panel-off sequence intact for normal DPMS/shutdown.
+
+On pipa the NT36532 panel and the NT36523 touch controller share a module:
+sending the DCS enter-sleep command during system suspend makes the touch
+MCU reset into watchdog recovery (it returns 0xFD frames), while leaving
+the panel supplies on prevents the touch firmware from reloading on resume.
+
+During fast s2idle suspend, turn the display off and keep the panel
+regulators and reset line alive, but skip enter_sleep_mode and the
+unprepare power down. On fast resume skip the full init sequence and only
+restore LPM mode, PPS and DSC compression; enable() still sends display_on.
+Normal DPMS off, shutdown, and deep s2idle (pm_suspend_is_fast_s2idle() is
+false) keep the full nt36532_off()/regulator power-down path.
+
+Together with "input: nt36xxx: keep touch powered for fast panel resume"
+this lets touch and display resume without a power cycle.
+
+How tested: pipa fast s2idle 10/10 cycles returned 0; display stayed
+enabled with dpms On and backlight 574; touch firmware reported
+RESET_STATE_REK (0xA3) with no watchdog frames or IRQ storm; zero error
+matches. On kernel 7.4.0-13-pipa-dev #33, deep s2idle (via 0256) 3x10 s
+and 60 s cycles also returned 0 with display DPMS On/backlight restored
+and no panel errors.
+---
+ drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c | 80 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-----------------
+ drivers/input/touchscreen/nt36523/nt36xxx.h | 1 +
+ 2 files changed, 64 insertions(+), 17 deletions(-)
+
+diff --git a/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c b/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c
+--- a/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c
++++ b/drivers/gpu/drm/panel/panel-novatek-nt36532-pipa.c
+@@ -9,6 +9,7 @@
+ #include <linux/of_device.h>
+ #include <linux/of_graph.h>
+ #include <linux/regulator/consumer.h>
++#include <linux/suspend.h>
+ 
+ #include <video/mipi_display.h>
+ 
+@@ -58,6 +59,7 @@
+ 	struct regulator_bulk_data supplies[3];
+ 	struct gpio_desc *reset_gpio;
+ 	u8 display_maker;
++	bool kept_powered;
+ };
+ 
+ static inline struct nt36532 *
+@@ -77,13 +79,13 @@
+ static void nt36532_reset(struct nt36532 *ctx)
+ {
+ 	gpiod_set_value_cansleep(ctx->reset_gpio, 0);
+-	usleep_range(12000, 13000);
++	usleep_range(10000, 11000);
+ 	gpiod_set_value_cansleep(ctx->reset_gpio, 1);
+-	usleep_range(12000, 13000);
++	usleep_range(3000, 4000);
+ 	gpiod_set_value_cansleep(ctx->reset_gpio, 0);
+-	usleep_range(12000, 13000);
++	usleep_range(3000, 4000);
+ 	gpiod_set_value_cansleep(ctx->reset_gpio, 1);
+-	usleep_range(12000, 13000);
++	usleep_range(15000, 16000);
+ }
+ 
+ 
+@@ -200,7 +202,7 @@
+ 
+ 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx,  0xff, 0x20);
+ 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx,  0xfb, 0x01);
+-	mipi_dsi_dcs_write_seq_multi(&dsi_ctx,  0x17, 0x02);
++	mipi_dsi_dcs_write_seq_multi(&dsi_ctx,  0x17, 0x11);
+ 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx,  0x32, 0x72);
+ 
+ 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx,  0xff, 0x22);
+@@ -331,14 +333,14 @@
+ 		dev_err(dev, "Failed to exit sleep mode: %d\n", ret);
+ 		return ret;
+ 	}
+-	msleep(70);
++	msleep(120);
+ 
+ 	ret = mipi_dsi_dcs_set_display_on(dsi);
+ 	if (ret < 0) {
+ 		dev_err(dev, "Failed to set display on: %d\n", ret);
+ 		return ret;
+ 	}
+-	msleep(40);
++	msleep(20);
+ 
+ 	return 0;
+ }
+@@ -372,23 +374,27 @@
+ {
+ 	struct mipi_dsi_device *dsi = ctx->dsi[0];
+ 	struct device *dev = &dsi->dev;
+-	int ret;
++	struct mipi_dsi_multi_context dsi_ctx = { .dsi = dsi };
+ 
+-	ret = mipi_dsi_dcs_set_display_off(dsi);
+-	if (ret < 0) {
+-		dev_err(dev, "Failed to set display off: %d\n", ret);
+-		return ret;
++	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xff, 0x27);
++	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xd1, 0x20);
++	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xff, 0x10);
++	mipi_dsi_dcs_set_display_off_multi(&dsi_ctx);
++	if (dsi_ctx.accum_err) {
++		dev_err(dev, "Failed to set display off: %d\n",
++			dsi_ctx.accum_err);
++		return dsi_ctx.accum_err;
+ 	}
+ 	msleep(20);
+ 
+-	ret = mipi_dsi_dcs_enter_sleep_mode(dsi);
+-	if (ret < 0) {
+-		dev_err(dev, "Failed to enter sleep mode: %d\n", ret);
+-		return ret;
++	mipi_dsi_dcs_enter_sleep_mode_multi(&dsi_ctx);
++	if (dsi_ctx.accum_err) {
++		dev_err(dev, "Failed to enter sleep mode: %d\n",
++			dsi_ctx.accum_err);
++		return dsi_ctx.accum_err;
+ 	}
+ 	msleep(120);
+ 
+-
+ 	return 0;
+ }
+ 
+@@ -400,6 +406,29 @@
+ 	struct drm_dsc_picture_parameter_set pps;
+ 	int ret;
+ 
++	if (ctx->kept_powered) {
++		dsi->mode_flags |= MIPI_DSI_MODE_LPM;
++		if (ctx->dsi[1])
++			ctx->dsi[1]->mode_flags |= MIPI_DSI_MODE_LPM;
++
++		drm_dsc_pps_payload_pack(&pps, &ctx->dsc);
++		ret = mipi_dsi_picture_parameter_set(dsi, &pps);
++		if (ret < 0) {
++			dev_err(panel->dev, "failed to transmit PPS: %d\n", ret);
++			return ret;
++		}
++
++		ret = mipi_dsi_compression_mode(dsi, true);
++		if (ret < 0) {
++			dev_err(dev, "failed to enable compression mode: %d\n", ret);
++			return ret;
++		}
++		ctx->kept_powered = false;
++		return 0;
++	}
++
++	backlight_disable(ctx->panel.backlight);
++
+ 	ret = regulator_bulk_enable(ARRAY_SIZE(ctx->supplies), ctx->supplies);
+ 	if (ret < 0) {
+ 		dev_err(dev, "Failed to enable regulators: %d\n", ret);
+@@ -483,6 +512,17 @@
+ 	struct device *dev = &ctx->dsi[0]->dev;
+ 	int ret;
+ 
++	if (pm_suspend_is_fast_s2idle()) {
++		ctx->kept_powered = true;
++		ret = mipi_dsi_dcs_set_display_off(ctx->dsi[0]);
++		if (ret < 0) {
++			dev_err(dev, "Failed to set display off: %d\n", ret);
++			return ret;
++		}
++		msleep(20);
++		return 0;
++	}
++
+ 	ret = nt36532_off(ctx);
+ 	if (ret < 0)
+ 		dev_err(dev, "Failed to un-initialize panel: %d\n", ret);
+@@ -498,6 +538,12 @@
+ 	if (ctx->dsi[1])
+ 		ctx->dsi[1]->mode_flags &= ~MIPI_DSI_MODE_LPM;
+ 
++	if (pm_suspend_is_fast_s2idle()) {
++		ctx->kept_powered = true;
++		return 0;
++	}
++
++	ctx->kept_powered = false;
+ 	gpiod_set_value_cansleep(ctx->reset_gpio, 1);
+ 	regulator_bulk_disable(ARRAY_SIZE(ctx->supplies), ctx->supplies);
+ 
+diff --git a/drivers/input/touchscreen/nt36523/nt36xxx.h b/drivers/input/touchscreen/nt36523/nt36xxx.h
+index 3ae0b45..1efdd59 100644
+--- a/drivers/input/touchscreen/nt36523/nt36xxx.h
++++ b/drivers/input/touchscreen/nt36523/nt36xxx.h
+@@ -39,6 +39,7 @@ struct nt36532 {
+ 	struct regulator_bulk_data supplies[3];
+ 	struct gpio_desc *reset_gpio;
+ 	u8 display_maker;
++	bool kept_powered;
+ };
+ 
+ #include "nt36xxx_mem_map.h"
+-- 
+2.56.1

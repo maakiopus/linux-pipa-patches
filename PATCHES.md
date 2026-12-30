@@ -10,7 +10,7 @@ Patchset sources, scope, attribution, and the full patch index for
 
 ## Patchsets
 
-There are 233 patches. `series` runs them in numeric order, and the files
+There are 234 patches. `series` runs them in numeric order, and the files
 are grouped under `patches/` by source.
 
 | Folder | Origin tag | Import source |
@@ -43,7 +43,7 @@ Each patchset folder also contains an `ORIGIN` file with its tag and source.
   sign-offs are kept. The stack started on `v7.4-rc6` and is rebased onto
   Linux 7.4.
 
-- `patches/pipa-local/` (`0104–0106, 0204, 0233–0259`, 31 patches)
+- `patches/pipa-local/` (`0104–0106, 0204, 0233–0260`, 32 patches)
   Origin tag: `pipa-local`.
   Local patches carried from the pipa packaging tree:
   - `0104` `kbuild: optimize kernel and host tools with -O3` (from the
@@ -68,7 +68,7 @@ Each patchset folder also contains an `ORIGIN` file with its tag and source.
     (Maaki)
   - `0241` `arm64: dts: qcom: pipa: describe the Nanosic status line`
     (Maaki)
-  - `0242` `backlight: ktz8866: add the HBM brightness range` (Maaki)
+  - `0242` `backlight: ktz8866: add HBM brightness range and keep probe dark` (Maaki)
   - `0243` `drm/msm: pipa display: add refresh rate modes and HDR
     metadata` (Maaki)
   - `0244` `input: nt36xxx: rate-limit the unknown pen format error`
@@ -85,17 +85,18 @@ Each patchset folder also contains an `ORIGIN` file with its tag and source.
   - `0253` `input: nt36xxx: keep debug logs at debug level and quiet status errors` (Hemanth)
   - `0254` `input: nanosic_803: wake the MCU before sending screen-state commands` (Hemanth)
   - `0255` `wifi: ath11k: keep PCIe ASPM disabled on QCA6390/WCN6855` (Hemanth)
-  - `0256` `drm/panel: novatek-nt36532: skip display sleep during system suspend` (Hemanth)
-  - `0257` `input: nt36xxx: keep touch powered for fast panel resume` (Hemanth)
-  - `0258` `wifi: ath11k: do not advertise WoWLAN with default PM policy` (Hemanth)
-  - `0259` `input: nanosic_803: mask keyboard IRQ during suspend` (Hemanth)
+  - `0256` `PM: suspend: add opt-in deep suspend-to-idle` (Hemanth)
+  - `0257` `drm/panel: novatek-nt36532: fix init sequence and suspend handoff` (Hemanth)
+  - `0258` `input: nt36xxx: keep touch powered for fast panel resume` (Hemanth)
+  - `0259` `wifi: ath11k: do not advertise WoWLAN with default PM policy` (Hemanth)
+  - `0260` `input: nanosic_803: mask keyboard IRQ during suspend` (Hemanth)
 
 - `patches/locoholy-experimental/` (`0013, 0021–0024, 0027–0029, 0031, 0037–0043`, 16 patches)
   Origin tag: `locoholy-experimental`.
   Experimental ports of locoholy/pipa-arch `kernel/patches-7.3` (PMIC charging,
   DPU/DSC, GMU stub and qcom-pmic-typec sleep/PD series) for Linux 7.4.
   Local follow-up fixes for these ports live in `patches/pipa-local/` (`0248`–`0250`);
-  other local fixes are in `0251`–`0259`.
+  other local fixes are in `0251`–`0260`.
 
 - Lemonades-derived patchsets (`0107–0110, 0114–0123, 0154, 0157–0179, 0181–0201`, 59 patches)
   All eleven folders come from the Nura SM8250 kernel
@@ -128,6 +129,7 @@ Each patchset folder also contains an `ORIGIN` file with its tag and source.
     alternate-mode probe until the port is host.
   - `patches/nura-sm8250-local/` (`0193, 0197, 0199, 0200`):
     local DPU, Type-C, display clock and IOMMU work from the Nura tree.
+    `0199` also folds in Roman Linev's upstream MDP clock handoff fix.
 
   Commit messages note context rebases; some still mention `v7.4-rc6`
   because the stack was first ported onto rc6.
@@ -201,13 +203,13 @@ generic build changes.
 
 | Scope | Patches |
 |---|---:|
-| Pipa-specific | 106 |
+| Pipa-specific | 107 |
 | SM8250/chipset-specific | 110 |
 | Mainline/generic | 17 |
 
 ### Scope lists
 
-Pipa-specific (106): 0002–0024, 0026, 0027, 0032–0036, 0039–0045, 0047, 0049, 0050, 0052–0055, 0059–0081, 0084, 0086, 0089–0091, 0093, 0095, 0097, 0099, 0101–0103, 0105, 0106, 0240–0250, 0252–0259; plus 0023 from patches/locoholy-experimental/
+Pipa-specific (107): 0002–0024, 0026, 0027, 0032–0036, 0039–0045, 0047, 0049, 0050, 0052–0055, 0059–0081, 0084, 0086, 0089–0091, 0093, 0095, 0097, 0099, 0101–0103, 0105, 0106, 0204, 0234–0237, 0240–0250, 0252–0260; plus 0023 from patches/locoholy-experimental/
 
 SM8250/chipset-specific (110): 0001, 0025, 0028–0031, 0037, 0038, 0051, 0056–0058, 0082, 0083, 0085, 0087, 0088, 0092, 0094, 0098, 0100, 0107–0110, 0114, 0120, 0121, 0123, 0154, 0157–0179, 0181–0191, 0193–0196, 0199–0201, 0203, 0205–0215, 0218–0223, 0225–0232; plus locoholy-experimental 0013, 0021, 0022, 0024, 0027–0029, 0031, 0037–0043
 
@@ -229,21 +231,22 @@ Mainline/generic (17): 0046, 0048, 0096, 0104, 0115–0119, 0122, 0192, 0197, 01
 | Video codec: Iris and Venus | 0 | 23 | 0 | 23 |
 | CPU, GPU, IOMMU, clocks and perf | 3 | 11 | 0 | 14 |
 | UFS, storage and ICE | 0 | 2 | 0 | 2 |
-| Suspend and platform PM | 0 | 1 | 1 | 2 |
+| Suspend and platform PM | 1 | 1 | 1 | 3 |
 | Build, config, compat and scripts | 14 | 2 | 1 | 17 |
 
-### Pipa-specific (106 patches)
+### Pipa-specific (107 patches)
 
-- Display (14): 0002–0007, 0097, 0237, 0242, 0243, 0247, 0250, 0252, 0256
-- Touch/pen (16): 0011, 0012, 0014–0022, 0101, 0106, 0244, 0253, 0257
-- Input (24): 0044, 0045, 0052, 0062–0078, 0240, 0241, 0254, 0259
+- Display (14): 0002–0007, 0097, 0237, 0242, 0243, 0247, 0250, 0252, 0257
+- Touch/pen (16): 0011, 0012, 0014–0022, 0101, 0106, 0244, 0253, 0258
+- Input (24): 0044, 0045, 0052, 0062–0078, 0240, 0241, 0254, 0260
 - Audio (7): 0053–0055, 0059, 0086, 0235, 0236
 - Power/RTC (17): 0032–0035, 0039–0043, 0060, 0061, 0084, 0095, 0102, 0245, 0246, 0023*
 - USB-C (4): 0023, 0204, 0248, 0249
-- Wi-Fi/BT (3): 0026, 0255, 0258
+- Wi-Fi/BT (3): 0026, 0255, 0259
 - Cameras (4): 0047, 0049, 0090, 0234
 - CPU/GPU/clocks (3): 0050, 0091, 0103
 - Build/config (14): 0008–0010, 0013, 0024, 0027, 0036, 0079–0081, 0089, 0093, 0099, 0105
+- Platform PM (1): 0256
 
 ### SM8250/chipset-specific (110 patches)
 
@@ -470,7 +473,7 @@ unless a patch says otherwise).
 | `0196` | media: iris: Preserve timestamps on error buffers | chipset | Video codec | Xilin Wu <sophon@radxa.com> |
 | `0197` | typec: complete mux before reporting HPD | mainline | USB-C | test <test@local> |
 | `0198` | usb: typec: displayport: defer instead of failing when the port is not DFP | mainline | USB-C | Jean-Francois Bobier <jean-francois.bobier@laposte.net> |
-| `0199` | clk: qcom: dispcc-sm8250: avoid spurious PLL1 retuning | chipset | Display | unknown <unknown@localhost> |
+| `0199` | clk: qcom: dispcc-sm8250: fix MDP clock handoff and PLL1 retuning | chipset | Display | unknown <unknown@localhost> |
 | `0200` | iommu: restrict large IOVA alignment workaround to SM8250 Iris | chipset | CPU/GPU/clocks | unknown <unknown@localhost> |
 | `0201` | media: iris: fix Gen1 10-bit capture state and stride | chipset | Video codec | unknown <unknown@localhost> |
 | `0204` | arm64: dts: qcom: pipa: wire VBUS regulator to Type-C connector | pipa | USB-C | Maaki <maaki@duck.com> |
@@ -507,7 +510,7 @@ unless a patch says otherwise).
 | `0239` | ASoC: qcom: qdsp6: q6afe: end the LPASS vote wait on the DSP response | chipset | Audio | Maaki <maaki@duck.com> |
 | `0240` | input: nanosic_803: keep the MCU powered across suspend | pipa | Input | Maaki <maaki@duck.com> |
 | `0241` | arm64: dts: qcom: pipa: describe the Nanosic status line | pipa | Input | Maaki <maaki@duck.com> |
-| `0242` | backlight: ktz8866: add the HBM brightness range | pipa | Display | Maaki <maaki@duck.com> |
+| `0242` | backlight: ktz8866: add HBM brightness range and keep probe dark | pipa | Display | Maaki <maaki@duck.com> |
 | `0243` | drm/msm: pipa display: add refresh rate modes and HDR metadata | pipa | Display | Maaki <maaki@duck.com> |
 | `0244` | input: nt36xxx: rate-limit the unknown pen format error | pipa | Touch/pen | Maaki <maaki@duck.com> |
 | `0245` | power: supply: nu1665: demote pen soc messages to debug | pipa | Power/RTC | Maaki <maaki@duck.com> |
@@ -521,7 +524,8 @@ unless a patch says otherwise).
 | `0253` | input: nt36xxx: keep debug logs at debug level and quiet status errors | pipa | Touch/pen | Maaki <maaki@duck.com> |
 | `0254` | input: nanosic_803: wake the MCU before sending screen-state commands | pipa | Input | Maaki <maaki@duck.com> |
 | `0255` | wifi: ath11k: keep PCIe ASPM disabled on QCA6390/WCN6855 | pipa | Wi-Fi/BT | Maaki <maaki@duck.com> |
-| `0256` | drm/panel: novatek-nt36532: skip display sleep during system suspend | pipa | Display | Maaki <maaki@duck.com> |
-| `0257` | input: nt36xxx: keep touch powered for fast panel resume | pipa | Touch/pen | Maaki <maaki@duck.com> |
-| `0258` | wifi: ath11k: do not advertise WoWLAN with default PM policy | pipa | Wi-Fi/BT | Maaki <maaki@duck.com> |
-| `0259` | input: nanosic_803: mask keyboard IRQ during suspend | pipa | Input | Maaki <maaki@duck.com> |
+| `0256` | PM: suspend: add opt-in deep suspend-to-idle | pipa | Platform PM | Maaki <maaki@duck.com> |
+| `0257` | drm/panel: novatek-nt36532: fix init sequence and suspend handoff | pipa | Display | Maaki <maaki@duck.com> |
+| `0258` | input: nt36xxx: keep touch powered for fast panel resume | pipa | Touch/pen | Maaki <maaki@duck.com> |
+| `0259` | wifi: ath11k: do not advertise WoWLAN with default PM policy | pipa | Wi-Fi/BT | Maaki <maaki@duck.com> |
+| `0260` | input: nanosic_803: mask keyboard IRQ during suspend | pipa | Input | Maaki <maaki@duck.com> |

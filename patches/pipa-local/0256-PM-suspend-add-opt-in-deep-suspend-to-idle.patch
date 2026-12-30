@@ -1,0 +1,166 @@
+From 0000000000000000000000000000000000000256 Mon Sep 17 00:00:00 2001
+From: Maaki <maaki@duck.com>
+Date: Wed, 30 Dec 2026 18:00:00 +0530
+Subject: [PATCH] PM: suspend: add opt-in deep suspend-to-idle
+
+Add a /sys/power/deep_s2idle opt-in mode for systems whose firmware has
+no PSCI SYSTEM_SUSPEND but where s2idle can still go deeper than the
+fast-resume path.
+
+When enabled, s2idle offlines secondary CPUs around s2idle_loop() with
+freeze_secondary_cpus(-1)/thaw_secondary_cpus() without calling
+cpuidle_pause(). CPU0 therefore keeps its PSCI cpuidle driver and can
+enter the deepest CPU/cluster idle state through enter_s2idle while the
+other CPUs are parked. Thaw also runs on the failure path. On non-SMP
+kernels the CPU parking is compiled out.
+
+Export pm_suspend_is_fast_s2idle() so the panel and touch drivers keep
+their fast keep-alive suspend only for plain s2idle. With deep_s2idle
+set they take the normal full panel power-off and touch deep-sleep path
+and reinitialize on resume.
+
+The mode defaults to 0 (fast s2idle), preserving existing behavior.
+
+How tested: built 7.4.0-13-pipa-dev #33. On pipa with deep_s2idle=1,
+three 10 s and one 60 s rtcwake -m mem cycles returned 0 (4/4), each
+logged CPU1-7 offlined on entry and back online on resume, suspend_stats
+success advanced with zero failures, and display DPMS/backlight, both
+touch input devices, and Wi-Fi recovered with no panic/oops/RCU stalls.
+With deep_s2idle=0 a 10 s rtcwake still took fast s2idle without CPU
+offline events.
+---
+diff --git a/include/linux/suspend.h b/include/linux/suspend.h
+--- a/include/linux/suspend.h
++++ b/include/linux/suspend.h
+@@ -252,6 +252,7 @@
+ }
+ 
+ extern bool pm_suspend_default_s2idle(void);
++extern bool pm_suspend_is_fast_s2idle(void);
+ extern void __init pm_states_init(void);
+ extern void s2idle_set_ops(const struct platform_s2idle_ops *ops);
+ extern void s2idle_wake(void);
+@@ -288,6 +289,7 @@
+ static inline bool pm_resume_via_firmware(void) { return false; }
+ static inline bool pm_suspend_no_platform(void) { return false; }
+ static inline bool pm_suspend_default_s2idle(void) { return false; }
++static inline bool pm_suspend_is_fast_s2idle(void) { return false; }
+ 
+ static inline void suspend_set_ops(const struct platform_suspend_ops *ops) {}
+ static inline int pm_suspend(suspend_state_t state) { return -ENOSYS; }
+diff --git a/kernel/power/main.c b/kernel/power/main.c
+--- a/kernel/power/main.c
++++ b/kernel/power/main.c
+@@ -318,6 +318,30 @@
+ }
+ 
+ power_attr(sync_on_suspend);
++
++static ssize_t deep_s2idle_show(struct kobject *kobj,
++				struct kobj_attribute *attr, char *buf)
++{
++	return sysfs_emit(buf, "%d\n", pm_deep_s2idle_enabled);
++}
++
++static ssize_t deep_s2idle_store(struct kobject *kobj,
++				 struct kobj_attribute *attr,
++				 const char *buf, size_t n)
++{
++	unsigned int sleep_flags;
++	unsigned long val;
++
++	if (kstrtoul(buf, 10, &val) || val > 1)
++		return -EINVAL;
++
++	sleep_flags = lock_system_sleep();
++	pm_deep_s2idle_enabled = !!val;
++	unlock_system_sleep(sleep_flags);
++	return n;
++}
++
++power_attr(deep_s2idle);
+ #endif /* CONFIG_SUSPEND */
+ 
+ #ifdef CONFIG_PM_SLEEP_DEBUG
+@@ -1084,6 +1108,7 @@
+ #ifdef CONFIG_SUSPEND
+ 	&mem_sleep_attr.attr,
+ 	&sync_on_suspend_attr.attr,
++	&deep_s2idle_attr.attr,
+ #endif
+ #ifdef CONFIG_PM_AUTOSLEEP
+ 	&autosleep_attr.attr,
+diff --git a/kernel/power/power.h b/kernel/power/power.h
+--- a/kernel/power/power.h
++++ b/kernel/power/power.h
+@@ -351,4 +351,8 @@
+ 	cpuidle_resume();
+ }
+ 
++#ifdef CONFIG_SUSPEND
++extern bool pm_deep_s2idle_enabled;
++#endif
++
+ void dpm_save_errno(int err);
+diff --git a/kernel/power/suspend.c b/kernel/power/suspend.c
+--- a/kernel/power/suspend.c
++++ b/kernel/power/suspend.c
+@@ -52,6 +52,8 @@
+ suspend_state_t pm_suspend_target_state;
+ EXPORT_SYMBOL_GPL(pm_suspend_target_state);
+ 
++bool pm_deep_s2idle_enabled;
++
+ unsigned int pm_suspend_global_flags;
+ EXPORT_SYMBOL_GPL(pm_suspend_global_flags);
+ 
+@@ -74,6 +76,21 @@
+ }
+ EXPORT_SYMBOL_GPL(pm_suspend_default_s2idle);
+ 
++/**
++ * pm_suspend_is_fast_s2idle - Check if the current suspend is fast s2idle.
++ *
++ * Fast s2idle keeps the panel, touch controller and their supplies alive for
++ * quick resume.  Deep s2idle lets those drivers take their full suspend path
++ * and offlines secondary CPUs, so they must not treat every system suspend as
++ * fast s2idle.
++ */
++bool pm_suspend_is_fast_s2idle(void)
++{
++	return pm_suspend_target_state == PM_SUSPEND_TO_IDLE &&
++	       !pm_deep_s2idle_enabled;
++}
++EXPORT_SYMBOL_GPL(pm_suspend_is_fast_s2idle);
++
+ void s2idle_set_ops(const struct platform_s2idle_ops *ops)
+ {
+ 	unsigned int sleep_flags;
+@@ -450,7 +467,25 @@
+ 		goto Platform_wake;
+ 
+ 	if (state == PM_SUSPEND_TO_IDLE) {
++		bool deep = false;
++
++#ifdef CONFIG_PM_SLEEP_SMP
++		if (pm_deep_s2idle_enabled) {
++			deep = true;
++			error = freeze_secondary_cpus(-1);
++			if (error) {
++				pr_err("Failed to offline secondary CPUs for deep s2idle: %d\n",
++				       error);
++				thaw_secondary_cpus();
++				goto Platform_wake;
++			}
++		}
++#endif
++
+ 		s2idle_loop();
++
++		if (deep)
++			thaw_secondary_cpus();
+ 		goto Platform_wake;
+ 	}
+ 
+-- 
+2.56.1

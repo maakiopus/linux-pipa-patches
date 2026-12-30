@@ -1,4 +1,4 @@
-From 0000000000000000000000000000000000000257 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000258 Mon Sep 17 00:00:00 2001
 From: Maaki <maaki@duck.com>
 Date: Wed, 30 Dec 2026 00:00:00 +0530
 Subject: [PATCH] input: nt36xxx: keep touch powered for fast panel resume
@@ -8,17 +8,20 @@ longer power-cycled either. The normal resume firmware reload then fails
 with a DLM CRC mismatch, and enabling the IRQ after that failure floods
 the log with unknown pen format 0x00 frames.
 
-During system suspend, skip the deep-sleep host command and keep the touch
-MCU running; nvt_ts_suspend() still masks the interrupt. On resume verify
-RESET_STATE_REK while the chip is alive and skip the firmware reload when
-ready. If the check fails, fall back to downloading firmware. Only enable
-the IRQ and mark bTouchIsAwake when firmware is loaded; otherwise keep the
-IRQ disabled, preventing an interrupt storm on failure. Normal display DPMS
-off still enters deep sleep and reloads firmware on resume.
+During fast s2idle suspend, skip the deep-sleep host command and keep the
+touch MCU running; nvt_ts_suspend() still masks the interrupt. On resume
+verify RESET_STATE_REK while the chip is alive and skip the firmware reload
+when ready. If the check fails, fall back to downloading firmware. Only
+enable the IRQ and mark bTouchIsAwake when firmware is loaded; otherwise
+keep the IRQ disabled, preventing an interrupt storm on failure. Normal
+display DPMS off and deep s2idle (pm_suspend_is_fast_s2idle() is false)
+still enter deep sleep and reload firmware on resume.
 
-How tested: pipa s2idle 10/10 cycles returned 0; NVT IRQ count stayed
-unchanged across all cycles; firmware reset state read 0xA3 on every
-resume; no unknown pen format, watchdog or IRQ storm errors.
+How tested: pipa fast s2idle 10/10 cycles returned 0; NVT IRQ count
+stayed unchanged across all cycles; firmware reset state read 0xA3 on
+every resume; no unknown pen format, watchdog or IRQ storm errors. Deep
+s2idle 3x10 s and 60 s cycles on #33 resumed with both touch and pen
+input devices present and no NVT errors.
 ---
 diff --git a/drivers/input/touchscreen/nt36523/nt36xxx.c b/drivers/input/touchscreen/nt36523/nt36xxx.c
 index fd44b9a..f398575 100644
@@ -52,7 +55,7 @@ index fd44b9a..f398575 100644
  		enable_irq_wake(ts->client->irq);
  
  		NVT_LOG("Enabled touch wakeup gesture\n");
-+	} else if (pm_suspend_target_state != PM_SUSPEND_ON) {
++	} else if (pm_suspend_is_fast_s2idle()) {
 +		/* The panel keeps its supplies alive for fast resume, so the
 +		 * touch MCU cannot get a power-on reset on resume. Keep its
 +		 * firmware running and only mask the interrupt while suspended.
