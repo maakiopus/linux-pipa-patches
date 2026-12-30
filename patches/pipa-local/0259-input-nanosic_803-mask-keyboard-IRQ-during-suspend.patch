@@ -1,0 +1,66 @@
+From 0000000000000000000000000000000000000259 Mon Sep 17 00:00:00 2001
+From: Maaki <maaki@duck.com>
+Date: Wed, 30 Dec 2026 00:00:00 +0530
+Subject: [PATCH] input: nanosic_803: mask keyboard IRQ during suspend
+
+The Nanosic MCU keeps raising its keyboard/data IRQ while the panel is
+off. On pipa nanosic_set_screen_state() sends the screen-off command and
+parks the MCU, while the interrupt thread skips I2C reads when panel_on
+is false. Leaving the keyboard IRQ armed as a wake source lets those
+IRQs fire during suspend and wake the system almost immediately: with
+Nanosic bound, rtcwake -s 10 returned after 2-3 s and irq_handler_entry
+for nanosic_irq appeared during dpm_suspend_late and at resume entry.
+
+Keep the keyboard IRQ disabled across suspend and stop calling
+enable_irq_wake() for it. Keep the dedicated status IRQ as the wake
+source, and re-enable the keyboard IRQ on resume after the wake sequence
+and screen-on command.
+
+How tested: with Nanosic unbound, 4/4 rtcwake -s 10 cycles slept full
+10 s; with this patch built for 7.4.0-13-pipa-dev and loaded in place,
+4/4 cycles slept full 10 s (elapsed 13 s) and a 60 s suspend slept
+full 60 s (elapsed 63 s, battery capacity unchanged at 20%, Wi-Fi
+reconnected after resume).
+---
+diff --git a/drivers/input/keyboard/nanosic_803.c b/drivers/input/keyboard/nanosic_803.c
+index 84001b3..66c4f0c 100644
+--- a/drivers/input/keyboard/nanosic_803.c
++++ b/drivers/input/keyboard/nanosic_803.c
+@@ -1362,11 +1362,16 @@ static int nanosic_803_suspend(struct device *dev)
+ 	nanosic_set_screen_state(nanosic_dev, false);
+ 
+ 	cancel_delayed_work_sync(&nanosic_dev->sleep_work);
+-	gpiod_set_value_cansleep(nanosic_dev->sleep_gpio, 1);
+ 
+-	ret = enable_irq_wake(nanosic_dev->irq_number);
+-	if (ret)
+-		dev_warn(dev, "Failed to enable keyboard IRQ wake: %d\n", ret);
++	/*
++	 * The MCU raises its data IRQ while the panel is off and the interrupt
++	 * thread deliberately skips I2C reads then, so leaving this IRQ armed as
++	 * a wake source makes it fire during suspend and wake the device
++	 * immediately. Keep it masked while suspended; the status IRQ is the
++	 * wake source.
++	 */
++	disable_irq(nanosic_dev->irq_number);
++	gpiod_set_value_cansleep(nanosic_dev->sleep_gpio, 1);
+ 
+ 	if (nanosic_dev->status_gpio) {
+ 		ret = enable_irq_wake(nanosic_dev->status_irq);
+@@ -1381,13 +1386,13 @@ static int nanosic_803_resume(struct device *dev)
+ {
+ 	struct nanosic_803_priv *nanosic_dev = dev_get_drvdata(dev);
+ 
+-	disable_irq_wake(nanosic_dev->irq_number);
+ 	if (nanosic_dev->status_gpio)
+ 		disable_irq_wake(nanosic_dev->status_irq);
+ 
+ 	nanosic_803_wakeup(nanosic_dev);
+ 	usleep_range(20000, 25000);
+ 	nanosic_set_screen_state(nanosic_dev, true);
++	enable_irq(nanosic_dev->irq_number);
+ 
+ 	return 0;
+ }
+-- 
+2.56.1

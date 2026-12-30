@@ -230,3 +230,4 @@ patches/pipa-local/0255-wifi-ath11k-keep-PCIe-ASPM-disabled-on-QCA6390-WCN6855.p
 patches/pipa-local/0256-drm-panel-novatek-nt36532-skip-display-sleep-during-system-suspend.patch
 patches/pipa-local/0257-input-nt36xxx-keep-touch-powered-for-fast-panel-resume.patch
 patches/pipa-local/0258-wifi-ath11k-do-not-advertise-WoWLAN-with-default-PM-policy.patch
+patches/pipa-local/0259-input-nanosic_803-mask-keyboard-IRQ-during-suspend.patch
