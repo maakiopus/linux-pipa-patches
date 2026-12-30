@@ -22,7 +22,7 @@ tar -xJf linux-7.4.tar.xz
 Patch files live under `patches/` by source or patchset:
 
 - `patches/pipa-sm8250/`: Xiaomi Pad 6 board support (`0001`–`0103`)
-- `patches/pipa-local/`: local fixes and board work (`0104`–`0106`, `0204`, `0233`–`0255`, 27 patches)
+- `patches/pipa-local/`: local fixes and board work (`0104`–`0106`, `0204`, `0233`–`0257`, 29 patches)
 - `patches/locoholy-experimental/`: locoholy 7.3 experimental ports (`0013`, `0021`–`0024`, `0027`–`0029`, `0031`, `0037`–`0043`, 16 patches)
 - Nura SM8250-derived patches (`0107`–`0110`, `0114`–`0123`, `0154`, `0157`–`0179`, `0181`–`0201`, `0203`) are split by patchset:
   `msm-next-dp`, `hpd-irq-v8`, `msm-dp-mst-v10`, `dp-hotplug-v3`,
@@ -34,5 +34,5 @@ Patch files live under `patches/` by source or patchset:
 
 Each folder has an `ORIGIN` file with its tag, patchset name, and source.
 
-`series` lists all 229 patches in apply order. See [PATCHES.md](PATCHES.md) for
+`series` lists all 231 patches in apply order. See [PATCHES.md](PATCHES.md) for
 sources, attribution, scope and category breakdowns, and the full patch index.

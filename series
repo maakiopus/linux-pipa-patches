@@ -227,3 +227,5 @@ patches/pipa-local/0252-drm-msm-dp-retry-I2C-over-AUX-transfers-on-timeout.patch
 patches/pipa-local/0253-input-nt36xxx-keep-debug-logs-at-debug-level-and-quiet-status-errors.patch
 patches/pipa-local/0254-input-nanosic_803-wake-the-MCU-before-sending-screen-state-comm.patch
 patches/pipa-local/0255-wifi-ath11k-keep-PCIe-ASPM-disabled-on-QCA6390-WCN6855.patch
+patches/pipa-local/0256-drm-panel-novatek-nt36532-skip-display-sleep-during-system-suspend.patch
+patches/pipa-local/0257-input-nt36xxx-keep-touch-powered-for-fast-panel-resume.patch
