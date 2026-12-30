@@ -1,19 +1,31 @@
 From: locoholy <68823405+locoholy@users.noreply.github.com>
-Subject: [PATCH] power: supply: qcom_pm8150b: program fast-charge current from battery info
+Subject: [PATCH] power: supply: qcom_pm8150b: support PD/PPS charging policy
 
-FAST_CHARGE_CURRENT_CFG reset to the PMIC default (2 A) at boot. Program
+FAST_CHARGE_CURRENT_CFG resets to the PMIC default (2 A) at boot. Program
 it from constant-charge-current-max-microamp declared by the monitored
 battery instead of hardcoding it in the init sequence.
+
+Also expose POWER_SUPPLY_PROP_CHARGE_BEHAVIOUR backed by the PM8150B
+CHARGING_ENABLE_CMD bit so userspace can inhibit the main switch-mode
+charger while the external bq2597x charge pump carries the battery
+current, and add a xiaomi,pd-managed-icl DT property so the driver starts
+at 500 mA SDP and skips the APSD DCP/CDP override when the PD policy owns
+the input current limit. This avoids overdrawing a negotiated 9V/2A
+contract and letting the source cycle VBUS.
 
 Source: https://github.com/locoholy/pipa-arch/blob/main/kernel/patches-7.3/0022-power-supply-qcom_pm8150b-program-fast-charge-current.patch
 Ported for 7.4 pipa tree. Reconciles with pipa-sm8250/0094 (hardcoded
 0x72/5.7A in init_seq): removes that hardcoded entry and uses the DT
-battery limit as the single source of truth (pipa DTS sets 3 A, the
-main-charger ceiling without the bq2597x charge pump). Experimental.
----
- drivers/power/supply/qcom_pm8150b_charger.c | 24 ++++++++++++++++++++----
- 1 file changed, 20 insertions(+), 4 deletions(-)
+battery limit as the single source of truth. Locally extended with
+charge-behaviour and PD-managed-ICL support. Experimental.
 
+How tested: on pipa with a 9V/3A PD contract the policy sets ICL=3A and
+charging is stable (previously VBUS reset every ~5 s); charge_behaviour
+switches between auto and inhibit-charge, and the bq2597x pump runs in
+PPS mode.
+
+diff --git a/drivers/power/supply/qcom_pm8150b_charger.c b/drivers/power/supply/qcom_pm8150b_charger.c
+index 6ab4ce0..11ffd75 100644
 --- a/drivers/power/supply/qcom_pm8150b_charger.c
 +++ b/drivers/power/supply/qcom_pm8150b_charger.c
 @@ -263,6 +263,9 @@
@@ -26,7 +38,125 @@ main-charger ceiling without the bq2597x charge pump). Experimental.
  /* clang-format on */
  
  enum charger_status {
-@@ -821,9 +824,6 @@
+@@ -311,6 +314,7 @@ struct smb5_chip {
+ 	struct iio_channel *usb_in_v_chan;
+ 
+ 	struct power_supply *chg_psy;
++	bool pd_managed_icl;
+ };
+ 
+ static bool bypass_charging;
+@@ -326,6 +330,7 @@ static enum power_supply_property smb5_properties[] = {
+ 	POWER_SUPPLY_PROP_ONLINE,
+ 	POWER_SUPPLY_PROP_USB_TYPE,
+ 	POWER_SUPPLY_PROP_INPUT_SUSPEND,
++	POWER_SUPPLY_PROP_CHARGE_BEHAVIOUR,
+ };
+ 
+ static int smb5_get_prop_usb_online(struct smb5_chip *chip, int *val)
+@@ -518,7 +523,8 @@ static void smb5_status_change_work(struct work_struct *work)
+ 		break;
+ 	}
+ 
+-	smb5_set_current_limit(chip, current_ua);
++	if (!chip->pd_managed_icl)
++		smb5_set_current_limit(chip, current_ua);
+ 	power_supply_changed(chip->chg_psy);
+ }
+ 
+@@ -600,6 +606,54 @@ static int smb5_get_prop_input_suspend(struct smb5_chip *chip, int *val)
+ 	return 0;
+ }
+ 
++static int smb5_get_prop_charge_behaviour(struct smb5_chip *chip, int *val)
++{
++	unsigned int stat;
++	int rc;
++
++	rc = regmap_read(chip->regmap, chip->base + CHARGING_ENABLE_CMD, &stat);
++	if (rc < 0) {
++		dev_err(chip->dev, "Couldn't read charging enable rc=%d\n", rc);
++		return rc;
++	}
++
++	*val = (stat & CHARGING_ENABLE_CMD_BIT) ?
++		POWER_SUPPLY_CHARGE_BEHAVIOUR_AUTO :
++		POWER_SUPPLY_CHARGE_BEHAVIOUR_INHIBIT_CHARGE;
++	return 0;
++}
++
++static int smb5_set_prop_charge_behaviour(struct smb5_chip *chip, int val)
++{
++	bool enable;
++	int rc;
++
++	switch (val) {
++	case POWER_SUPPLY_CHARGE_BEHAVIOUR_AUTO:
++		enable = true;
++		break;
++	case POWER_SUPPLY_CHARGE_BEHAVIOUR_INHIBIT_CHARGE:
++	case POWER_SUPPLY_CHARGE_BEHAVIOUR_INHIBIT_CHARGE_AWAKE:
++	case POWER_SUPPLY_CHARGE_BEHAVIOUR_FORCE_DISCHARGE:
++		enable = false;
++		break;
++	default:
++		return -EINVAL;
++	}
++
++	rc = regmap_update_bits(chip->regmap, chip->base + CHARGING_ENABLE_CMD,
++				CHARGING_ENABLE_CMD_BIT,
++				enable ? CHARGING_ENABLE_CMD_BIT : 0);
++	if (rc < 0) {
++		dev_err(chip->dev, "Couldn't %s charging rc=%d\n",
++			enable ? "enable" : "inhibit", rc);
++		return rc;
++	}
++
++	power_supply_changed(chip->chg_psy);
++	return 0;
++}
++
+ static int smb5_set_prop_input_suspend(struct smb5_chip *chip, int val)
+ {
+ 	int rc;
+@@ -675,6 +729,8 @@ static int smb5_get_property(struct power_supply *psy,
+ 		return smb5_apsd_get_charger_type(chip, &val->intval);
+ 	case POWER_SUPPLY_PROP_INPUT_SUSPEND:
+ 		return smb5_get_prop_input_suspend(chip, &val->intval);
++	case POWER_SUPPLY_PROP_CHARGE_BEHAVIOUR:
++		return smb5_get_prop_charge_behaviour(chip, &val->intval);
+ 	default:
+ 		dev_err(chip->dev, "invalid property: %d\n", psp);
+ 		return -EINVAL;
+@@ -692,6 +748,8 @@ static int smb5_set_property(struct power_supply *psy,
+ 		return smb5_set_current_limit(chip, val->intval);
+ 	case POWER_SUPPLY_PROP_INPUT_SUSPEND:
+ 		return smb5_set_prop_input_suspend(chip, val->intval);
++	case POWER_SUPPLY_PROP_CHARGE_BEHAVIOUR:
++		return smb5_set_prop_charge_behaviour(chip, val->intval);
+ 	default:
+ 		dev_err(chip->dev, "No setter for property: %d\n", psp);
+ 		return -EINVAL;
+@@ -704,6 +762,7 @@ static int smb5_property_is_writable(struct power_supply *psy,
+ 	switch (psp) {
+ 	case POWER_SUPPLY_PROP_CURRENT_MAX:
+ 	case POWER_SUPPLY_PROP_INPUT_SUSPEND:
++	case POWER_SUPPLY_PROP_CHARGE_BEHAVIOUR:
+ 		return 1;
+ 	default:
+ 		return 0;
+@@ -770,6 +829,10 @@ static const struct power_supply_desc smb5_psy_desc = {
+ 		     BIT(POWER_SUPPLY_USB_TYPE_CDP) |
+  		     BIT(POWER_SUPPLY_USB_TYPE_DCP) |
+ 		     BIT(POWER_SUPPLY_USB_TYPE_UNKNOWN),
++	.charge_behaviours = BIT(POWER_SUPPLY_CHARGE_BEHAVIOUR_AUTO) |
++		     BIT(POWER_SUPPLY_CHARGE_BEHAVIOUR_INHIBIT_CHARGE) |
++		     BIT(POWER_SUPPLY_CHARGE_BEHAVIOUR_INHIBIT_CHARGE_AWAKE) |
++		     BIT(POWER_SUPPLY_CHARGE_BEHAVIOUR_FORCE_DISCHARGE),
+ 	.properties = smb5_properties,
+ 	.num_properties = ARRAY_SIZE(smb5_properties),
+ 	.get_property = smb5_get_property,
+@@ -821,9 +884,6 @@ static const struct smb5_register smb5_init_seq[] = {
  	{ .addr = CHARGING_ENABLE_CMD,
  	  .mask = CHARGING_ENABLE_CMD_BIT,
  	  .val = CHARGING_ENABLE_CMD_BIT },
@@ -36,7 +166,30 @@ main-charger ceiling without the bq2597x charge pump). Experimental.
  	/* Enable BC1P2 Src detect */
  	{ .addr = USBIN_OPTIONS_1_CFG,
  	  .mask = BC1P2_SRC_DETECT_BIT,
-@@ -982,6 +982,24 @@
+@@ -909,6 +969,8 @@ static int smb5_probe(struct platform_device *pdev)
+ 
+ 	chip->dev = &pdev->dev;
+ 	chip->name = pdev->name;
++	chip->pd_managed_icl = device_property_read_bool(chip->dev,
++							"xiaomi,pd-managed-icl");
+ 
+ 	chip->regmap = dev_get_regmap(pdev->dev.parent, NULL);
+ 	if (!chip->regmap)
+@@ -935,6 +997,13 @@ static int smb5_probe(struct platform_device *pdev)
+ 	if (rc < 0)
+ 		return rc;
+ 
++	if (chip->pd_managed_icl) {
++		rc = smb5_set_current_limit(chip, SDP_CURRENT_UA);
++		if (rc < 0)
++			return dev_err_probe(chip->dev, rc,
++					     "Couldn't set initial input limit\n");
++	}
++
+ 	supply_config.drv_data = chip;
+ 	supply_config.fwnode = dev_fwnode(&pdev->dev);
+ 
+@@ -982,6 +1051,24 @@ static int smb5_probe(struct platform_device *pdev)
  			return dev_err_probe(chip->dev, rc, "Couldn't set vbat max\n");
  	}
  
@@ -61,4 +214,3 @@ main-charger ceiling without the bq2597x charge pump). Experimental.
  	rc = smb5_init_irq(chip, &irq, "bat-ov", smb5_handle_batt_overvoltage);
  	if (rc < 0)
  		return rc;
-

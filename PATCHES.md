@@ -140,7 +140,7 @@ Each patchset folder also contains an `ORIGIN` file with its tag and source.
   | Patch | Source | Author | Purpose |
   |---|---|---|---|
   | `0205` | `30-sm8250/0102` | spycat88 | PM8150 RTC nvmem offset in SDAM2 (`rtc_offset@bc`) |
-  | `0206` | `30-sm8250/1084` | shuuri-labs | `qcom_fg`: report `CHARGE_FULL` and `CHARGE_NOW` |
+  | `0206` | `30-sm8250/1084` | shuuri-labs | `qcom_fg`: report `CHARGE_FULL`, `CHARGE_NOW` and `POWER_NOW` |
   | `0207` | `30-sm8250/1085` | shuuri-labs | `qcom_pm8150b_charger`: report `ONLINE` as 0 or 1 |
   | `0208` | `30-sm8250/1070` | xenocideend | `qcom_pm8150b_charger`: fix wakeirq leak on remove |
   | `0209` | `30-sm8250/1120` | shuuri-labs | `qcom-pmic-typec`: recheck CC and VBUS on resume |
@@ -316,9 +316,9 @@ unless a patch says otherwise).
 | `0021` | nt36532: use unified init seq and don't hardcode csot | pipa | Touch/pen | Arseniy Velikanov <me@adomerle.pw> |
 | `0021` (locoholy) | drm/msm/dpu: keep CRTC resources on colour-only updates | chipset | Display | locoholy <68823405+locoholy@users.noreply.github.com> |
 | `0022` | nt36xxx: fix module loading | pipa | Touch/pen | vipoll <vipollmail@gmail.com> |
-| `0022` (locoholy) | power: supply: qcom_pm8150b: program fast-charge current from battery info | chipset | Power/RTC | locoholy <68823405+locoholy@users.noreply.github.com> |
+| `0022` (locoholy) | power: supply: qcom_pm8150b: support PD/PPS charging policy | chipset | Power/RTC | locoholy <68823405+locoholy@users.noreply.github.com> |
 | `0023` | arm64: sm8250-xiaomi-pipa: USB Role-switching | pipa | USB-C | Arseniy Velikanov <me@adomerle.pw> |
-| `0023` (locoholy) | arm64: dts: qcom: pipa: 9 V PD sink and 3 A charge current | pipa | Power/RTC | locoholy <68823405+locoholy@users.noreply.github.com> |
+| `0023` (locoholy) | arm64: dts: qcom: pipa: PPS PD sink and 6 A charge limits | pipa | Power/RTC | locoholy <68823405+locoholy@users.noreply.github.com> |
 | `0024` | arm64: configs: sm8250: Enable typec | pipa | Build/config | Arseniy Velikanov <me@adomerle.pw> |
 | `0024` (locoholy) | clk: qcom: dispcc-sm8250: drop HW_CTRL from mdss_gdsc | chipset | CPU/GPU/clocks | locoholy <68823405+locoholy@users.noreply.github.com> |
 | `0025` | power: sequencing: qcom-wcn: add vddasd | chipset | Wi-Fi/BT | vipoll <vipollmail@gmail.com> |
@@ -474,7 +474,7 @@ unless a patch says otherwise).
 | `0200` | iommu: restrict large IOVA alignment workaround to SM8250 Iris | chipset | CPU/GPU/clocks | unknown <unknown@localhost> |
 | `0201` | media: iris: fix Gen1 10-bit capture state and stride | chipset | Video codec | unknown <unknown@localhost> |
 | `0204` | arm64: dts: qcom: pipa: wire VBUS regulator to Type-C connector | pipa | USB-C | Maaki <maaki@duck.com> |
-| `0206` | power: supply: qcom_fg: report CHARGE_FULL and CHARGE_NOW | chipset | Power/RTC | shuuri-labs <61762328+shuuri-labs@users.noreply.github.com> |
+| `0206` | power: supply: qcom_fg: report CHARGE_FULL, CHARGE_NOW and POWER_NOW | chipset | Power/RTC | shuuri-labs <61762328+shuuri-labs@users.noreply.github.com> |
 | `0207` | power: supply: qcom_pm8150b_charger: report online as 0 or 1 | chipset | Power/RTC | shuuri-labs <61762328+shuuri-labs@users.noreply.github.com> |
 | `0208` | power: supply: qcom_pm8150b_charger: fix wakeirq leak on remove | chipset | Power/RTC | xenocideend (with Claude Opus 5.5) <xenocideend@gmail.com> |
 | `0209` | usb: typec: qcom-pmic-typec: recheck CC and VBUS on resume | chipset | USB-C | shuuri-labs <61762328+shuuri-labs@users.noreply.github.com> |

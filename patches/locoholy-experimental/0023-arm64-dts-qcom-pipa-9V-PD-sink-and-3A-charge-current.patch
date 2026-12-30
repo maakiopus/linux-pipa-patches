@@ -1,29 +1,50 @@
 From: locoholy <68823405+locoholy@users.noreply.github.com>
-Subject: [PATCH] arm64: dts: qcom: pipa: 9 V PD sink and 3 A charge current
+Subject: [PATCH] arm64: dts: qcom: pipa: PPS PD sink and 6 A charge limits
 
 Replaces a broad 5..9V variable sink PDO with a correct sink capability
-list: request fixed 5 V/3 A or 9 V/2 A. 3 A is the main-charger ceiling
-used for pipa; higher currents go through the bq2597x charge pump.
+list: fixed 5 V/3 A, fixed 9 V/3 A and a 5-11 V/3 A PPS APDO.
+
+Raise the battery design charge limit to 4.47 V / 6 A, add the
+xiaomi,usbpd-pm policy configuration node consumed by the pipa charge
+policy (limits, exit hysteresis/SOC), and mark the PM8150B charger
+xiaomi,pd-managed-icl so userspace follows the negotiated TCPM current.
 
 Source: https://github.com/locoholy/pipa-arch/blob/main/kernel/patches-7.3/0023-arm64-dts-qcom-pipa-9V-PD-sink-and-3A-charge-current.patch
-Ported for 7.4 pipa DTS (sm8250-xiaomi-pipa.dts). Experimental.
----
- arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts | 7 +++++--
- 1 file changed, 5 insertions(+), 2 deletions(-)
+Ported for 7.4 pipa DTS (sm8250-xiaomi-pipa.dts). Locally extended with
+PPS sink capability, battery limits and policy node. Experimental.
+
+How tested: on pipa with a 27.5 W PPS brick, TCPM negotiates PPS and the
+bq2597x charge pump runs at 15.5 W battery-side at 74% SOC (tapered by the
+4.47 V cell limit); fixed 9V/3A path gives ~16 W at 60-70% SOC.
 
 diff --git a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
+index 088caeb..8fc29f3 100644
 --- a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
 +++ b/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts
-@@ -63,6 +63,8 @@ battery: battery {
+@@ -63,7 +63,21 @@
+ 		charge-full-design-microamp-hours = <8840000>;
  		energy-full-design-microwatt-hours = <34300000>;
  		voltage-min-design-microvolt = <3400000>;
- 		voltage-max-design-microvolt = <4370000>;
-+		/* 0.34C; the switch-mode charger alone, no charge pump */
-+		constant-charge-current-max-microamp = <3000000>;
+-		voltage-max-design-microvolt = <4370000>;
++		voltage-max-design-microvolt = <4470000>;
++		constant-charge-current-max-microamp = <6000000>;
++	};
++
++	usbpd_pm: usbpd-pm {
++		compatible = "xiaomi,usbpd-pm";
++		status = "okay";
++		mi,pd-bat-volt-max = <4470>;
++		mi,pd-bat-curr-max = <6000>;
++		mi,pd-bus-volt-max = <12000>;
++		mi,pd-bus-curr-max = <3000>;
++		mi,pd-bus-curr-compensate = <50>;
++		mi,pd-power-max = <33>;
++		mi,fc2-exit-vbat-hys-mv = <40>;
++		mi,fc2-exit-soc = <98>;
  	};
  
  	bl_vddpos_5p5: bl-vddpos-regulator {
-@@ -1294,7 +1296,7 @@ connector {
+@@ -1293,7 +1307,7 @@
  
  		vbus-supply = <&pm8150b_vbus>;
  
@@ -32,13 +53,21 @@ diff --git a/arch/arm64/boot/dts/qcom/sm8250-xiaomi-pipa.dts b/arch/arm64/boot/d
  
  		source-pdos = <PDO_FIXED(5000, 3000,
  					  PDO_FIXED_DUAL_ROLE |
-@@ -1305,7 +1307,7 @@ connector {
+@@ -1304,7 +1318,8 @@
  				       PDO_FIXED_DUAL_ROLE |
  				       PDO_FIXED_USB_COMM |
--				       PDO_FIXED_DATA_SWAP)
+ 				       PDO_FIXED_DATA_SWAP)
 -				       PDO_VAR(5000, 9000, 5000)>;
-+				       PDO_FIXED_DATA_SWAP)
-+			     PDO_FIXED(9000, 2000, 0)>;
++			     PDO_FIXED(9000, 3000, 0)
++			     PDO_PPS_APDO(5000, 11000, 3000)>;
  
  		altmodes {
  			displayport {
+@@ -1356,6 +1371,7 @@
+ &pm8150b_charger {
+ 	status = "okay";
+ 	monitored-battery = <&battery>;
++	xiaomi,pd-managed-icl;
+ };
+ 
+ &pm8150l_flash {
