@@ -4,17 +4,14 @@ Date: Wed, 18 Sep 2024 14:27:53 +0800
 Subject: [PATCH] power: supply: add bq25970 charger driver
 
 (cherry picked from commit dc7c267acc544386b9cec26b0e250ed52099f99a)
----
- drivers/power/supply/Kconfig           |    9 +
- drivers/power/supply/Makefile          |    1 +
- drivers/power/supply/bq25970_charger.c | 2321 ++++++++++++++++++++++++
- drivers/power/supply/bq25970_reg.h     |  821 +++++++++
- 4 files changed, 3152 insertions(+)
- create mode 100644 drivers/power/supply/bq25970_charger.c
- create mode 100644 drivers/power/supply/bq25970_reg.h
+
+Locally adjusted for pipa: drop the Type-C power-supply lookup and
+notifier that enabled the charge pump on every USB online event. Keep
+the charge pump off at probe until the PD/PPS charging policy enables
+it for an active PPS contract.
 
 diff --git a/drivers/power/supply/Kconfig b/drivers/power/supply/Kconfig
-index 237215e31894..0b65fb9cd87f 100644
+index 237215e..0b65fb9 100644
 --- a/drivers/power/supply/Kconfig
 +++ b/drivers/power/supply/Kconfig
 @@ -830,6 +830,15 @@ config CHARGER_BQ25890
@@ -34,7 +31,7 @@ index 237215e31894..0b65fb9cd87f 100644
  	tristate "TI BQ25980 battery charger driver"
  	depends on I2C
 diff --git a/drivers/power/supply/Makefile b/drivers/power/supply/Makefile
-index 4e36d8304fd5..ec782e198434 100644
+index 4e36d83..ec782e1 100644
 --- a/drivers/power/supply/Makefile
 +++ b/drivers/power/supply/Makefile
 @@ -104,6 +104,7 @@ obj-$(CONFIG_CHARGER_BQ24735)	+= bq24735-charger.o
@@ -47,10 +44,10 @@ index 4e36d8304fd5..ec782e198434 100644
  obj-$(CONFIG_CHARGER_BQ256XX)	+= bq256xx_charger.o
 diff --git a/drivers/power/supply/bq25970_charger.c b/drivers/power/supply/bq25970_charger.c
 new file mode 100644
-index 000000000000..5e0c365502ac
+index 0000000..cd3bd6e
 --- /dev/null
 +++ b/drivers/power/supply/bq25970_charger.c
-@@ -0,0 +1,2321 @@
+@@ -0,0 +1,2278 @@
 +/*
 + * BQ2570x battery charging driver
 + *
@@ -2120,35 +2117,6 @@ index 000000000000..5e0c365502ac
 +};
 +MODULE_DEVICE_TABLE(of, bq2597x_charger_match_table);
 +
-+static int bq2597x_notifier_call(struct notifier_block *nb,
-+		unsigned long val, void *v)
-+{
-+	struct bq2597x *chip = container_of(nb, struct bq2597x, nb);
-+	struct power_supply *psy = v;
-+	union power_supply_propval propval;
-+
-+	if (psy == chip->typec_psy) {
-+		power_supply_get_property(psy, POWER_SUPPLY_PROP_ONLINE, &propval);
-+
-+		chip->charge_state = propval.intval;
-+        chip->usb_present = !!propval.intval;
-+
-+		power_supply_changed(chip->fc2_psy);
-+
-+        if (chip->usb_present) {
-+            msleep(100);
-+			bq2597x_enable_charge(chip, true);
-+			bq2597x_check_charge_enabled(chip, &chip->charge_enabled);
-+        }
-+        else {
-+			bq2597x_enable_charge(chip, false);
-+			bq2597x_check_charge_enabled(chip, &chip->charge_enabled);
-+        }
-+	}
-+
-+	return NOTIFY_OK;
-+}
-+
 +static int bq2597x_charger_probe(struct i2c_client *client)
 +{
 +	struct bq2597x *bq;
@@ -2236,23 +2204,9 @@ index 000000000000..5e0c365502ac
 +	bq_info("bq2597x probe successfully, Part Num:%d\n!",
 +				bq->part_no);
 +
-+	bq->typec_psy = power_supply_get_by_name(
-+			"tcpm-source-psy-c440000.spmi:pmic@2:typec@1500");
-+	if (IS_ERR(bq->typec_psy)) {
-+		ret = PTR_ERR(bq->typec_psy);
-+		dev_warn(bq->dev, "Failed to get USB Type-C: %d\n", ret);
-+		bq->typec_psy = NULL;
-+	}
-+
-+	if (bq->typec_psy) {
-+		bq->nb.notifier_call = bq2597x_notifier_call;
-+		ret = power_supply_reg_notifier(&bq->nb);
-+		if (ret) {
-+			dev_err(bq->dev,
-+				"Failed to register notifier: %d\n", ret);
-+			return ret;
-+		}
-+	}
++	/* Keep the charge pump off until the charging policy enables it. */
++	bq2597x_enable_charge(bq, false);
++	bq2597x_check_charge_enabled(bq, &bq->charge_enabled);
 +
 +	return 0;
 +
@@ -2374,7 +2328,7 @@ index 000000000000..5e0c365502ac
 +MODULE_AUTHOR("Texas Instruments");
 diff --git a/drivers/power/supply/bq25970_reg.h b/drivers/power/supply/bq25970_reg.h
 new file mode 100644
-index 000000000000..7f4515befc6d
+index 0000000..7f4515b
 --- /dev/null
 +++ b/drivers/power/supply/bq25970_reg.h
 @@ -0,0 +1,821 @@
