@@ -1,4 +1,4 @@
 tag: pipa-local
 source: maakiopus/PKGBUILDs-pipa and local pipa work
-patches: 0104–0106, 0204, 0233–0257
-notes: Local packaging, DTS, camera, logging, typec/DP-AUX, Nanosic, Wi-Fi ASPM and panel/touch fast-resume fixes.
+patches: 0104–0106, 0204, 0233–0258
+notes: Local packaging, DTS, camera, logging, typec/DP-AUX, Nanosic, Wi-Fi ASPM/WoWLAN and panel/touch fast-resume fixes.
